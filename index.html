@@ -162,6 +162,16 @@ select:disabled{opacity:.5}
 .chips li{display:inline-flex;align-items:center;gap:4px;background:var(--action-soft);border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 4px 4px 12px;font-size:15px}
 .chips li button{appearance:none;border:0;background:none;color:var(--muted);font:500 20px/1 var(--f-body);width:36px;height:36px;border-radius:6px;cursor:pointer}
 .chips li button:hover{color:var(--bad)}
+
+.grp{padding:16px;border:1px solid var(--line);border-radius:var(--r-md);margin:6px 0 18px}
+.grp.dx{background:var(--g-alt)}
+.grp.plan{background:var(--action-soft);border-color:var(--action)}
+.grp h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grp h3 small{font-size:14px;font-weight:400;color:var(--muted);letter-spacing:0}
+.step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--g-main);font:600 14px var(--f-body)}
+.grp.plan .step{background:var(--action);color:var(--action-ink)}
+.grp .chips li{background:var(--panel)}
+.grp.plan .chips li{border-color:var(--action)}
 .own{display:flex;gap:8px;align-items:center;margin-top:12px}
 .out img.outimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:12px}
 </style>
@@ -208,8 +218,8 @@ select:disabled{opacity:.5}
           <div><label for="c-bed">Bed</label><input id="c-bed" placeholder="411"></div>
         </div>
 
-        <div class="grp"><h3>Diagnosis</h3><div id="c-dx-mount"></div></div>
-        <div class="grp"><h3>Plan</h3><div id="c-plan-mount"></div></div>
+        <div class="grp dx"><h3><span class="step">1</span>Diagnosis <small>What is wrong</small></h3><div id="c-dx-mount"></div></div>
+        <div class="grp plan"><h3><span class="step">2</span>Plan <small>What will be done</small></h3><div id="c-plan-mount"></div></div>
 
         <div class="fr">
           <div><label for="c-pac">PAC</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
@@ -283,8 +293,8 @@ select:disabled{opacity:.5}
         <div><label for="a-age">Age in years</label><input id="a-age" inputmode="numeric" placeholder="63"></div>
         <div><label for="a-sex">Sex</label><select id="a-sex"><option>M</option><option>F</option></select></div>
       </div>
-      <div class="grp"><h3>Diagnosis</h3><div id="a-dx-mount"></div></div>
-      <div class="grp"><h3>Plan</h3><div id="a-plan-mount"></div></div>
+      <div class="grp dx"><h3><span class="step">1</span>Diagnosis <small>What is wrong</small></h3><div id="a-dx-mount"></div></div>
+      <div class="grp plan"><h3><span class="step">2</span>Plan <small>What will be done</small></h3><div id="a-plan-mount"></div></div>
       <div class="fr t1"><div><label for="a-extra">Extra line</label><input id="a-extra" placeholder="* culture sensitivity"></div></div>
       <div class="fr t3">
         <div><label for="a-ot">OT</label><select id="a-ot"></select></div>
@@ -397,7 +407,7 @@ select:disabled{opacity:.5}
     {g:'Spine',n:'Lumbar spine',k:'spine',limb:'S',parts:levels('L',LUMB)},
     {g:'Other',n:'Wound or bed sore',k:'soft',limb:'O',parts:[P('Sacral','sacral'),P('Trochanteric','trochanteric'),P('Ischial','ischial'),P('Heel','heel'),P('Leg','leg'),P('Forearm','forearm'),P('Hand','hand'),P('Foot','foot')]}
   ];
-  var T_FRAC=['#','open #','comminuted #','open comminuted #','extra-articular #','intra-articular #','displaced #','undisplaced #','pathological #','non-union','malunion'];
+  var T_FRAC=['fracture','open fracture','comminuted fracture','open comminuted fracture','extra-articular fracture','intra-articular fracture','displaced fracture','undisplaced fracture','pathological fracture','non-union','malunion'];
   var T_SPINE=['listhesis','disc protrusion','IVDP','canal stenosis','compressive myelopathy','burst fracture','compression fracture','fracture-dislocation','spinal cord injury'];
   var T_SOFT=['bed sore','grade 4 bed sore','raw area','wound gape','infected implant','osteomyelitis','non-healing ulcer','degloving injury'];
   var T_JOINT={'Shoulder':['dislocation','recurrent dislocation','rotator cuff tear','frozen shoulder','OA'],'AC joint':['dislocation'],'Elbow':['dislocation','stiffness','OA'],'Wrist':['dislocation','OA'],
