@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<meta name="description" content="Make tomorrow's OT list as a picture for WhatsApp, send each implant company its own sheet marked Claim or Non-claim, and write the message for cases added on the day.">
+<meta name="description" content="Make tomorrow's OT list as a picture for WhatsApp, send each implant company its own sheet marked Claim, No claim, ECHS or Mediclaim, and write the message for cases added on the day.">
 <meta name="theme-color" content="#f7f9fa">
 <title>OT Posting Desk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -172,6 +172,14 @@ select:disabled{opacity:.5}
 .grp.plan .step{background:var(--action);color:var(--action-ink)}
 .grp .chips li{background:var(--panel)}
 .grp.plan .chips li{border-color:var(--action)}
+
+.hintrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:-6px 0 14px;min-height:0}
+.hintrow:empty{display:none}
+.hintrow .hl{font-size:13px;color:var(--muted);font-weight:500}
+.hintrow .hn{font-size:13px;color:var(--muted)}
+.pick{appearance:none;font:500 14px var(--f-body);color:var(--action);background:var(--panel);border:1px solid var(--action);border-radius:var(--r-sm);min-height:36px;padding:0 12px;cursor:pointer;text-align:left;transition:transform .15s ease}
+.pick:hover{transform:translateY(-1px)}
+.pick:active{transform:translateY(1px)}
 .own{display:flex;gap:8px;align-items:center;margin-top:12px}
 .out img.outimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:12px}
 </style>
@@ -195,7 +203,7 @@ select:disabled{opacity:.5}
   <div class="head enter" data-enter>
     <div>
       <h1>Tomorrow's OT list</h1>
-      <p>Enter each elective case once. Get one picture of the full list for the OT group, and a separate sheet for each implant company marked Claim or Non-claim.</p>
+      <p>Enter each elective case once. Get one picture of the full list for the OT group, and a separate sheet for each implant company marked Claim, No claim, ECHS or Mediclaim.</p>
     </div>
     <div class="datebox">
       <label for="f-date">OT date</label>
@@ -211,6 +219,7 @@ select:disabled{opacity:.5}
           <div><label for="c-ot">OT</label><select id="c-ot"></select></div>
           <div><label for="c-time">Time</label><input type="time" id="c-time" required></div>
         </div>
+        <div class="hintrow" id="h-ot"></div>
         <div class="fr t1"><div><label for="c-name">Patient name</label><input id="c-name" required placeholder="Mr Suresh Nair"></div></div>
         <div class="fr t3">
           <div><label for="c-age">Age</label><input id="c-age" inputmode="numeric" placeholder="52"></div>
@@ -219,18 +228,18 @@ select:disabled{opacity:.5}
         </div>
 
         <div class="grp dx"><h3><span class="step">1</span>Diagnosis <small>What is wrong</small></h3><div id="c-dx-mount"></div></div>
-        <div class="grp plan"><h3><span class="step">2</span>Plan <small>What will be done</small></h3><div id="c-plan-mount"></div></div>
+        <div class="grp plan"><h3><span class="step">2</span>Plan <small>What will be done</small></h3><div id="c-plan-mount"></div><div class="hintrow" id="h-plan"></div></div>
 
         <div class="fr">
-          <div><label for="c-pac">PAC</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
+          <div><label for="c-pac">Surgeon (PAC)</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
           <div><label for="c-cons">Outside consultant</label><input id="c-cons" list="cons" placeholder="If any"><datalist id="cons"></datalist></div>
         </div>
         <div class="fr">
-          <div><label for="c-co">Implant company</label><input id="c-co" list="cos" placeholder="None"><datalist id="cos"></datalist></div>
+          <div><label for="c-co">Implant company</label><input id="c-co" list="cos" placeholder="None"><datalist id="cos"></datalist><div class="hintrow" id="h-brand"></div></div>
           <div><label for="c-claim">Claim status</label>
-            <select id="c-claim"><option value="">Not set</option><option value="claim">Claim</option><option value="non">Non-claim</option></select></div>
+            <select id="c-claim"><option value="">Not set</option><option value="claim">Claim</option><option value="non">No claim</option><option value="echs">ECHS</option><option value="mediclaim">Mediclaim</option></select></div>
         </div>
-        <div class="fr t1"><div><label for="c-blood">Blood or special note</label><input id="c-blood" placeholder="1 PRBC arranged"></div></div>
+        <div class="fr t1"><div><label for="c-blood">Blood or special note</label><input id="c-blood" placeholder="1 PRBC arranged"><div class="hintrow" id="h-blood"></div></div></div>
         <div class="btn-row">
           <button class="btn btn--primary" type="submit" id="saveBtn">Add case</button>
           <button class="btn btn--secondary" type="button" id="cancelBtn" hidden>Cancel edit</button>
@@ -301,7 +310,7 @@ select:disabled{opacity:.5}
         <div class="span2"><label for="a-time">Time</label><input type="time" id="a-time"></div>
       </div>
       <div class="fr">
-        <div><label for="a-pac">PAC</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div>
+        <div><label for="a-pac">Surgeon (PAC)</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div>
         <div><label for="a-cons">Outside consultant</label><input id="a-cons" list="cons" placeholder="If any"></div>
       </div>
       <div class="fr t1"><div><label for="a-photo">X-ray photo</label><input type="file" id="a-photo" accept="image/*"></div></div>
@@ -342,7 +351,7 @@ select:disabled{opacity:.5}
   try{var raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw)}}catch(e){}
   if(!S||!S.cases)S={cases:[]};
   S.cases=S.cases.filter(function(c){return !c.sample&&c.date>=dayOffset(-7)});   // no examples, and nothing older than a week stays on the device
-  S.docs=S.docs||['Dr. Geetha','Dr. Prajwal'];S.cos=S.cos||['Synthes','Bonetech','Aosys','Miraclus','Gesco'];S.cons=S.cons||['Dr. K.P. Shetty'];
+  S.docs=S.docs||['Dr. Geetha','Dr. Prajwal'];S.cos=uniq(['Aosys','Bonetech','Synthes','Sorath','Zibon','Healmax','Sirus','Gesco','Jayon','Biotek','Marquardt','Miraclus'].concat(S.cos||[]));S.cons=S.cons||['Dr. K.P. Shetty'];
   if(!S.date||S.date<=dayOffset(0))S.date=dayOffset(1);
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -357,8 +366,8 @@ select:disabled{opacity:.5}
   function fmtDate(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}
   function initials(n){return n.replace(/^(mr|mrs|ms|master|baby)\.?\s+/i,'').split(/\s+/).filter(Boolean).map(function(w){return w[0].toUpperCase()}).join('.')+'.'}
   function patient(c,hide){return (hide?initials(c.name):c.name)+(c.age?' '+c.age+'/'+c.sex:'')+(c.bed?' ('+c.bed+')':'')}
-  function claimTxt(c){return c==='claim'?'CLAIM':c==='non'?'NON-CLAIM':'CLAIM NOT SET'}
-  function claimCls(c){return c==='claim'?'claim':c==='non'?'non':'unset'}
+  function claimTxt(c){return c==='claim'?'CLAIM':c==='non'?'NO CLAIM':c==='echs'?'ECHS':c==='mediclaim'?'MEDICLAIM':'CLAIM NOT SET'}
+  function claimCls(c){return c==='non'?'non':c?'claim':'unset'}
   function dayCases(){return S.cases.filter(function(c){return c.date===S.date}).sort(function(a,b){return (otIdx(a.ot)-otIdx(b.ot))||a.time.localeCompare(b.time)})}
   function fill(id,arr){$(id).innerHTML=arr.map(function(d){return '<option value="'+esc(d)+'">'}).join('')}
   function remember(){
@@ -512,7 +521,7 @@ select:disabled{opacity:.5}
     add.addEventListener('click',function(){
       var x=cur(),t,meta;
       if(dx){var p=x.parts&&x.parts.filter(function(y){return y.l===s2.value})[0]||null;t=dxText(sSide.value,x,p,s3.value);meta={side:sSide.value,key:x.n+'|'+(p?p.l:'')};}
-      else{var proc=procsFor(x)[+s2.value];t=planText(sSide.value,x,proc,s3.value);}
+      else{var proc=procsFor(x)[+s2.value];t=planText(sSide.value,x,proc,s3.value);meta={side:sSide.value,key:x.key,proc:proc.n};}
       push(t,meta);reset();
       if(dx&&onAdd)onAdd(meta);
     });
@@ -540,12 +549,76 @@ select:disabled{opacity:.5}
   $('tab-add').onclick=function(){showTab('add')};
 
   /* ---------- case form and list ---------- */
-  var dxP=new Picker($('c-dx-mount'),'dx',null,function(m){planP.preload(m)});
-  var planP=new Picker($('c-plan-mount'),'plan',null,null);
+  var dxP=new Picker($('c-dx-mount'),'dx',function(){renderHints()},function(m){planP.preload(m)});
+  var planP=new Picker($('c-plan-mount'),'plan',function(){renderHints()},null);
+
+  /* ---------- usual patterns from OT_list_patterns.xlsx: suggestions only, always editable ---------- */
+  var PAT=[
+    {m:/^Femur\|Intertrochanteric/,plans:['CRIF with PFNA2','CRIF with cephalomedullary nail'],brands:['Zibon','Healmax']},
+    {m:/^Femur\|Neck/,plans:function(a){return a>=60?['HRA']:['FNS','CC screws']},brands:function(a){return a>=60?[]:['Sorath','Bonetech']}},
+    {m:/^Femur\|Shaft/,plans:['IMIL nailing'],brands:['Sirus']},
+    {m:/^Femur\|Distal/,plans:['DFN ± DFP'],brands:['Sorath','Healmax']},
+    {m:/^Tibia\|Shaft/,plans:['IMIL nailing'],brands:['Sorath']},
+    {m:/^Tibia\|Proximal/,plans:['ORIF with AL ± PM/PL plate'],brands:['Aosys','Synthes'],note:'Synthes for variable angle'},
+    {m:/^Ankle \(malleoli\)\|/,plans:['ORIF with LM/PM plate + MM screw ± syndesmotic screw'],brands:['Aosys']},
+    {m:/^Radius\|Distal/,plans:['ORIF with volar plate','ORIF with dorsal plate'],brands:['Aosys','Bonetech','Marquardt'],note:'Marquardt for dorsal plates'},
+    {m:/^Humerus\|Proximal/,plans:['multiloc nailing','PHILOS plating'],brands:['Synthes','Sorath']},
+    {m:/^Humerus\|Shaft/,plans:['multiloc nailing'],brands:['Sorath']},
+    {m:/^(Patella|Olecranon|Calcaneum)\|/,plans:['ORIF with plating'],brands:['Bonetech']},
+    {m:/^Radial head\|/,plans:['replacement'],brands:['Bonetech','Biotek'],note:'Biotek anchor if terrible triad'},
+    {m:/^(Cervical|Dorsal|Lumbar) spine\|/,plans:['pedicle screw fixation'],brands:['Gesco','Jayon']}
+  ];
+  function val(v,a){return typeof v==='function'?v(a):v}
+  function hintInfo(){
+    var keys=[],txt=dxP.get().concat(planP.get()).join(' ');
+    dxP.items.concat(planP.items).forEach(function(i){if(i.m&&i.m.key)keys.push(i.m.key)});
+    return {keys:keys,txt:txt,age:parseInt($('c-age').value,10)||0};
+  }
+  function hasKey(info,re){return info.keys.some(function(k){return re.test(k)})}
+  function bloodRule(i){
+    if(hasKey(i,/^(Pelvis|Acetabulum)\|/)||/bilateral.*(TKR|knee)|revision|masquelet/i.test(i.txt))return '2 PRBC arranged';
+    if(hasKey(i,/^Femur\|(Intertrochanteric|Neck)/)||/\b(TKR|THR|HRA|PFNA\d?|hemiarthroplasty)\b/i.test(i.txt))return '1 PRBC arranged';
+    return '';
+  }
+  function otRule(i){
+    if(/\b(TKR|THR|HRA)\b|arthroplasty/i.test(i.txt))return {ot:'1',time:'06:30',label:'OT 1, from 6:30 am'};
+    if(hasKey(i,/^Femur\|Intertrochanteric/)||/PFNA|cephalomedullary/i.test(i.txt))return {ot:'1',time:'',label:'OT 1, after the arthroplasty'};
+    if(/arthroscop|ACL|rotator cuff|Bankart|TLIF/i.test(i.txt))return {ot:'Big OT',time:'09:00',label:'Big or Small OT (they alternate), morning'};
+    if(hasKey(i,/^(Pelvis|Acetabulum)\||^Femur\|(Shaft|Distal|Subtroch)|^Tibia\|(Shaft|Proximal)|^Humerus\|Proximal/))return {ot:'2',time:'09:00',label:'OT 2, 9:00 am'};
+    if(/VAC|debridement|stitch|wound|bed sore/i.test(i.txt)||hasKey(i,/^Wound/))return {ot:'4',time:'14:00',label:'OT 4, afternoon'};
+    if(hasKey(i,/^(Radius\|Distal|Ankle|Patella|Olecranon|Calcaneum|Metacarpal|Phalanx|Scaphoid)/)||/implant removal/i.test(i.txt))return {ot:'3',time:'09:15',label:'OT 3, 9:15 am'};
+    return null;
+  }
+  function btn(attrs,txt){return '<button type="button" class="pick" '+attrs+'>'+esc(txt)+'</button>'}
+  function renderHints(){
+    var i=hintInfo(),pat=null,site=null,meta=null;
+    dxP.items.forEach(function(it){if(!pat&&it.m&&it.m.key){var p=PAT.filter(function(x){return x.m.test(it.m.key)})[0];if(p){pat=p;meta=it.m;site=SITES.filter(function(s){return s.key===it.m.key})[0]}}});
+    var hp=$('h-plan'),hb=$('h-brand'),ho=$('h-ot'),hd=$('h-blood');
+    var plans=pat?val(pat.plans,i.age):[];
+    var have=planP.get();
+    if(!have.length)i.txt+=' '+plans.join(' ');
+    var offered=plans.map(function(ph){return cap([meta.side,site.k==='spine'?site.text:site.text,ph].filter(Boolean).join(' '))}).filter(function(t){return have.indexOf(t)<0});
+    hp.innerHTML=offered.length?'<span class="hl">Usual plan</span>'+offered.map(function(t){return btn('data-plan="'+esc(t)+'"',t)}).join(''):'';
+    var brands=pat?val(pat.brands,i.age):[];
+    hb.innerHTML=brands.length&&$('c-co').value.trim()===''?'<span class="hl">Usual brand</span>'+brands.map(function(b){return btn('data-brand="'+esc(b)+'"',b)}).join('')+(pat.note?'<span class="hn">'+esc(pat.note)+'</span>':''):'';
+    var bl=bloodRule(i);
+    hd.innerHTML=bl&&$('c-blood').value.trim()===''?'<span class="hl">Usual</span>'+btn('data-blood="'+esc(bl)+'"',bl):'';
+    var ot=otRule(i);
+    ho.innerHTML=ot?'<span class="hl">Usual</span>'+btn('data-ot="'+ot.ot+'" data-time="'+ot.time+'"',ot.label):'';
+  }
+  $('caseForm').addEventListener('click',function(e){
+    var b=e.target.closest('.pick');if(!b)return;
+    if(b.dataset.plan){planP.items.push({t:b.dataset.plan,m:null});planP.set(planP.get());}
+    else if(b.dataset.brand){$('c-co').value=b.dataset.brand;}
+    else if(b.dataset.blood){$('c-blood').value=b.dataset.blood;}
+    else if(b.dataset.ot){$('c-ot').value=b.dataset.ot;if(b.dataset.time)$('c-time').value=b.dataset.time;}
+    renderHints();
+  });
+  ['c-age','c-sex','c-co','c-blood'].forEach(function(id){$(id).addEventListener('input',renderHints)});
   var editing=null,view='full',F=['ot','time','name','age','sex','bed','pac','cons','co','claim','blood'];
   function resetForm(){
     editing=null;F.forEach(function(k){var el=$('c-'+k);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
-    dxP.set([]);planP.set([]);
+    dxP.set([]);planP.set([]);renderHints();
     $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=true;
   }
   $('caseForm').addEventListener('submit',function(e){
@@ -570,7 +643,7 @@ select:disabled{opacity:.5}
     editing=c.id;
     $('c-ot').value=c.ot;$('c-time').value=c.time;$('c-name').value=c.name;$('c-age').value=c.age;$('c-sex').value=c.sex;$('c-bed').value=c.bed;
     $('c-pac').value=c.pac||'';$('c-cons').value=c.cons||'';$('c-co').value=c.company||'';$('c-claim').value=c.claim||'';$('c-blood').value=c.blood||'';
-    dxP.set(c.dxs||(c.dx?[c.dx]:[]));planP.set(c.plans||(c.plan?[c.plan]:[]));
+    dxP.set(c.dxs||(c.dx?[c.dx]:[]));planP.set(c.plans||(c.plan?[c.plan]:[]));renderHints();
     $('formTitle').textContent='Edit case';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=false;
     renderList();$('caseForm').scrollIntoView({behavior:'smooth',block:'start'});
   };
@@ -584,7 +657,7 @@ select:disabled{opacity:.5}
     }).join('');
     var miss=cs.filter(function(c){return c.company&&!c.claim}).length;
     $('listNote').textContent=!cs.length?'No cases on this date. Fill in the form to add the first one.':
-      cs.length+(cs.length>1?' cases. ':' case. ')+(miss?miss+' with an implant still need Claim or Non-claim.':'Tap a case to edit it.');
+      cs.length+(cs.length>1?' cases. ':' case. ')+(miss?miss+' with an implant still need a claim type.':'Tap a case to edit it.');
   }
 
   /* ---------- the picture: drawn straight on a canvas, so it works offline ---------- */
@@ -609,16 +682,17 @@ select:disabled{opacity:.5}
     if(draw){rrect(ctx,x,y,w,22,5);ctx.fillStyle=bg;ctx.fill();ctx.fillStyle=fg;ctx.textBaseline='middle';ctx.fillText(text,x+8,y+11.5)}
     return w;
   }
-  function tagColors(c){return c==='claim'?[C.ok,C.okBg]:c==='non'?[C.warn,C.warnBg]:[C.red,C.redBg]}
+  function tagColors(c){return c==='non'?[C.warn,C.warnBg]:c?[C.ok,C.okBg]:[C.red,C.redBg]}
 
   function drawCard(ctx,draw,c,x,y,w,alt){
     var p=14,iw=w-p*2,h;
     function flow(d){
       var yy=y+p;
-      if(d){ctx.font=f(600,15);ctx.fillStyle=C.ink;ctx.textBaseline='alphabetic';ctx.fillText(fmtTime(c.time),x+p,yy+15);
-        ctx.font=f(500,13);ctx.fillStyle=C.mute;ctx.textAlign='right';ctx.fillText('PAC: '+(c.pac||'—'),x+w-p,yy+15);ctx.textAlign='left'}
-      yy+=26;
       yy+=para(ctx,d,patient(c),x+p,yy,iw,f(600,16),C.ink,21);
+      yy+=4;
+      if(d){ctx.font=f(600,15);ctx.fillStyle=C.ink;ctx.textBaseline='alphabetic';ctx.fillText(fmtTime(c.time),x+p,yy+15);
+        ctx.font=f(500,13);ctx.fillStyle=C.mute;ctx.textAlign='right';ctx.fillText('Surgeon: '+(c.pac||'—'),x+w-p,yy+15);ctx.textAlign='left'}
+      yy+=24;
       if(c.dx){yy+=4;yy+=para(ctx,d,'Dx: '+c.dx,x+p,yy,iw,f(400,14),C.ink,19)}
       if(c.plan){yy+=2;yy+=para(ctx,d,'Plan: '+c.plan,x+p,yy,iw,f(400,14),C.ink,19)}
       if(c.cons){yy+=4;yy+=para(ctx,d,'Consultant: '+c.cons,x+p,yy,iw,f(600,14),C.ink,19)}
@@ -745,7 +819,7 @@ select:disabled{opacity:.5}
         t+='\n*'+otLabel(o)+'*\n';
         cs.filter(function(c){return c.ot===o}).forEach(function(c){
           t+=fmtTime(c.time)+' – '+patient(c)+'\n'+(c.dx?'Dx: '+c.dx+'\n':'')+(c.plan?'Plan: '+c.plan+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+
-            (c.company?'Implant: '+c.company+' ('+claimTxt(c.claim).toLowerCase()+')\n':'')+(c.blood?c.blood+'\n':'')+'PAC: '+(c.pac||'—')+'\n\n';
+            (c.company?'Implant: '+c.company+' ('+claimTxt(c.claim).toLowerCase()+')\n':'')+(c.blood?c.blood+'\n':'')+'Surgeon: '+(c.pac||'—')+'\n\n';
         });
       });
     }else{
