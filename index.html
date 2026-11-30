@@ -187,6 +187,10 @@ select:disabled{opacity:.5}
 .fitout .warn{color:var(--warn)}
 .fitlist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .fitlist li{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;background:var(--g-main)}
+
+.tsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tsel select{padding-left:6px;padding-right:2px;font-size:15px}
+.fr.ottime{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .own{display:flex;gap:8px;align-items:center;margin-top:12px}
 .out img.outimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:12px}
 </style>
@@ -230,9 +234,9 @@ select:disabled{opacity:.5}
       </div>
       <form class="card" id="caseForm" autocomplete="off">
         <h2 id="formTitle">Add a case</h2>
-        <div class="fr">
+        <div class="fr ottime">
           <div><label for="c-ot">OT</label><select id="c-ot"></select></div>
-          <div><label for="c-time">Time</label><input type="time" id="c-time"></div>
+          <div><label for="c-time">Time</label><div class="tsel"><input type="hidden" id="c-time"></div></div>
         </div>
         <div class="hintrow" id="h-ot"></div>
         <div class="fr t1"><div><label for="c-name">Patient name</label><input id="c-name" required placeholder="Mr Suresh Nair"></div></div>
@@ -326,7 +330,7 @@ select:disabled{opacity:.5}
       <div class="fr t1"><div><label for="a-extra">Extra line</label><input id="a-extra" placeholder="* culture sensitivity"></div></div>
       <div class="fr t3">
         <div><label for="a-ot">OT</label><select id="a-ot"></select></div>
-        <div class="span2"><label for="a-time">Time</label><input type="time" id="a-time"></div>
+        <div class="span2"><label for="a-time">Time</label><div class="tsel"><input type="hidden" id="a-time"></div></div>
       </div>
       <div class="fr">
         <div><label for="a-pac">Surgeon (PAC)</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div>
@@ -557,6 +561,31 @@ select:disabled{opacity:.5}
       s1.value=meta.key;s2.dataset.b='';refresh();
     };
   }
+
+
+  /* ---------- time picker: hour, minute in steps of 5, AM or PM ---------- */
+  function TimeSel(id){
+    var inp=$(id),box=inp.parentNode,val='',hrs='<option value="">Hr</option>',mins='';
+    for(var i=1;i<=12;i++)hrs+='<option>'+i+'</option>';
+    for(var j=0;j<60;j+=5)mins+='<option>'+String(j).padStart(2,'0')+'</option>';
+    box.insertAdjacentHTML('beforeend','<select class="t-h" id="'+id+'-h" aria-label="Hour">'+hrs+'</select><select class="t-m" aria-label="Minute">'+mins+'</select><select class="t-a" aria-label="AM or PM"><option>AM</option><option>PM</option></select>');
+    var sh=box.querySelector('.t-h'),sm=box.querySelector('.t-m'),sa=box.querySelector('.t-a');
+    var lab=document.querySelector('label[for="'+id+'"]');if(lab)lab.setAttribute('for',id+'-h');
+    function show(v){   // returns the time as shown: minutes rounded to the nearest 5
+      if(!v){sh.value='';sm.value='00';sa.value='AM';return ''}
+      var p=v.split(':'),hh=+p[0],mm=Math.min(55,Math.round(+p[1]/5)*5);
+      sa.value=hh>=12?'PM':'AM';sh.value=String(hh%12||12);sm.value=String(mm).padStart(2,'0');
+      return String(hh).padStart(2,'0')+':'+sm.value;
+    }
+    Object.defineProperty(inp,'value',{configurable:true,get:function(){return val},set:function(v){val=show(v||'')}});
+    box.addEventListener('change',function(e){
+      if(e.target===inp)return;
+      val=sh.value?String(+sh.value%12+(sa.value==='PM'?12:0)).padStart(2,'0')+':'+sm.value:'';
+      inp.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    show('');
+  }
+  TimeSel('c-time');TimeSel('a-time');
 
   /* ---------- tabs ---------- */
   function showTab(w){
