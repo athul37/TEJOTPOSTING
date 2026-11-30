@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="description" content="Make tomorrow's OT list as a picture for WhatsApp, send each implant company its own sheet marked Claim or Non-claim, and write the message for cases added on the day.">
+<meta name="theme-color" content="#f7f9fa">
+<title>OT Posting Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/*
+  Taste Skill deal for this page. Kind: software. Palette: cool-white-slate (Frost and slate), a clinic and SaaS ground.
+  Pairing: Host Grotesk with JetBrains Mono for times. Radius: soft. Buttons: solid.
+  One filled teal button per view; everything else is ink, hairline and the neutral grounds.
+*/
+:root{
+  --g-main:#f7f9fa; --g-alt:#ecf0f2; --panel:#ffffff;
+  --ink:#1f3038; --muted:#5d6b72; --line:rgba(31,48,56,.14);
+  --action:#0d7480; --action-ink:#ffffff; --action-soft:rgba(13,116,128,.10);
+  --ok:#17703a; --ok-bg:#e1f3e7; --warn:#8a5200; --warn-bg:#fbecd0; --bad:#b3261e; --bad-bg:#fbe4e1;
+  --r-sm:8px; --r-md:12px; --r-lg:20px; --r-btn:8px; --btn-h:44px;
+  --f-body:'Host Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --gutter:max(20px,env(safe-area-inset-left,0px));
+  --gutter-r:max(20px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --g-main:#0f1719; --g-alt:#162226; --panel:#131d20;
+    --ink:#e8eff1; --muted:#93a4aa; --line:rgba(232,239,241,.15);
+    --action:#4db7c4; --action-ink:#06191c; --action-soft:rgba(77,183,196,.14);
+    --ok:#6fd695; --ok-bg:#173a26; --warn:#f0b865; --warn-bg:#3a2b10; --bad:#ff8f86; --bad-bg:#40191a;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--g-main);color:var(--ink);font:400 16px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;letter-spacing:-.035em;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.2vw,40px);line-height:1.08}
+h2{font-size:20px;line-height:1.2;letter-spacing:-.02em}
+p{margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter-r)}
+.skip{position:absolute;left:0;top:8px;transform:translateY(-200%);background:var(--ink);color:var(--g-main);padding:10px 14px;border-radius:var(--r-sm);z-index:30}
+.skip:focus{transform:none;left:var(--gutter)}
+:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:var(--g-main);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.mark{font-weight:600;letter-spacing:-.02em;font-size:18px}
+.mark span{color:var(--muted);font-weight:400}
+.nav{display:flex;gap:4px}
+.nav button{appearance:none;border:0;background:none;color:var(--muted);font:500 16px var(--f-body);min-height:44px;padding:0 14px;cursor:pointer;position:relative}
+.nav button::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nav button:hover{color:var(--ink)}
+.nav button:hover::after,.nav button[aria-selected="true"]::after{transform:scaleX(1)}
+.nav button[aria-selected="true"]{color:var(--ink)}
+
+/* page */
+main{padding-block:36px 72px}
+.head{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:28px}
+.head p{color:var(--muted);max-width:56ch;margin-top:10px}
+.datebox{display:flex;flex-direction:column;gap:6px;min-width:220px}
+.layout{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:24px;min-width:0}
+
+/* one card style */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:22px;min-width:0}
+.card>h2{margin-bottom:16px}
+.card .sub{color:var(--muted);font-size:14px;margin:-8px 0 16px}
+
+/* form */
+label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+input,select,textarea{width:100%;font:400 16px var(--f-body);color:var(--ink);background:var(--g-main);border:1px solid var(--line);border-radius:var(--r-sm);min-height:var(--btn-h);padding:10px 12px;min-width:0}
+textarea{resize:vertical;line-height:1.45}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+input:hover,select:hover,textarea:hover{border-color:rgba(31,48,56,.35)}
+input[type=time],input[type=date]{font-family:var(--f-mono);font-size:15px}
+.fr{display:grid;gap:14px;margin-bottom:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fr.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fr.t1{grid-template-columns:minmax(0,1fr)}
+.fr>div{min-width:0}
+.span2{grid-column:span 2}
+fieldset{border:0;padding:0;margin:0}
+
+/* buttons: one filled, one secondary, text links */
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.btn{appearance:none;font:500 16px var(--f-body);min-height:var(--btn-h);padding:0 24px;border-radius:var(--r-btn);cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .15s ease,background .15s ease,border-color .15s ease}
+.btn--primary{background:var(--action);color:var(--action-ink)}
+.btn--primary:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.btn--secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn--secondary:hover{transform:translateY(-1px);border-color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.5;cursor:default;transform:none}
+.link{appearance:none;background:none;border:0;padding:0 4px;min-height:44px;font:500 16px var(--f-body);color:var(--action);cursor:pointer;background-image:linear-gradient(currentColor,currentColor);background-size:0 1px;background-position:0 78%;background-repeat:no-repeat;transition:background-size .2s ease;text-decoration:none;display:inline-flex;align-items:center}
+.link:hover{background-size:100% 1px}
+.link--danger{color:var(--bad)}
+@media (max-width:600px){
+  .btn-row .btn{flex:1 1 100%}
+  .mark{white-space:nowrap}.mark span{display:none}
+  .nav button{white-space:nowrap;padding:0 8px;font-size:15px}.nav button::after{left:8px;right:8px}
+  .case{grid-template-columns:auto minmax(0,1fr)}
+  .case>span:nth-child(3){grid-column:1/3;grid-row:3}
+  .case .meta{grid-column:1/3}
+}
+
+/* case list */
+.cases{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.case{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--g-main);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;cursor:pointer;min-height:44px;transition:transform .15s ease,border-color .15s ease}
+.case:hover{transform:translateY(-2px);border-color:var(--ink)}
+.case[aria-current="true"]{border-color:var(--action);background:var(--action-soft)}
+.case .ot{font:500 13px var(--f-mono);border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--panel)}
+.case .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.case .meta{grid-column:2/4;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.chip{font:500 13px var(--f-mono);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.chip.claim{background:var(--ok-bg);color:var(--ok)}
+.chip.non{background:var(--warn-bg);color:var(--warn)}
+.chip.unset{background:var(--bad-bg);color:var(--bad)}
+.hint{color:var(--muted);font-size:14px;margin-top:14px}
+.banner{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;background:var(--g-alt);border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 6px 6px 16px;margin-bottom:24px;font-size:15px}
+
+/* picture panel */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;background:var(--g-main);gap:2px}
+.seg button{appearance:none;border:0;background:none;color:var(--muted);font:500 15px var(--f-body);min-height:38px;padding:0 16px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:18px}
+.opts .opt{display:flex;align-items:center;gap:8px;margin:0;font-weight:400}
+.opts .opt input[type=checkbox]{width:20px;min-height:20px;height:20px;accent-color:var(--action)}
+.opts .opt select{width:auto;min-width:170px}
+.stage{background:var(--g-alt);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;overflow-x:auto}
+.stage canvas{display:block;border-radius:6px;box-shadow:0 0 0 1px var(--line);width:100%;min-width:560px;height:auto;background:#fff}
+
+/* message */
+textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
+.thumb{display:block;max-width:100%;max-height:240px;border-radius:var(--r-sm);border:1px solid var(--line);margin-top:12px}
+.empty{color:var(--muted);padding:6px 0}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--g-main);padding:12px 18px;border-radius:var(--r-sm);font-size:15px;z-index:40;max-width:calc(100vw - 40px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:no-preference){
+  .enter{animation:enter .5s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes enter{from{opacity:0;transform:translateY(10px)}}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the form</a>
+<header class="bar">
+  <div class="wrap">
+    <div class="mark">OT Desk <span>posting</span></div>
+    <nav class="nav" role="tablist" aria-label="Tools">
+      <button role="tab" id="tab-list" aria-selected="true" aria-controls="view-list">Next-day list</button>
+      <button role="tab" id="tab-add" aria-selected="false" aria-controls="view-add">Added case</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+<!-- ======== NEXT-DAY LIST ======== -->
+<section id="view-list" role="tabpanel" aria-labelledby="tab-list">
+  <div class="head enter" data-enter>
+    <div>
+      <h1>Tomorrow's OT list</h1>
+      <p>Enter each elective case once. Get one picture of the full list for the OT group, and a separate sheet for each implant company marked Claim or Non-claim.</p>
+    </div>
+    <div class="datebox">
+      <label for="f-date">OT date</label>
+      <input type="date" id="f-date">
+    </div>
+  </div>
+
+  <div id="sampleBanner" class="banner" hidden>
+    <span>The cases below are made-up examples.</span>
+    <button type="button" class="link link--danger" id="clearSamples">Clear the examples</button>
+  </div>
+
+  <div class="layout">
+    <div class="stack">
+      <form class="card" id="caseForm" autocomplete="off">
+        <h2 id="formTitle">Add a case</h2>
+        <div class="fr">
+          <div><label for="c-ot">OT</label>
+            <select id="c-ot"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+          <div><label for="c-time">Time</label><input type="time" id="c-time" required></div>
+        </div>
+        <div class="fr t1"><div><label for="c-name">Patient name</label><input id="c-name" required placeholder="Mr Suresh Nair"></div></div>
+        <div class="fr t3">
+          <div><label for="c-age">Age</label><input id="c-age" inputmode="numeric" placeholder="52"></div>
+          <div><label for="c-sex">Sex</label><select id="c-sex"><option>M</option><option>F</option></select></div>
+          <div><label for="c-bed">Bed</label><input id="c-bed" placeholder="411"></div>
+        </div>
+        <div class="fr t1"><div><label for="c-dx">Diagnosis</label><input id="c-dx" placeholder="Right proximal humerus # + right DER #"></div></div>
+        <div class="fr t1"><div><label for="c-plan">Plan</label><textarea id="c-plan" rows="2" placeholder="Right DER ORIF with plate"></textarea></div></div>
+        <div class="fr t1"><div><label for="c-pac">PAC and surgeon</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div></div>
+        <div class="fr">
+          <div><label for="c-co">Implant company</label><input id="c-co" list="cos" placeholder="None"><datalist id="cos"></datalist></div>
+          <div><label for="c-claim">Claim status</label>
+            <select id="c-claim"><option value="">Not set</option><option value="claim">Claim</option><option value="non">Non-claim</option></select></div>
+        </div>
+        <div class="fr t1"><div><label for="c-blood">Blood or special note</label><input id="c-blood" placeholder="1 PRBC arranged"></div></div>
+        <div class="btn-row">
+          <button class="btn btn--primary" type="submit" id="saveBtn">Add case</button>
+          <button class="btn btn--secondary" type="button" id="cancelBtn" hidden>Cancel edit</button>
+          <button class="link link--danger" type="button" id="delBtn" hidden>Delete case</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Cases on <span id="listDate"></span></h2>
+        <ul class="cases" id="caseList"></ul>
+        <p class="hint" id="listNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h2>Picture for WhatsApp</h2>
+    <div class="opts">
+      <div class="seg" role="group" aria-label="Sheet to make">
+        <button type="button" id="v-full" aria-pressed="true">Full OT list</button>
+        <button type="button" id="v-imp" aria-pressed="false">Implant companies</button>
+      </div>
+      <div id="coPickWrap" class="opt" hidden>
+        <label for="coPick" style="margin:0">Company</label>
+        <select id="coPick"></select>
+      </div>
+      <label id="hideWrap" class="opt" hidden><input type="checkbox" id="hideNames"> Initials only for patients</label>
+    </div>
+    <div class="stage"><canvas id="sheet" width="10" height="10" role="img" aria-label="Preview of the OT sheet"></canvas></div>
+    <div class="btn-row">
+      <button class="btn btn--primary" type="button" id="shareImg">Share picture</button>
+      <button class="btn btn--secondary" type="button" id="dlImg">Download picture</button>
+      <button class="link" type="button" id="copyImg">Copy picture</button>
+      <button class="link" type="button" id="copyTxt">Copy as text</button>
+    </div>
+    <p class="hint">Share picture opens your phone's share sheet, so you can pick the WhatsApp group. On a computer it downloads the picture.</p>
+  </div>
+</section>
+
+<!-- ======== ADDED CASE ======== -->
+<section id="view-add" role="tabpanel" aria-labelledby="tab-add" hidden>
+  <div class="head enter">
+    <div>
+      <h1>Case added on the day</h1>
+      <p>Fill in the case once. The message is written in the posting format, and the X-ray goes with it.</p>
+    </div>
+  </div>
+  <div class="layout">
+    <form class="card" id="addForm" autocomplete="off" onsubmit="return false">
+      <h2>Case details</h2>
+      <div class="fr t3">
+        <div><label for="a-title">Title</label><select id="a-title"><option>Mr</option><option>Mrs</option><option>Ms</option><option>Master</option><option value="">None</option></select></div>
+        <div class="span2"><label for="a-name">Name</label><input id="a-name" placeholder="Lakshmanan"></div>
+      </div>
+      <div class="fr">
+        <div><label for="a-age">Age in years</label><input id="a-age" inputmode="numeric" placeholder="63"></div>
+        <div><label for="a-sex">Sex</label><select id="a-sex"><option>M</option><option>F</option></select></div>
+      </div>
+      <div class="fr t1"><div><label for="a-dx">Diagnosis or history</label><textarea id="a-dx" rows="2" placeholder="1 month s/p right tibia nailing with proximal bolt site pain and swelling"></textarea></div></div>
+      <div class="fr t1"><div><label for="a-plan">Plan, after the word "For"</label><textarea id="a-plan" rows="2" placeholder="proximal bolt removal"></textarea></div></div>
+      <div class="fr t1"><div><label for="a-extra">Extra line</label><input id="a-extra" placeholder="* culture sensitivity"></div></div>
+      <div class="fr t3">
+        <div><label for="a-ot">OT</label><select id="a-ot"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
+        <div class="span2"><label for="a-time">Time</label><input type="time" id="a-time" value="18:30"></div>
+      </div>
+      <div class="fr t1"><div><label for="a-pac">PAC</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div></div>
+      <div class="fr t1"><div><label for="a-photo">X-ray photo</label><input type="file" id="a-photo" accept="image/*"></div></div>
+      <img id="a-thumb" class="thumb" alt="Chosen X-ray photo" hidden>
+    </form>
+
+    <div class="card">
+      <h2>Message</h2>
+      <label for="a-out">Ready to send</label>
+      <textarea id="a-out" class="msg" rows="9" placeholder="Type the patient's name to see the message."></textarea>
+      <div class="btn-row">
+        <button class="btn btn--primary" type="button" id="a-share">Share photo and message</button>
+        <button class="btn btn--secondary" type="button" id="a-copy">Copy message</button>
+        <a class="link" id="a-wa" href="#" target="_blank" rel="noopener">Open WhatsApp</a>
+      </div>
+      <p class="hint">Changing a field rewrites the message, so edit the wording last. Share sends the X-ray and the message together from a phone. On a computer, copy the message and paste it under the photo in WhatsApp Web.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(function(){
+  var KEY='otdesk.v2';
+  var $=function(id){return document.getElementById(id)};
+
+  /* ---------- data, kept in this browser only ---------- */
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function tomorrow(){var d=new Date();d.setDate(d.getDate()+1);return iso(d)}
+  function sample(date){
+    var mk=function(o){o.sample=true;o.id='s'+Math.random().toString(36).slice(2,8);o.date=date;return o};
+    return [
+      mk({ot:'1',time:'09:15',name:'Mr Example One',age:'27',sex:'M',bed:'408',pac:'Dr. Geetha',dx:'Left floating shoulder',plan:'Left clavicle + scapula ORIF with plating',company:'Bonetech',claim:'claim',blood:''}),
+      mk({ot:'1',time:'12:30',name:'Mr Example Two',age:'74',sex:'M',bed:'',pac:'Dr. Prajwal',dx:'Left NOF #',plan:'Left hip HRA',company:'',claim:'',blood:'1 PRBC arranged'}),
+      mk({ot:'2',time:'09:00',name:'Mr Example Three',age:'52',sex:'M',bed:'411',pac:'Dr. Prajwal',dx:'Right proximal humerus # + right DER #',plan:'Proximal humerus multiloc nailing + distal end radius ORIF with plate',company:'Synthes',claim:'non',blood:''}),
+      mk({ot:'3',time:'09:30',name:'Mr Example Four',age:'23',sex:'M',bed:'',pac:'Dr. Geetha',dx:'Right DER #',plan:'Right DER ORIF with plate',company:'Aosys',claim:'',blood:''})
+    ];
+  }
+  var S;
+  try{var raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw)}}catch(e){}
+  if(!S||!S.cases){S={cases:sample(tomorrow()),date:tomorrow(),docs:['Dr. Geetha','Dr. Prajwal','Dr. K.P. Shetty'],cos:['Synthes','Bonetech','Aosys','Miraclus','Gesco']}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+  /* ---------- helpers ---------- */
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  function uniq(a){return a.filter(function(v,i){return v&&a.indexOf(v)===i})}
+  function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},2600)}
+  function fmtTime(t){if(!t)return '';var p=t.split(':'),h=+p[0],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+p[1]+' '+ap}
+  function fmtShort(t){if(!t)return '';var p=t.split(':'),h=+p[0],m=+p[1],ap=h>=12?'pm':'am';h=h%12||12;return m?h+'.'+String(m).padStart(2,'0')+ap:h+ap}
+  function fmtDate(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}
+  function initials(n){return n.replace(/^(mr|mrs|ms|master|baby)\.?\s+/i,'').split(/\s+/).filter(Boolean).map(function(w){return w[0].toUpperCase()}).join('.')+'.'}
+  function patient(c,hide){return (hide?initials(c.name):c.name)+(c.age?' '+c.age+'/'+c.sex:'')+(c.bed?' ('+c.bed+')':'')}
+  function claimTxt(c){return c==='claim'?'CLAIM':c==='non'?'NON-CLAIM':'CLAIM NOT SET'}
+  function claimCls(c){return c==='claim'?'claim':c==='non'?'non':'unset'}
+  function dayCases(){return S.cases.filter(function(c){return c.date===S.date}).sort(function(a,b){return (a.ot-b.ot)||a.time.localeCompare(b.time)})}
+  function remember(){
+    S.docs=uniq((S.docs||[]).concat(S.cases.map(function(c){return c.pac})));
+    S.cos=uniq((S.cos||[]).concat(S.cases.map(function(c){return c.company})));
+    $('docs').innerHTML=S.docs.map(function(d){return '<option value="'+esc(d)+'">'}).join('');
+    $('cos').innerHTML=S.cos.map(function(d){return '<option value="'+esc(d)+'">'}).join('');
+  }
+  function copyText(t,ok){
+    function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);toast(r?ok:'Copy was blocked. Select the text and copy it by hand.')}
+    try{navigator.clipboard.writeText(t).then(function(){toast(ok)},fb)}catch(e){fb()}
+  }
+  function saveBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+  /* ---------- tabs ---------- */
+  function showTab(w){
+    var l=w==='list';$('view-list').hidden=!l;$('view-add').hidden=l;
+    $('tab-list').setAttribute('aria-selected',l);$('tab-add').setAttribute('aria-selected',!l);
+    try{sessionStorage.setItem('otdesk.tab',w)}catch(e){}
+  }
+  $('tab-list').onclick=function(){showTab('list')};
+  $('tab-add').onclick=function(){showTab('add')};
+
+  /* ---------- case form and list ---------- */
+  var editing=null,view='full',F=['ot','time','name','age','sex','bed','dx','plan','pac','co','claim','blood'];
+  function resetForm(){
+    editing=null;F.forEach(function(k){var el=$('c-'+k);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
+    $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=true;$('delBtn').hidden=true;
+  }
+  $('caseForm').addEventListener('submit',function(e){
+    e.preventDefault();var v={};F.forEach(function(k){v[k]=$('c-'+k).value.trim()});
+    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,dx:v.dx,plan:v.plan,pac:v.pac,company:v.co,claim:v.co?v.claim:'',blood:v.blood,date:S.date};
+    if(editing){var i=S.cases.findIndex(function(c){return c.id===editing});if(i>-1){rec.id=editing;S.cases[i]=rec}}
+    else{rec.id='c'+Date.now().toString(36);S.cases.push(rec)}
+    save();toast(editing?'Case saved':'Case added');resetForm();remember();renderAll();
+  });
+  $('cancelBtn').onclick=function(){resetForm();renderAll()};
+  $('delBtn').onclick=function(){if(!editing)return;S.cases=S.cases.filter(function(c){return c.id!==editing});save();toast('Case deleted');resetForm();renderAll()};
+  $('f-date').onchange=function(){if(!$('f-date').value)return;S.date=$('f-date').value;save();resetForm();renderAll()};
+  $('clearSamples').onclick=function(){S.cases=S.cases.filter(function(c){return !c.sample});save();renderAll()};
+  $('caseList').onclick=function(e){
+    var b=e.target.closest('.case');if(!b)return;
+    var c=S.cases.find(function(x){return x.id===b.dataset.id});if(!c)return;
+    editing=c.id;
+    $('c-ot').value=c.ot;$('c-time').value=c.time;$('c-name').value=c.name;$('c-age').value=c.age;$('c-sex').value=c.sex;$('c-bed').value=c.bed;
+    $('c-dx').value=c.dx;$('c-plan').value=c.plan;$('c-pac').value=c.pac;$('c-co').value=c.company;$('c-claim').value=c.claim;$('c-blood').value=c.blood;
+    $('formTitle').textContent='Edit case';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=false;$('delBtn').hidden=false;
+    renderList();$('caseForm').scrollIntoView({behavior:'smooth',block:'start'});$('c-name').focus({preventScroll:true});
+  };
+  function renderList(){
+    var cs=dayCases();
+    $('listDate').textContent=fmtDate(S.date);
+    $('caseList').innerHTML=cs.map(function(c){
+      var chip=c.company?'<span class="chip '+claimCls(c.claim)+'">'+esc(c.company)+' · '+claimTxt(c.claim)+'</span>':'';
+      return '<li><button type="button" class="case" data-id="'+c.id+'"'+(c.id===editing?' aria-current="true"':'')+'><span class="ot">OT '+esc(c.ot)+'</span>'+
+        '<span class="nm">'+esc(patient(c))+'</span><span>'+chip+'</span><span class="meta">'+esc(fmtTime(c.time))+' · '+esc(c.plan||c.dx)+'</span></button></li>';
+    }).join('');
+    var miss=cs.filter(function(c){return c.company&&!c.claim}).length;
+    $('listNote').textContent=!cs.length?'No cases on this date. Fill in the form to add the first one.':
+      cs.length+(cs.length>1?' cases. ':' case. ')+(miss?miss+' with an implant still need Claim or Non-claim.':'Tap a case to edit it.');
+  }
+
+  /* ---------- the picture: drawn straight on a canvas, so it works offline ---------- */
+  var FONT='"Host Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  var C={bg:'#ffffff',ink:'#1f3038',mute:'#5d6b72',line:'#d3dbde',head:'#0d7480',headFg:'#ffffff',card:'#f4f7f8',
+    ok:'#17703a',okBg:'#dff3e5',warn:'#8a5200',warnBg:'#fbecd0',red:'#b3261e',redBg:'#fbe4e1',dark:'#1f3038'};
+  var f=function(w,s){return w+' '+s+'px '+FONT};
+  var mctx=document.createElement('canvas').getContext('2d');
+  function wrapLines(ctx,text,maxW){
+    var out=[],words=String(text).split(/\s+/),line='';
+    words.forEach(function(w){
+      var t=line?line+' '+w:w;
+      if(ctx.measureText(t).width<=maxW||!line){line=t}else{out.push(line);line=w}
+    });
+    if(line)out.push(line);return out;
+  }
+  function para(ctx,draw,text,x,y,maxW,font,color,lh){
+    ctx.font=font;var ls=wrapLines(ctx,text,maxW);
+    if(draw){ctx.fillStyle=color;ctx.textBaseline='alphabetic';ls.forEach(function(l,i){ctx.fillText(l,x,y+lh*i+lh*0.74)})}
+    return ls.length*lh;
+  }
+  function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+  function pill(ctx,draw,text,x,y,fg,bg){
+    ctx.font=f(600,12);var w=ctx.measureText(text).width+16;
+    if(draw){rrect(ctx,x,y,w,22,5);ctx.fillStyle=bg;ctx.fill();ctx.fillStyle=fg;ctx.textBaseline='middle';ctx.fillText(text,x+8,y+11.5)}
+    return w;
+  }
+  function tagColors(c){return c==='claim'?[C.ok,C.okBg]:c==='non'?[C.warn,C.warnBg]:[C.red,C.redBg]}
+
+  function drawCard(ctx,draw,c,x,y,w,alt){
+    var p=14,iw=w-p*2,cy=y+p,h;
+    // pass 1 measure: compute height by running the same flow without drawing
+    function flow(d){
+      var yy=y+p;
+      if(d){ctx.font=f(600,15);ctx.fillStyle=C.ink;ctx.textBaseline='alphabetic';ctx.fillText(fmtTime(c.time),x+p,yy+15);
+        ctx.font=f(500,13);ctx.fillStyle=C.mute;ctx.textAlign='right';ctx.fillText('PAC: '+(c.pac||'—'),x+w-p,yy+15);ctx.textAlign='left'}
+      yy+=26;
+      yy+=para(ctx,d,patient(c),x+p,yy,iw,f(600,16),C.ink,21);
+      if(c.dx){yy+=4;yy+=para(ctx,d,'Dx: '+c.dx,x+p,yy,iw,f(400,14),C.ink,19)}
+      if(c.plan){yy+=2;yy+=para(ctx,d,'Plan: '+c.plan,x+p,yy,iw,f(400,14),C.ink,19)}
+      if(c.company){yy+=10;var cw=pill(ctx,d,c.company.toUpperCase(),x+p,yy,'#ffffff',C.dark);var t=tagColors(c.claim);pill(ctx,d,claimTxt(c.claim),x+p+cw+6,yy,t[0],t[1]);yy+=22}
+      if(c.blood){yy+=8;yy+=para(ctx,d,c.blood,x+p,yy,iw,f(600,13),C.red,18)}
+      return yy+p-y;
+    }
+    ctx.font=f(400,14);h=flow(false);
+    if(draw){ctx.fillStyle=alt?C.card:C.bg;ctx.fillRect(x,y,w,h);ctx.fillStyle=C.line;ctx.fillRect(x,y,w,1);flow(true)}
+    return h;
+  }
+
+  function layoutFull(ctx,draw,cs,dt,W0){
+    var pad=28,ots=uniq(cs.map(function(c){return c.ot})),n=Math.max(ots.length,1),colW=330;
+    var W=Math.max(640,pad*2+n*colW),cw=(W-pad*2)/n,top=pad;
+    if(draw){ctx.fillStyle=C.ink;ctx.font=f(600,26);ctx.textBaseline='alphabetic';ctx.fillText('OT list: '+dt,pad,top+26);
+      ctx.fillStyle=C.mute;ctx.font=f(400,14);ctx.fillText('Elective cases · '+cs.length+(cs.length===1?' case':' cases'),pad,top+50)}
+    var ty=top+70,hh=36,maxH=0;
+    if(!cs.length){var h0=ty+90+pad;if(draw){ctx.fillStyle=C.mute;ctx.font=f(400,16);ctx.fillText('No cases for this date.',pad,ty+40)}return {w:W,h:h0}}
+    var heights=ots.map(function(o,ci){var y=ty+hh,x=pad+ci*cw,k=0;cs.filter(function(c){return c.ot===o}).forEach(function(c){y+=drawCard(ctx,false,c,x,y,cw,k++%2===1)});return y-(ty+hh)});
+    maxH=Math.max.apply(null,heights);
+    ots.forEach(function(o,ci){
+      var x=pad+ci*cw,y=ty;
+      if(draw){ctx.fillStyle=C.head;ctx.fillRect(x,y,cw,hh);ctx.fillStyle=C.headFg;ctx.font=f(600,16);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('OT '+o,x+cw/2,y+hh/2+1);ctx.textAlign='left'}
+      y+=hh;var k=0;cs.filter(function(c){return c.ot===o}).forEach(function(c){y+=drawCard(ctx,draw,c,x,y,cw,k++%2===1)});
+      if(draw&&ci>0){ctx.fillStyle=C.line;ctx.fillRect(x,ty+hh,1,maxH)}
+    });
+    if(draw){ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.strokeRect(pad+.5,ty+.5,W-pad*2-1,hh+maxH-1)}
+    return {w:W,h:ty+hh+maxH+pad};
+  }
+
+  function layoutImp(ctx,draw,rows,dt,sub,hide){
+    var pad=28,W=980,x0=pad,tw=W-pad*2;
+    var cols=[{n:'OT AND TIME',w:110},{n:'PATIENT',w:210},{n:'PROCEDURE',w:tw-110-210-130-150},{n:'IMPLANT',w:130},{n:'CLAIM',w:150}];
+    if(draw){ctx.fillStyle=C.ink;ctx.font=f(600,26);ctx.textBaseline='alphabetic';ctx.fillText('Implant requirement: '+dt,pad,pad+26);
+      ctx.fillStyle=C.mute;ctx.font=f(400,14);ctx.fillText(sub,pad,pad+50)}
+    var y=pad+70;
+    if(!rows.length){if(draw){ctx.fillStyle=C.mute;ctx.font=f(400,16);ctx.fillText('No cases with an implant company for this choice.',pad,y+40)}return {w:W,h:y+90+pad}}
+    if(draw){ctx.fillStyle=C.head;ctx.fillRect(x0,y,tw,34);ctx.fillStyle=C.headFg;ctx.font=f(600,12);ctx.textBaseline='middle';var xx=x0;cols.forEach(function(c){ctx.fillText(c.n,xx+12,y+18);xx+=c.w})}
+    y+=34;var last=null,k=0,startY=y;
+    rows.forEach(function(c){
+      if(c.company!==last){last=c.company;k=0;
+        if(draw){ctx.fillStyle=C.dark;ctx.fillRect(x0,y,tw,30);ctx.fillStyle='#fff';ctx.font=f(600,14);ctx.textBaseline='middle';ctx.fillText(c.company.toUpperCase(),x0+12,y+16)}
+        y+=30;}
+      var pt=patient(c,hide),pr=c.plan||c.dx||'';
+      ctx.font=f(600,14);var h1=wrapLines(ctx,pt,cols[1].w-24).length*19;
+      ctx.font=f(400,14);var h2=wrapLines(ctx,pr,cols[2].w-24).length*19;
+      var rh=Math.max(h1,h2,44)+22;
+      if(draw){
+        ctx.fillStyle=(k%2)?C.card:C.bg;ctx.fillRect(x0,y,tw,rh);ctx.fillStyle=C.line;ctx.fillRect(x0,y,tw,1);
+        var cx=x0;
+        para(ctx,true,'OT '+c.ot,cx+12,y+11,cols[0].w-16,f(600,14),C.ink,19);para(ctx,true,fmtTime(c.time),cx+12,y+30,cols[0].w-16,f(400,13),C.mute,18);cx+=cols[0].w;
+        para(ctx,true,pt,cx+12,y+11,cols[1].w-24,f(600,14),C.ink,19);cx+=cols[1].w;
+        para(ctx,true,pr,cx+12,y+11,cols[2].w-24,f(400,14),C.ink,19);cx+=cols[2].w;
+        para(ctx,true,c.company,cx+12,y+11,cols[3].w-20,f(500,14),C.ink,19);cx+=cols[3].w;
+        var t=tagColors(c.claim);pill(ctx,true,claimTxt(c.claim),cx+12,y+10,t[0],t[1]);
+      }
+      y+=rh;k++;
+    });
+    if(draw){ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.strokeRect(x0+.5,startY-34+.5,tw-1,y-startY+34-1);ctx.fillStyle=C.line;ctx.fillRect(x0,y-1,tw,1)}
+    return {w:W,h:y+pad};
+  }
+
+  var sheet=$('sheet');
+  function renderSheet(){
+    var cs=dayCases(),dt=fmtDate(S.date),lay;
+    if(view==='full'){lay=function(ctx,d){return layoutFull(ctx,d,cs.map(function(c){return c}),dt)}}
+    else{
+      var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
+      var rows=cs.filter(function(c){return c.company&&(pick==='__all'||c.company===pick)});
+      rows.sort(function(a,b){return a.company.localeCompare(b.company)||(a.ot-b.ot)||a.time.localeCompare(b.time)});
+      var sub=(pick==='__all'?'All companies':pick)+' · '+rows.length+(rows.length===1?' case':' cases');
+      lay=function(ctx,d){return layoutImp(ctx,d,rows,dt,sub,hide)};
+    }
+    var dim=lay(mctx,false),sc=2;
+    sheet.width=dim.w*sc;sheet.height=dim.h*sc;
+    var ctx=sheet.getContext('2d');ctx.setTransform(sc,0,0,sc,0,0);
+    ctx.fillStyle=C.bg;ctx.fillRect(0,0,dim.w,dim.h);
+    lay(ctx,true);
+    sheet.style.minWidth=Math.min(dim.w,560)+'px';
+  }
+  function renderCoPick(){
+    var cos=uniq(dayCases().map(function(c){return c.company})).sort(),cur=$('coPick').value;
+    $('coPick').innerHTML='<option value="__all">All companies</option>'+cos.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
+    if(cur&&(cur==='__all'||cos.indexOf(cur)>-1))$('coPick').value=cur;
+  }
+  function setView(v){
+    view=v;$('v-full').setAttribute('aria-pressed',v==='full');$('v-imp').setAttribute('aria-pressed',v==='imp');
+    $('coPickWrap').hidden=$('hideWrap').hidden=(v!=='imp');renderSheet();
+  }
+  $('v-full').onclick=function(){setView('full')};
+  $('v-imp').onclick=function(){setView('imp')};
+  $('coPick').onchange=renderSheet;$('hideNames').onchange=renderSheet;
+
+  function fileName(){return (view==='full'?'ot-list-':'implants-')+S.date+'.png'}
+  function sheetBlob(cb){sheet.toBlob(cb,'image/png')}
+  $('shareImg').onclick=function(){
+    sheetBlob(function(b){
+      var file=new File([b],fileName(),{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:'OT list '+fmtDate(S.date)}).catch(function(e){if(e&&e.name!=='AbortError')saveBlob(b,fileName())});
+      }else{saveBlob(b,fileName());toast('Picture downloaded. Attach it in WhatsApp.')}
+    });
+  };
+  $('dlImg').onclick=function(){sheetBlob(function(b){saveBlob(b,fileName());toast('Picture downloaded')})};
+  $('copyImg').onclick=function(){
+    sheetBlob(function(b){
+      try{navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(function(){toast('Picture copied. Paste it in WhatsApp.')},function(){toast('Copy was blocked. Use Download picture.')})}
+      catch(e){toast('This browser cannot copy pictures. Use Download picture.')}
+    });
+  };
+  $('copyTxt').onclick=function(){
+    var cs=dayCases(),t='';
+    if(view==='full'){
+      t='*OT LIST – '+fmtDate(S.date)+'*\n';
+      uniq(cs.map(function(c){return c.ot})).forEach(function(o){
+        t+='\n*OT '+o+'*\n';
+        cs.filter(function(c){return c.ot===o}).forEach(function(c){
+          t+=fmtTime(c.time)+' – '+patient(c)+'\n'+(c.dx?'Dx: '+c.dx+'\n':'')+(c.plan?'Plan: '+c.plan+'\n':'')+
+            (c.company?'Implant: '+c.company+' ('+claimTxt(c.claim).toLowerCase()+')\n':'')+(c.blood?c.blood+'\n':'')+'PAC: '+(c.pac||'—')+'\n\n';
+        });
+      });
+    }else{
+      var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
+      t='*IMPLANT REQUIREMENT – '+fmtDate(S.date)+'*\n'+(pick==='__all'?'':pick+'\n')+'\n';
+      cs.filter(function(c){return c.company&&(pick==='__all'||c.company===pick)}).forEach(function(c){
+        t+='OT '+c.ot+', '+fmtTime(c.time)+' – '+patient(c,hide)+'\n'+(c.plan||c.dx)+'\n'+c.company+' – '+claimTxt(c.claim)+'\n\n';
+      });
+    }
+    copyText(t.trim(),'Text copied');
+  };
+
+  function renderAll(){
+    $('f-date').value=S.date;
+    $('sampleBanner').hidden=!S.cases.some(function(c){return c.sample});
+    renderList();renderCoPick();renderSheet();
+  }
+
+  /* ---------- case added on the day ---------- */
+  var photo=null,A=['title','name','age','sex','dx','plan','extra','ot','time','pac'];
+  function msg(){
+    var g=function(k){return $('a-'+k).value.trim()};
+    if(!g('name'))return '';
+    var l=['Sir posting '+[g('title'),g('name')].filter(Boolean).join(' ')+' '+(g('age')?g('age')+' Y/'+g('sex'):g('sex'))];
+    if(g('dx'))l.push(g('dx'));
+    if(g('plan'))l.push('For '+g('plan'));
+    if(g('extra'))l.push(g('extra'));
+    l.push('in OT '+g('ot')+(g('time')?' at '+fmtShort(g('time')):''));
+    var t=l.join('\n');
+    if(g('pac'))t+='\n\nPAC '+g('pac').replace(/^dr\.?\s*/i,'Dr. ');
+    return t;
+  }
+  function renderMsg(){var t=msg();$('a-out').value=t;$('a-wa').href='https://wa.me/?text='+encodeURIComponent(t)}
+  A.forEach(function(k){$('a-'+k).addEventListener('input',renderMsg);$('a-'+k).addEventListener('change',renderMsg)});
+  $('a-copy').onclick=function(){var t=$('a-out').value;if(!t){toast('Type the patient\'s name first');return}copyText(t,'Message copied')};
+  $('a-photo').onchange=function(){
+    photo=this.files&&this.files[0]||null;
+    if(!photo){$('a-thumb').hidden=true;return}
+    var r=new FileReader();r.onload=function(){$('a-thumb').src=r.result;$('a-thumb').hidden=false};r.readAsDataURL(photo);
+  };
+  $('a-share').onclick=function(){
+    var t=$('a-out').value;if(!t){toast('Type the patient\'s name first');return}
+    var data={text:t};
+    if(photo&&navigator.canShare&&navigator.canShare({files:[photo]}))data.files=[photo];
+    if(navigator.share&&(data.files||!photo)){
+      navigator.share(data).catch(function(e){if(e&&e.name!=='AbortError')copyText(t,'Message copied. Paste it in WhatsApp.')});
+    }else{copyText(t,'Message copied. Paste it under the photo in WhatsApp.')}
+  };
+
+  /* ---------- start ---------- */
+  remember();renderAll();renderMsg();
+  var t='list';try{t=sessionStorage.getItem('otdesk.tab')||'list'}catch(e){}
+  showTab(t);
+  if(document.fonts&&document.fonts.load){
+    Promise.all([document.fonts.load('600 16px "Host Grotesk"'),document.fonts.load('400 14px "Host Grotesk"')]).then(renderSheet).catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
