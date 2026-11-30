@@ -176,6 +176,7 @@ select:disabled{opacity:.5}
 .hintrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:-6px 0 14px;min-height:0}
 .hintrow:empty{display:none}
 .hintrow .hl{font-size:13px;color:var(--muted);font-weight:500}
+.hintrow .warn{font-size:14px;color:var(--warn)}
 .hintrow .hn{font-size:13px;color:var(--muted)}
 .pick{appearance:none;font:500 14px var(--f-body);color:var(--action);background:var(--panel);border:1px solid var(--action);border-radius:var(--r-sm);min-height:36px;padding:0 12px;cursor:pointer;text-align:left;transition:transform .15s ease}
 .pick:hover{transform:translateY(-1px)}
@@ -239,6 +240,7 @@ select:disabled{opacity:.5}
           <div><label for="c-time">Time</label><div class="tsel"><input type="hidden" id="c-time"></div></div>
         </div>
         <div class="hintrow" id="h-ot"></div>
+        <div class="hintrow" id="h-slot"></div>
         <div class="fr t1"><div><label for="c-name">Patient name</label><input id="c-name" required placeholder="Mr Suresh Nair"></div></div>
         <div class="fr t3">
           <div><label for="c-age">Age</label><input id="c-age" inputmode="numeric" placeholder="52"></div>
@@ -637,6 +639,52 @@ select:disabled{opacity:.5}
     if(hasKey(i,/^(Radius\|Distal|Ankle|Patella|Olecranon|Calcaneum|Metacarpal|Phalanx|Scaphoid)/)||/implant removal/i.test(i.txt))return {ot:'3',time:'09:15',label:'OT 3, 9:15 am'};
     return null;
   }
+
+  /* ---------- how long each kind of case usually takes before the next one starts (OT_list_patterns.xlsx, Time gaps) ---------- */
+  var GAPS=[
+    [/bilateral.*\b(TKR|TKA|knee)\b|\bb\/l.*\bTKR\b/i,270,300,'Bilateral TKR'],
+    [/revision/i,240,300,'Revision arthroplasty'],
+    [/\b(TKR|TKA)\b/i,180,210,'TKR'],
+    [/\bTHR\b/i,240,300,'THR'],
+    [/\bHRA\b|hemiarthroplasty/i,120,150,'HRA'],
+    [/PFNA|cephalomedullary|\bDHS\b|intertrochanteric|\bIT\b/i,90,120,'PFNA'],
+    [/\bACL\b|meniscus/i,120,150,'ACL reconstruction'],
+    [/rotator cuff|bankart/i,120,150,'Rotator cuff or Bankart'],
+    [/\bTLIF\b|discectomy|endoscop/i,180,180,'Endoscopic TLIF or discectomy'],
+    [/flap|\bSSG\b/i,90,120,'Flap or SSG'],
+    [/VAC (change|application)|wound inspection|stitch removal/i,30,30,'VAC change'],
+    [/implant removal|removal of (plate|nail|implant)/i,60,60,'Implant removal'],
+    [/debridement|wound wash|\bWW\b|\bWD\b|sequestrectomy|saucerisation/i,45,60,'Debridement'],
+    [/pelvi|acetabul|multiple fractures/i,210,240,'Pelvis or acetabulum'],
+    [/femur shaft|distal femur|tibia shaft|tibial plateau|plateau|\b(IMIL|DFN)\b|\bnailing\b/i,150,180,'Major fixation'],
+    [/ORIF|plating|plate|fixation|screws?|K-wires?|fracture|\bDER\b/i,90,120,'Small fixation']
+  ];
+  var INFECTED=/debridement|wound wash|\bWW\b|\bWD\b|osteomyelitis|infected|sequestrectomy|saucerisation|bed sore|abscess/i;
+  function gapFor(t){for(var i=0;i<GAPS.length;i++){if(GAPS[i][0].test(t))return {min:GAPS[i][1],max:GAPS[i][2],label:GAPS[i][3]}}return null}
+  function caseText(c){return (c.plan||'')+' '+(c.dx||'')}
+  function tmin(t){var p=t.split(':');return (+p[0])*60+(+p[1])}
+  function hhmm(m){m=Math.round(m/5)*5;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+  function dur(m){return m<60?m+' min':(Math.round(m/6)/10)+' h'}
+  function gapTxt(g){if(g.min===g.max)return dur(g.min);if(g.min>=60)return (Math.round(g.min/6)/10)+'–'+dur(g.max);return dur(g.min)+'–'+dur(g.max)}
+  function renderSlot(){
+    var el=$('h-slot'),ot=$('c-ot').value,t=$('c-time').value,out=[];
+    if(!ot){el.innerHTML='';return}
+    var others=dayCases().filter(function(c){return c.ot===ot&&c.id!==editing&&c.time}).sort(function(a,b){return a.time.localeCompare(b.time)});
+    var mine=hintInfo().txt,myGap=gapFor(mine),lbl=otLabel(ot);
+    if(!t){
+      var last=others[others.length-1],g=last&&gapFor(caseText(last));
+      if(last&&g)out.push('<span class="hl">Next slot in '+esc(lbl)+'</span>'+btn('data-settime="'+hhmm(tmin(last.time)+g.min)+'"','Use '+fmtTime(hhmm(tmin(last.time)+g.min)))+'<span class="hn">after '+esc(g.label)+' at '+esc(fmtTime(last.time))+', usually '+gapTxt(g)+'</span>');
+    }else{
+      var prev=others.filter(function(c){return c.time<t}).pop(),nxt=others.filter(function(c){return c.time>t})[0];
+      var pg=prev&&gapFor(caseText(prev));
+      if(pg&&tmin(t)<tmin(prev.time)+pg.min){var at=hhmm(tmin(prev.time)+pg.min);out.push('<span class="warn">'+esc(lbl)+': '+esc(pg.label)+' at '+esc(fmtTime(prev.time))+' usually takes '+gapTxt(pg)+', so the next case starts about '+esc(fmtTime(at))+'.</span>'+btn('data-settime="'+at+'"','Move to '+fmtTime(at)));}
+      if(myGap&&nxt&&tmin(t)+myGap.min>tmin(nxt.time))out.push('<span class="warn">This case usually takes '+gapTxt(myGap)+', but the next case in '+esc(lbl)+' starts at '+esc(fmtTime(nxt.time))+'.</span>');
+      var inf=INFECTED.test(mine);
+      if(inf&&others.some(function(c){return c.time>t&&!INFECTED.test(caseText(c))}))out.push('<span class="warn">Infected cases go last. A clean case is listed after this time in '+esc(lbl)+'.</span>');
+      if(!inf&&others.some(function(c){return c.time<t&&INFECTED.test(caseText(c))}))out.push('<span class="warn">A clean case should come before the infected case already in '+esc(lbl)+'.</span>');
+    }
+    el.innerHTML=out.join('');
+  }
   function btn(attrs,txt){return '<button type="button" class="pick" '+attrs+'>'+esc(txt)+'</button>'}
   function renderHints(){
     var i=hintInfo(),pat=null,site=null,meta=null;
@@ -652,6 +700,7 @@ select:disabled{opacity:.5}
     var bl=bloodRule(i);
     hd.innerHTML=bl&&$('c-blood').value.trim()===''?'<span class="hl">Usual</span>'+btn('data-blood="'+esc(bl)+'"',bl):'';
     var ot=otRule(i);
+    renderSlot();
     ho.innerHTML=ot?'<span class="hl">Usual</span>'+btn('data-ot="'+ot.ot+'" data-time="'+ot.time+'"',ot.label):'';
   }
   $('caseForm').addEventListener('click',function(e){
@@ -659,10 +708,12 @@ select:disabled{opacity:.5}
     if(b.dataset.plan){planP.items.push({t:b.dataset.plan,m:null});planP.set(planP.get());}
     else if(b.dataset.brand){$('c-co').value=b.dataset.brand;}
     else if(b.dataset.blood){$('c-blood').value=b.dataset.blood;}
+    else if(b.dataset.settime){$('c-time').value=b.dataset.settime;}
     else if(b.dataset.ot){$('c-ot').value=b.dataset.ot;if(b.dataset.time)$('c-time').value=b.dataset.time;}
     renderHints();
   });
   ['c-age','c-sex','c-co','c-blood'].forEach(function(id){$(id).addEventListener('input',renderHints)});
+  ['c-ot','c-time'].forEach(function(id){$(id).addEventListener('change',renderSlot)});
   var editing=null,view='full',F=['ot','time','name','age','sex','bed','hb','comorb','pac','cons','co','claim','blood'];
   function resetForm(){
     editing=null;F.forEach(function(k){var el=$('c-'+k);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
