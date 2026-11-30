@@ -180,6 +180,13 @@ select:disabled{opacity:.5}
 .pick{appearance:none;font:500 14px var(--f-body);color:var(--action);background:var(--panel);border:1px solid var(--action);border-radius:var(--r-sm);min-height:36px;padding:0 12px;cursor:pointer;text-align:left;transition:transform .15s ease}
 .pick:hover{transform:translateY(-1px)}
 .pick:active{transform:translateY(1px)}
+
+.fitout{margin-top:14px;font-size:15px}
+.fitout:empty{display:none}
+.fitout p{margin:0 0 8px}
+.fitout .warn{color:var(--warn)}
+.fitlist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fitlist li{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;background:var(--g-main)}
 .own{display:flex;gap:8px;align-items:center;margin-top:12px}
 .out img.outimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:12px}
 </style>
@@ -213,11 +220,19 @@ select:disabled{opacity:.5}
 
   <div class="layout">
     <div class="stack">
+      <div class="card" id="fitCard">
+        <h2>Paste a fit-case message</h2>
+        <p class="sub">Copy a message from the FIT CASES group and paste it here. The form below fills in by itself.</p>
+        <label for="fitPaste">Message</label>
+        <textarea id="fitPaste" rows="4" placeholder="Mr Reji Chacko&#10;52/M&#10;Right proximal humerus fracture&#10;Hb 12.2&#10;DM, HbA1c 7.7&#10;Claim"></textarea>
+        <div class="btn-row"><button type="button" class="btn btn--secondary" id="fitRead">Fill the form</button><button type="button" class="link" id="fitClear">Clear</button></div>
+        <div id="fitOut" class="fitout" aria-live="polite"></div>
+      </div>
       <form class="card" id="caseForm" autocomplete="off">
         <h2 id="formTitle">Add a case</h2>
         <div class="fr">
           <div><label for="c-ot">OT</label><select id="c-ot"></select></div>
-          <div><label for="c-time">Time</label><input type="time" id="c-time" required></div>
+          <div><label for="c-time">Time</label><input type="time" id="c-time"></div>
         </div>
         <div class="hintrow" id="h-ot"></div>
         <div class="fr t1"><div><label for="c-name">Patient name</label><input id="c-name" required placeholder="Mr Suresh Nair"></div></div>
@@ -227,6 +242,10 @@ select:disabled{opacity:.5}
           <div><label for="c-bed">Bed</label><input id="c-bed" placeholder="411"></div>
         </div>
 
+        <div class="fr t3">
+          <div><label for="c-hb">Hb</label><input id="c-hb" inputmode="decimal" placeholder="12.2"></div>
+          <div class="span2"><label for="c-comorb">Comorbidities</label><input id="c-comorb" placeholder="DM (HbA1c 7.7), HTN"></div>
+        </div>
         <div class="grp dx"><h3><span class="step">1</span>Diagnosis <small>What is wrong</small></h3><div id="c-dx-mount"></div></div>
         <div class="grp plan"><h3><span class="step">2</span>Plan <small>What will be done</small></h3><div id="c-plan-mount"></div><div class="hintrow" id="h-plan"></div></div>
 
@@ -339,10 +358,10 @@ select:disabled{opacity:.5}
   var KEY='otdesk.v2';
   var $=function(id){return document.getElementById(id)};
   var OTS=['1','2','3','4','Big OT','Small OT'];
-  function otLabel(v){return /^\d+$/.test(v)?'OT '+v:v}
+  function otLabel(v){return !v?'Not allotted':/^\d+$/.test(v)?'OT '+v:v}
   function otIdx(v){var i=OTS.indexOf(v);return i<0?99:i}
   document.querySelectorAll('#c-ot,#a-ot').forEach(function(s){s.innerHTML=OTS.map(function(o){return '<option value="'+o+'">'+otLabel(o)+'</option>'}).join('')});
-  $('a-ot').value='4';
+  $('a-ot').value='4';$('c-ot').insertAdjacentHTML('afterbegin','<option value="">Not set</option>');$('c-ot').value='';
 
   /* ---------- data, kept in this browser only ---------- */
   function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -530,7 +549,7 @@ select:disabled{opacity:.5}
     own.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ownAdd()}});
     chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;me.items.splice(+b.dataset.i,1);render()});
     me.get=function(){return me.items.map(function(x){return x.t})};
-    me.set=function(arr){me.items=(arr||[]).map(function(t){return {t:t,m:null}});reset();render()};
+    me.set=function(arr,metas){me.items=(arr||[]).map(function(t,i){return {t:t,m:(metas&&metas[i])||null}});reset();render()};
     me.preload=function(meta){   // the plan picker follows the last diagnosis added
       if(!meta||dx)return;
       sSide.value=meta.side||'';
@@ -615,7 +634,7 @@ select:disabled{opacity:.5}
     renderHints();
   });
   ['c-age','c-sex','c-co','c-blood'].forEach(function(id){$(id).addEventListener('input',renderHints)});
-  var editing=null,view='full',F=['ot','time','name','age','sex','bed','pac','cons','co','claim','blood'];
+  var editing=null,view='full',F=['ot','time','name','age','sex','bed','hb','comorb','pac','cons','co','claim','blood'];
   function resetForm(){
     editing=null;F.forEach(function(k){var el=$('c-'+k);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
     dxP.set([]);planP.set([]);renderHints();
@@ -624,7 +643,7 @@ select:disabled{opacity:.5}
   $('caseForm').addEventListener('submit',function(e){
     e.preventDefault();var v={};F.forEach(function(k){v[k]=$('c-'+k).value.trim()});
     var dxs=dxP.get(),pls=planP.get();
-    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,dxs:dxs,plans:pls,dx:dxs.join(' + '),plan:pls.join(' + '),pac:v.pac,cons:v.cons,company:v.co,claim:v.co?v.claim:'',blood:v.blood,date:S.date};
+    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,hb:v.hb,comorb:v.comorb,dxs:dxs,plans:pls,dx:dxs.join(' + '),plan:pls.join(' + '),pac:v.pac,cons:v.cons,company:v.co,claim:v.co?v.claim:'',blood:v.blood,date:S.date};
     if(editing){var i=S.cases.findIndex(function(c){return c.id===editing});if(i>-1){rec.id=editing;S.cases[i]=rec}}
     else{rec.id='c'+Date.now().toString(36);S.cases.push(rec)}
     save();toast(editing?'Case saved':'Case added');resetForm();remember();renderAll();
@@ -641,7 +660,7 @@ select:disabled{opacity:.5}
     var b=e.target.closest('.case');if(!b)return;
     var c=S.cases.find(function(x){return x.id===b.dataset.id});if(!c)return;
     editing=c.id;
-    $('c-ot').value=c.ot;$('c-time').value=c.time;$('c-name').value=c.name;$('c-age').value=c.age;$('c-sex').value=c.sex;$('c-bed').value=c.bed;
+    $('c-ot').value=c.ot;$('c-time').value=c.time;$('c-name').value=c.name;$('c-age').value=c.age;$('c-sex').value=c.sex;$('c-bed').value=c.bed;$('c-hb').value=c.hb||'';$('c-comorb').value=c.comorb||'';
     $('c-pac').value=c.pac||'';$('c-cons').value=c.cons||'';$('c-co').value=c.company||'';$('c-claim').value=c.claim||'';$('c-blood').value=c.blood||'';
     dxP.set(c.dxs||(c.dx?[c.dx]:[]));planP.set(c.plans||(c.plan?[c.plan]:[]));renderHints();
     $('formTitle').textContent='Edit case';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=false;
@@ -695,6 +714,8 @@ select:disabled{opacity:.5}
       yy+=24;
       if(c.dx){yy+=4;yy+=para(ctx,d,'Dx: '+c.dx,x+p,yy,iw,f(400,14),C.ink,19)}
       if(c.plan){yy+=2;yy+=para(ctx,d,'Plan: '+c.plan,x+p,yy,iw,f(400,14),C.ink,19)}
+      var hc=[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(' · ');
+      if(hc){yy+=4;yy+=para(ctx,d,hc,x+p,yy,iw,f(500,13),C.mute,18)}
       if(c.cons){yy+=4;yy+=para(ctx,d,'Consultant: '+c.cons,x+p,yy,iw,f(600,14),C.ink,19)}
       if(c.company){yy+=10;var cw=pill(ctx,d,c.company.toUpperCase(),x+p,yy,'#ffffff',C.dark);var t=tagColors(c.claim);pill(ctx,d,claimTxt(c.claim),x+p+cw+6,yy,t[0],t[1]);yy+=22}
       if(c.blood){yy+=8;yy+=para(ctx,d,c.blood,x+p,yy,iw,f(600,13),C.red,18)}
@@ -818,7 +839,7 @@ select:disabled{opacity:.5}
       uniq(cs.map(function(c){return c.ot})).forEach(function(o){
         t+='\n*'+otLabel(o)+'*\n';
         cs.filter(function(c){return c.ot===o}).forEach(function(c){
-          t+=fmtTime(c.time)+' – '+patient(c)+'\n'+(c.dx?'Dx: '+c.dx+'\n':'')+(c.plan?'Plan: '+c.plan+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+
+          t+=fmtTime(c.time)+' – '+patient(c)+'\n'+(c.dx?'Dx: '+c.dx+'\n':'')+(c.plan?'Plan: '+c.plan+'\n':'')+(c.hb||c.comorb?'Fit: '+[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(', ')+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+
             (c.company?'Implant: '+c.company+' ('+claimTxt(c.claim).toLowerCase()+')\n':'')+(c.blood?c.blood+'\n':'')+'Surgeon: '+(c.pac||'—')+'\n\n';
         });
       });
@@ -836,6 +857,153 @@ select:disabled{opacity:.5}
     $('f-date').value=S.date;
     renderList();renderCoPick();renderSheet();
   }
+
+
+  /* ---------- paste a fit-case message: read name, age, diagnosis, Hb, comorbidities, claim ---------- */
+  var ABBR=/\b(der|nof|tkr|thr|hra|orif|crif|pfna\d?|acl|pcl|bbfa|ssg|vac|sad|ivdp|ihd|htn|dm|echs|it|oa)\b/gi;
+  function tidy(t){
+    t=t.replace(/\s*#\s*/g,' fracture ').replace(/\bb\/l\b/ig,'Bilateral').replace(/^[+\-•*\s]+/,'').replace(/[\s.,;:]+$/,'').replace(/\s+/g,' ').trim();
+    t=t.replace(ABBR,function(m){return m.toUpperCase()});
+    return cap(t);
+  }
+  var TITLE=/^(mr|mrs|ms|miss|master|baby)\b\.?\s*/i;
+  function sexOf(x){x=(x||'').toLowerCase();return /^(m|male|man)$/.test(x)?'M':/^(f|female|lady|woman)$/.test(x)?'F':''}
+  function findAge(t){
+    var a=/(\d{1,3})\s*(?:y(?:rs?|ears?)?)?\s*[\/\\]\s*(male|female|m|f)?(?![a-z])/i.exec(t),
+        b=/(\d{1,3})\s*(?:y|yr|yrs|years?)\b\s*(?:old\s*)?(male|female|lady|man|woman|m|f)?(?![a-z])/i.exec(t),m=null;
+    [a,b].forEach(function(x){if(x&&+x[1]<=110&&(!m||x.index<m.index||(x.index===m.index&&x[0].length>m[0].length)))m=x});
+    return m?{age:m[1],sex:sexOf(m[2]),start:m.index,end:m.index+m[0].length}:null;
+  }
+  var AGE_LINE=/^\d{1,3}\s*(?:y(?:rs?|ears?)?)?\s*(?:[\/\\]?\s*(?:male|female|lady|man|woman|m|f))?\s*$/i;
+  var AGE_START=/^\d{1,3}\s*(?:y(?:rs?|ears?)?\s*)?[\/\\]/i;
+  var INFO=/^(hb|hba1c|fbs|rbs|ppbs|ef|lvef|fe\b|k\/c\/o|kco|t[12]?dm|dm\b|htn|ihd|cad|copd|ckd|no\s|non\s|multiple|on\s+(clopidogrel|aspirin|warfarin|ecosprin)|physician|ct\b|mri|x-?ray|to discuss|discuss|will\b|asked|boss|please|keep|waiting|fit\b|update|claim|mediclaim|echs|[abo]{1,2}\s*(positive|negative|\+ve|-ve)|blood|transfus|day\s*\d|ordering|told|inform|pac\b|ot\s*\d)/i;
+  function splitMsgs(raw){
+    var t=raw.replace(/\u200e/g,'').replace(/<attached:[^>]*>/gi,'').replace(/<This message was edited>/gi,'').replace(/\r/g,'');
+    var re=/^\[?\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?\s*[AP]M\]?\s*(?:-\s*)?[^:\n]{1,60}:[ \t]*/gim,idx=[],m;
+    while((m=re.exec(t)))idx.push({s:m.index,e:re.lastIndex});
+    if(!idx.length)return [t];
+    return idx.map(function(x,i){return t.slice(x.e,i+1<idx.length?idx[i+1].s:t.length)});
+  }
+  function comorbText(all){
+    var parts=[],a1=/hba1c\s*[:\-–]*\s*(\d{1,2}(?:\.\d)?)/i.exec(all),fb=/fbs\s*(?:\([^)]*\))?\s*(?:today)?\s*[:\-–]*\s*(\d{2,3})/i.exec(all),
+        ef=/\b(?:lv)?ef\s*[:\-–]*\s*(\d{2,3})|\bfe\s*[:\-–]\s*(\d{2,3})/i.exec(all);
+    var vals=[a1?'HbA1c '+a1[1]:'',fb?'FBS '+fb[1]:''].filter(Boolean).join(', ');
+    var dm=/\b(t2dm|t1dm|dm|diabet\w*)\b/i.test(all);
+    if(dm)parts.push('DM'+(vals?' ('+vals+')':''));else if(vals)parts.push(vals);
+    if(/\b(htn|hypertension)\b/i.test(all))parts.push('HTN');
+    if(/\b(ihd|cad|coronary)\b/i.test(all))parts.push('IHD');
+    var th=/\b(hyperthyroid\w*|hypothyroid\w*)\b/i.exec(all);if(th)parts.push(th[1].toLowerCase());
+    if(/\bcopd\b/i.test(all))parts.push('COPD');if(/\basthma\b/i.test(all))parts.push('asthma');if(/\bckd\b/i.test(all))parts.push('CKD');
+    var ap=/on\s+(clopidogrel|aspirin|warfarin|ecosprin|apixaban|rivaroxaban)([^\n]*)/i.exec(all);if(ap)parts.push('on '+ap[1].toLowerCase()+(ap[2]?ap[2].replace(/\s+/g,' ').replace(/\.$/,''):''));
+    if(/multiple\s+co[a-z\-]*/i.test(all))parts.push('multiple comorbidities');
+    if(!parts.length&&/\b(no|non)[\s-]*(co-?morb\w*|comob\w*|commod\w*)/i.test(all))parts.push('No comorbidities');
+    if(ef)parts.push('EF '+(ef[1]||ef[2])+'%');
+    var bg=/\b(ab|a|b|o)\s*(positive|negative|\+ve|-ve)\b/i.exec(all);if(bg)parts.push(bg[1].toUpperCase()+(/^p|\+/i.test(bg[2])?' positive':' negative'));
+    return parts.join(', ');
+  }
+  function guess(text){
+    var side=/\bb\/l\b|bilateral/i.test(text)?'Bilateral':/\b(right|rt)\b/i.test(text)?'Right':/\b(left|lt)\b/i.test(text)?'Left':'',key='',m;
+    var rules=[[/\b(it|intertrochanteric)\b/i,'Femur|Intertrochanteric'],[/\b(nof|neck of femur|femoral neck)\b/i,'Femur|Neck (NOF)'],[/femur shaft|shaft of femur/i,'Femur|Shaft'],[/distal femur/i,'Femur|Distal'],
+      [/tibia shaft|shaft of tibia/i,'Tibia|Shaft'],[/proximal tibia|plateau/i,'Tibia|Proximal (plateau)'],[/pilon/i,'Tibia|Pilon'],[/medial malleol/i,'Ankle (malleoli)|Medial malleolus'],[/lateral malleol/i,'Ankle (malleoli)|Lateral malleolus'],
+      [/ankle|malleol/i,'Ankle (malleoli)|Bimalleolar'],[/\bder\b|distal (end )?radius/i,'Radius|Distal (DER)'],[/proximal humerus/i,'Humerus|Proximal'],[/humerus shaft/i,'Humerus|Shaft'],
+      [/patella/i,'Patella|'],[/olecranon/i,'Olecranon|'],[/calcane/i,'Calcaneum|'],[/radial head/i,'Radial head|'],[/acetabul/i,'Acetabulum|'],[/pelvi/i,'Pelvis|'],[/clavicle/i,'Clavicle|Shaft'],[/\bknee\b/i,'Knee|']];
+    for(var i=0;i<rules.length;i++){if(rules[i][0].test(text)){key=rules[i][1];break}}
+    if(!key&&(m=/L([1-5])\s*[-–]\s*(L[1-5]|S1)/i.exec(text)))key='Lumbar spine|'+m[0].toUpperCase().replace(/\s/g,'').replace('–','-');
+    var ok=SITES.some(function(x){return x.key===key});
+    return {side:side,key:ok?key:''};
+  }
+  function parseOne(msg){
+    var raw=msg.split('\n').map(function(l){return l.trim()});
+    while(raw.length&&!raw[0])raw.shift();
+    if(!raw.length)return null;
+    var all=raw.join('\n'),r={dxs:[],plans:[],notes:[]},head=raw[0],used=1,room=null;
+    var mr=/^(\d{3})\s+(?=(?:mr|mrs|ms|miss|master|baby)\b)/i.exec(head);
+    if(mr){r.room=mr[1];head=head.slice(mr[0].length)}
+    var next=raw[1]||'';
+    if(!findAge(head)&&next&&(AGE_LINE.test(next)||(TITLE.test(head)&&AGE_START.test(next)))){head+=' '+next;used=2}
+    var a=findAge(head),namePart='',rest='';
+    if(a){namePart=head.slice(0,a.start);rest=head.slice(a.end).trim();r.age=a.age;r.sex=a.sex}
+    else if(TITLE.test(head)){namePart=head}
+    else{used=0}
+    if(used){
+      var tm=TITLE.exec(namePart);if(tm)r.title=cap(tm[1].toLowerCase());
+      r.name=namePart.replace(TITLE,'').replace(/[^\w\s.'\-]/g,' ').replace(/\s+/g,' ').trim().replace(/\b\w/g,function(c){return c.toUpperCase()});
+      if(!r.sex)r.sex=/^(mrs|ms|miss)$/i.test(r.title||'')?'F':/^(mr|master)$/i.test(r.title||'')?'M':'';
+      if(!r.sex&&/\blady\b/i.test(head))r.sex='F';
+      rest=rest.replace(/^(male|female|lady|man|woman|m|f)\b\s*/i,'').replace(/^(with|having|[,:\-])\s*/i,'').trim();
+      if(/^\d{3}$/.test(rest)){r.room=rest;rest=''}
+    }
+    var lines=(used?(rest?[rest]:[]):[]).concat(raw.slice(used)),inPlan=false,forNext=false;
+    lines.forEach(function(l0){
+      if(!l0){inPlan=false;return}
+      var l=l0.replace(/hb\s*[:\-–=]*\s*\d+(?:\.\d+)?/ig,' ').replace(/\*?\s*\b(mediclaim|no\s*claim|non[\s-]*claim|echs(?: approved)?|claim)\b\s*\*?/ig,' ').replace(/^[*_\s]+|[*_\s]+$/g,'').trim();
+      if(!l)return;
+      if(forNext){r.plans.push(tidy(l));forNext=false;inPlan=true;return}
+      if(/^for$/i.test(l)){forNext=true;return}
+      if(/^(plan|for)\b/i.test(l)){var pt=l.replace(/^(plan|for)\b[\s?:\-–]*/i,'').replace(/^for\b\s*/i,'');if(pt)r.plans.push(tidy(pt));inPlan=true;return}
+      var om=/^ot\s*(\d)\b[^\n]*?\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(l);
+      if(om){r.ot=om[1];var h=+om[2]%12+(/pm/i.test(om[4])?12:0);r.time=String(h).padStart(2,'0')+':'+(om[3]||'00');return}
+      var pc=/^pac\s*[:\-]\s*(.+)/i.exec(l);if(pc){r.pac='Dr. '+cap(pc[1].replace(/^dr\.?\s*/i,'').trim());return}
+      if(INFO.test(l)||/\bsir\b/i.test(l))return;
+      if(inPlan){r.plans.push(tidy(l));return}
+      l.split(/\.\s+/).filter(function(x){return x&&!INFO.test(x.trim())&&x.length>2}).forEach(function(sn){
+        var fm=/^(.*?)\s+for\s+(.+)$/i.exec(sn);
+        if(fm&&fm[1].length>3){r.dxs.push(tidy(fm[1]));r.plans.push(tidy(fm[2]))}else r.dxs.push(tidy(sn));
+      });
+    });
+    var h=/\bhb\s*[:\-–=]*\s*(\d{1,2}(?:\.\d+)?)/i.exec(all);if(h&&+h[1]<=20)r.hb=h[1];
+    r.claim=/\b(no|non)[\s-]*claim/i.test(all)?'non':/mediclaim/i.test(all)?'mediclaim':/\bechs\b/i.test(all)?'echs':/\bclaim\b/i.test(all)?'claim':'';
+    r.comorb=comorbText(all);
+    if(!(r.name||r.age)||!(r.dxs.length||r.plans.length||r.hb))return null;
+    r.metas=r.dxs.map(guess);
+    return r;
+  }
+  function parseFit(raw){
+    var out=[],seen={};
+    splitMsgs(raw).forEach(function(m){var r=parseOne(m);if(!r)return;var k=((r.name||'')+r.age+r.dxs.join()).toLowerCase();if(seen[k])return;seen[k]=1;out.push(r)});
+    return out;
+  }
+  function fullName(r){return [r.title,r.name].filter(Boolean).join(' ')}
+  function fitLine(r){return [fullName(r)+(r.age?' '+r.age+'/'+(r.sex||'?'):''),r.dxs.join(' + '),r.hb?'Hb '+r.hb:'',r.comorb].filter(Boolean).join(' · ')}
+  var fitRes=[];
+  function fillFrom(r){
+    resetForm();
+    $('c-name').value=fullName(r);$('c-age').value=r.age||'';$('c-sex').value=r.sex||'M';$('c-bed').value=r.room||'';
+    $('c-hb').value=r.hb||'';$('c-comorb').value=r.comorb||'';$('c-claim').value=r.claim||'';$('c-pac').value=r.pac||'';
+    if(r.ot&&OTS.indexOf(r.ot)>-1)$('c-ot').value=r.ot;if(r.time)$('c-time').value=r.time;
+    dxP.set(r.dxs,r.metas);planP.set(r.plans);
+    var first=r.metas.filter(function(m){return m.key})[0];if(first)planP.preload(first);
+    renderHints();
+  }
+  function showFit(){
+    var out=$('fitOut');
+    if(!fitRes.length){out.innerHTML='<p class="warn">I could not find a name, age and diagnosis in that text. Check that the whole message is pasted.</p>';return}
+    if(fitRes.length===1){
+      var r=fitRes[0],miss=[];if(!r.age)miss.push('age');if(!r.dxs.length)miss.push('diagnosis');if(!r.hb)miss.push('Hb');if(!r.comorb)miss.push('comorbidities');if(!r.claim)miss.push('claim type');
+      out.innerHTML='<p><b>Filled the form.</b> '+esc(fitLine(r))+'</p>'+(miss.length?'<p class="warn">Not in the message: '+miss.join(', ')+'.</p>':'')+'<p class="hint">Check it, then add the plan, OT and time and press Add case.</p>';
+      return;
+    }
+    out.innerHTML='<p><b>'+fitRes.length+' cases found.</b></p><ul class="fitlist">'+fitRes.map(function(r,i){return '<li>'+esc(fitLine(r))+' <button type="button" class="link" data-fit="'+i+'">Fill the form</button></li>'}).join('')+'</ul>'+
+      '<div class="btn-row"><button type="button" class="btn btn--secondary" id="fitAll">Add all '+fitRes.length+' to '+esc(fmtDate(S.date))+'</button></div>';
+  }
+  function readFit(){
+    fitRes=parseFit($('fitPaste').value);
+    if(fitRes.length===1)fillFrom(fitRes[0]);
+    showFit();
+  }
+  $('fitPaste').addEventListener('paste',function(){setTimeout(readFit,50)});
+  $('fitRead').onclick=readFit;
+  $('fitClear').onclick=function(){$('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[]};
+  $('fitOut').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.fit!==undefined){fillFrom(fitRes[+b.dataset.fit]);$('caseForm').scrollIntoView({behavior:'smooth',block:'start'})}
+    else if(b.id==='fitAll'){
+      fitRes.forEach(function(r,i){S.cases.push({id:'c'+Date.now().toString(36)+i,date:S.date,ot:r.ot||'',time:r.time||'',name:fullName(r),age:r.age||'',sex:r.sex||'M',bed:r.room||'',hb:r.hb||'',comorb:r.comorb||'',
+        dxs:r.dxs,plans:r.plans,dx:r.dxs.join(' + '),plan:r.plans.join(' + '),pac:r.pac||'',cons:'',company:'',claim:r.claim||'',blood:''})});
+      save();remember();renderAll();toast(fitRes.length+' cases added. Tap each to add the plan, OT and time.');
+      $('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[];
+    }
+  });
 
   /* ---------- case added on the day ---------- */
   var photo=null,A=['title','name','age','sex','extra','ot','time','pac','cons'];
