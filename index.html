@@ -149,6 +149,21 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
   @keyframes enter{from{opacity:0;transform:translateY(10px)}}
 }
 [hidden]{display:none!important}
+
+/* diagnosis and plan pickers */
+.grp{margin:6px 0 18px;padding-top:16px;border-top:1px solid var(--line)}
+.grp h3{font-size:16px;letter-spacing:-.01em;margin:0 0 12px}
+.bld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bld label{margin:0;font-weight:500}
+.bld select{margin-top:6px}
+select:disabled{opacity:.5}
+.chips{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips:empty{display:none}
+.chips li{display:inline-flex;align-items:center;gap:4px;background:var(--action-soft);border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 4px 4px 12px;font-size:15px}
+.chips li button{appearance:none;border:0;background:none;color:var(--muted);font:500 20px/1 var(--f-body);width:36px;height:36px;border-radius:6px;cursor:pointer}
+.chips li button:hover{color:var(--bad)}
+.own{display:flex;gap:8px;align-items:center;margin-top:12px}
+.out img.outimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:12px}
 </style>
 </head>
 <body>
@@ -178,18 +193,12 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
     </div>
   </div>
 
-  <div id="sampleBanner" class="banner" hidden>
-    <span>The cases below are made-up examples.</span>
-    <button type="button" class="link link--danger" id="clearSamples">Clear the examples</button>
-  </div>
-
   <div class="layout">
     <div class="stack">
       <form class="card" id="caseForm" autocomplete="off">
         <h2 id="formTitle">Add a case</h2>
         <div class="fr">
-          <div><label for="c-ot">OT</label>
-            <select id="c-ot"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+          <div><label for="c-ot">OT</label><select id="c-ot"></select></div>
           <div><label for="c-time">Time</label><input type="time" id="c-time" required></div>
         </div>
         <div class="fr t1"><div><label for="c-name">Patient name</label><input id="c-name" required placeholder="Mr Suresh Nair"></div></div>
@@ -198,9 +207,14 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
           <div><label for="c-sex">Sex</label><select id="c-sex"><option>M</option><option>F</option></select></div>
           <div><label for="c-bed">Bed</label><input id="c-bed" placeholder="411"></div>
         </div>
-        <div class="fr t1"><div><label for="c-dx">Diagnosis</label><input id="c-dx" placeholder="Right proximal humerus # + right DER #"></div></div>
-        <div class="fr t1"><div><label for="c-plan">Plan</label><textarea id="c-plan" rows="2" placeholder="Right DER ORIF with plate"></textarea></div></div>
-        <div class="fr t1"><div><label for="c-pac">PAC and surgeon</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div></div>
+
+        <div class="grp"><h3>Diagnosis</h3><div id="c-dx-mount"></div></div>
+        <div class="grp"><h3>Plan</h3><div id="c-plan-mount"></div></div>
+
+        <div class="fr">
+          <div><label for="c-pac">PAC</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
+          <div><label for="c-cons">Outside consultant</label><input id="c-cons" list="cons" placeholder="If any"><datalist id="cons"></datalist></div>
+        </div>
         <div class="fr">
           <div><label for="c-co">Implant company</label><input id="c-co" list="cos" placeholder="None"><datalist id="cos"></datalist></div>
           <div><label for="c-claim">Claim status</label>
@@ -210,6 +224,7 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
         <div class="btn-row">
           <button class="btn btn--primary" type="submit" id="saveBtn">Add case</button>
           <button class="btn btn--secondary" type="button" id="cancelBtn" hidden>Cancel edit</button>
+          <button class="link" type="button" id="dupBtn" hidden>Copy as a new case</button>
           <button class="link link--danger" type="button" id="delBtn" hidden>Delete case</button>
         </div>
       </form>
@@ -224,7 +239,7 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
     </div>
   </div>
 
-  <div class="card" style="margin-top:24px">
+  <div class="card out" style="margin-top:24px">
     <h2>Picture for WhatsApp</h2>
     <div class="opts">
       <div class="seg" role="group" aria-label="Sheet to make">
@@ -244,6 +259,7 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
       <button class="link" type="button" id="copyImg">Copy picture</button>
       <button class="link" type="button" id="copyTxt">Copy as text</button>
     </div>
+    <div id="imgOut"></div>
     <p class="hint">Share picture opens your phone's share sheet, so you can pick the WhatsApp group. On a computer it downloads the picture.</p>
   </div>
 </section>
@@ -267,14 +283,17 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
         <div><label for="a-age">Age in years</label><input id="a-age" inputmode="numeric" placeholder="63"></div>
         <div><label for="a-sex">Sex</label><select id="a-sex"><option>M</option><option>F</option></select></div>
       </div>
-      <div class="fr t1"><div><label for="a-dx">Diagnosis or history</label><textarea id="a-dx" rows="2" placeholder="1 month s/p right tibia nailing with proximal bolt site pain and swelling"></textarea></div></div>
-      <div class="fr t1"><div><label for="a-plan">Plan, after the word "For"</label><textarea id="a-plan" rows="2" placeholder="proximal bolt removal"></textarea></div></div>
+      <div class="grp"><h3>Diagnosis</h3><div id="a-dx-mount"></div></div>
+      <div class="grp"><h3>Plan</h3><div id="a-plan-mount"></div></div>
       <div class="fr t1"><div><label for="a-extra">Extra line</label><input id="a-extra" placeholder="* culture sensitivity"></div></div>
       <div class="fr t3">
-        <div><label for="a-ot">OT</label><select id="a-ot"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
-        <div class="span2"><label for="a-time">Time</label><input type="time" id="a-time" value="18:30"></div>
+        <div><label for="a-ot">OT</label><select id="a-ot"></select></div>
+        <div class="span2"><label for="a-time">Time</label><input type="time" id="a-time"></div>
       </div>
-      <div class="fr t1"><div><label for="a-pac">PAC</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div></div>
+      <div class="fr">
+        <div><label for="a-pac">PAC</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div>
+        <div><label for="a-cons">Outside consultant</label><input id="a-cons" list="cons" placeholder="If any"></div>
+      </div>
       <div class="fr t1"><div><label for="a-photo">X-ray photo</label><input type="file" id="a-photo" accept="image/*"></div></div>
       <img id="a-thumb" class="thumb" alt="Chosen X-ray photo" hidden>
     </form>
@@ -300,27 +319,28 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
 (function(){
   var KEY='otdesk.v2';
   var $=function(id){return document.getElementById(id)};
+  var OTS=['1','2','3','4','Big OT','Small OT'];
+  function otLabel(v){return /^\d+$/.test(v)?'OT '+v:v}
+  function otIdx(v){var i=OTS.indexOf(v);return i<0?99:i}
+  document.querySelectorAll('#c-ot,#a-ot').forEach(function(s){s.innerHTML=OTS.map(function(o){return '<option value="'+o+'">'+otLabel(o)+'</option>'}).join('')});
+  $('a-ot').value='4';
 
   /* ---------- data, kept in this browser only ---------- */
   function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-  function tomorrow(){var d=new Date();d.setDate(d.getDate()+1);return iso(d)}
-  function sample(date){
-    var mk=function(o){o.sample=true;o.id='s'+Math.random().toString(36).slice(2,8);o.date=date;return o};
-    return [
-      mk({ot:'1',time:'09:15',name:'Mr Example One',age:'27',sex:'M',bed:'408',pac:'Dr. Geetha',dx:'Left floating shoulder',plan:'Left clavicle + scapula ORIF with plating',company:'Bonetech',claim:'claim',blood:''}),
-      mk({ot:'1',time:'12:30',name:'Mr Example Two',age:'74',sex:'M',bed:'',pac:'Dr. Prajwal',dx:'Left NOF #',plan:'Left hip HRA',company:'',claim:'',blood:'1 PRBC arranged'}),
-      mk({ot:'2',time:'09:00',name:'Mr Example Three',age:'52',sex:'M',bed:'411',pac:'Dr. Prajwal',dx:'Right proximal humerus # + right DER #',plan:'Proximal humerus multiloc nailing + distal end radius ORIF with plate',company:'Synthes',claim:'non',blood:''}),
-      mk({ot:'3',time:'09:30',name:'Mr Example Four',age:'23',sex:'M',bed:'',pac:'Dr. Geetha',dx:'Right DER #',plan:'Right DER ORIF with plate',company:'Aosys',claim:'',blood:''})
-    ];
-  }
+  function dayOffset(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
   var S;
   try{var raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw)}}catch(e){}
-  if(!S||!S.cases){S={cases:sample(tomorrow()),date:tomorrow(),docs:['Dr. Geetha','Dr. Prajwal','Dr. K.P. Shetty'],cos:['Synthes','Bonetech','Aosys','Miraclus','Gesco']}}
+  if(!S||!S.cases)S={cases:[]};
+  S.cases=S.cases.filter(function(c){return !c.sample&&c.date>=dayOffset(-7)});   // no examples, and nothing older than a week stays on the device
+  S.docs=S.docs||['Dr. Geetha','Dr. Prajwal'];S.cos=S.cos||['Synthes','Bonetech','Aosys','Miraclus','Gesco'];S.cons=S.cons||['Dr. K.P. Shetty'];
+  if(!S.date||S.date<=dayOffset(0))S.date=dayOffset(1);
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
   /* ---------- helpers ---------- */
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   function uniq(a){return a.filter(function(v,i){return v&&a.indexOf(v)===i})}
+  function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+  function lc1(s){return /^[A-Z][a-z]/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s}
   function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},2600)}
   function fmtTime(t){if(!t)return '';var p=t.split(':'),h=+p[0],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+p[1]+' '+ap}
   function fmtShort(t){if(!t)return '';var p=t.split(':'),h=+p[0],m=+p[1],ap=h>=12?'pm':'am';h=h%12||12;return m?h+'.'+String(m).padStart(2,'0')+ap:h+ap}
@@ -329,18 +349,176 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
   function patient(c,hide){return (hide?initials(c.name):c.name)+(c.age?' '+c.age+'/'+c.sex:'')+(c.bed?' ('+c.bed+')':'')}
   function claimTxt(c){return c==='claim'?'CLAIM':c==='non'?'NON-CLAIM':'CLAIM NOT SET'}
   function claimCls(c){return c==='claim'?'claim':c==='non'?'non':'unset'}
-  function dayCases(){return S.cases.filter(function(c){return c.date===S.date}).sort(function(a,b){return (a.ot-b.ot)||a.time.localeCompare(b.time)})}
+  function dayCases(){return S.cases.filter(function(c){return c.date===S.date}).sort(function(a,b){return (otIdx(a.ot)-otIdx(b.ot))||a.time.localeCompare(b.time)})}
+  function fill(id,arr){$(id).innerHTML=arr.map(function(d){return '<option value="'+esc(d)+'">'}).join('')}
   function remember(){
-    S.docs=uniq((S.docs||[]).concat(S.cases.map(function(c){return c.pac})));
-    S.cos=uniq((S.cos||[]).concat(S.cases.map(function(c){return c.company})));
-    $('docs').innerHTML=S.docs.map(function(d){return '<option value="'+esc(d)+'">'}).join('');
-    $('cos').innerHTML=S.cos.map(function(d){return '<option value="'+esc(d)+'">'}).join('');
+    S.docs=uniq(S.docs.concat(S.cases.map(function(c){return c.pac})));
+    S.cos=uniq(S.cos.concat(S.cases.map(function(c){return c.company})));
+    S.cons=uniq(S.cons.concat(S.cases.map(function(c){return c.cons})));
+    fill('docs',S.docs);fill('cos',S.cos);fill('cons',S.cons);
   }
   function copyText(t,ok){
     function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);toast(r?ok:'Copy was blocked. Select the text and copy it by hand.')}
     try{navigator.clipboard.writeText(t).then(function(){toast(ok)},fb)}catch(e){fb()}
   }
   function saveBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+  /* ---------- the diagnosis and plan library ---------- */
+  function P(l,t,g){return {l:l,t:t,g:g||''}}
+  function levels(pre,list){return list.map(function(x){return P(x,x)})}
+  var CERV=['C2-C3','C3-C4','C4-C5','C5-C6','C6-C7','C7-T1'],DORS=[],LUMB=['L1-L2','L2-L3','L3-L4','L4-L5','L5-S1'];
+  for(var i=1;i<=12;i++)DORS.push('T'+i+'-'+(i===12?'L1':'T'+(i+1)));
+  var BONES=[
+    {g:'Upper limb',n:'Clavicle',k:'frac',limb:'U',parts:[P('Medial','medial clavicle'),P('Shaft','clavicle shaft'),P('Lateral','lateral clavicle')]},
+    {g:'Upper limb',n:'Scapula',k:'frac',limb:'U',parts:[P('Body','scapula body'),P('Glenoid','glenoid'),P('Acromion','acromion'),P('Coracoid','coracoid')]},
+    {g:'Upper limb',n:'Humerus',k:'frac',limb:'U',parts:[P('Proximal','proximal humerus'),P('Shaft','humerus shaft'),P('Distal','distal humerus'),P('Supracondylar','supracondylar humerus')]},
+    {g:'Upper limb',n:'Olecranon',k:'frac',limb:'U'},
+    {g:'Upper limb',n:'Radial head',k:'frac',limb:'U'},
+    {g:'Upper limb',n:'Radius',k:'frac',limb:'U',parts:[P('Proximal','proximal radius'),P('Shaft','radius shaft'),P('Distal (DER)','DER')]},
+    {g:'Upper limb',n:'Ulna',k:'frac',limb:'U',parts:[P('Proximal','proximal ulna'),P('Shaft','ulna shaft'),P('Distal','distal ulna')]},
+    {g:'Upper limb',n:'Both bone forearm',k:'frac',limb:'U',t:'BBFA'},
+    {g:'Upper limb',n:'Scaphoid',k:'frac',limb:'U'},
+    {g:'Upper limb',n:'Metacarpal',k:'frac',limb:'U',parts:[P('1st','1st metacarpal'),P('2nd','2nd metacarpal'),P('3rd','3rd metacarpal'),P('4th','4th metacarpal'),P('5th','5th metacarpal')]},
+    {g:'Upper limb',n:'Phalanx (hand)',k:'frac',limb:'U',parts:[P('Thumb','thumb phalanx'),P('Index','index phalanx'),P('Middle','middle finger phalanx'),P('Ring','ring finger phalanx'),P('Little','little finger phalanx')]},
+    {g:'Lower limb',n:'Pelvis',k:'frac',limb:'L'},
+    {g:'Lower limb',n:'Acetabulum',k:'frac',limb:'L'},
+    {g:'Lower limb',n:'Femur',k:'frac',limb:'L',parts:[P('Neck (NOF)','NOF','hip'),P('Intertrochanteric','intertrochanteric','hip'),P('Subtrochanteric','subtrochanteric femur','hip'),P('Shaft','femur shaft'),P('Distal','distal femur')]},
+    {g:'Lower limb',n:'Patella',k:'frac',limb:'L'},
+    {g:'Lower limb',n:'Tibia',k:'frac',limb:'L',parts:[P('Proximal (plateau)','tibial plateau'),P('Shaft','tibia shaft'),P('Distal','distal tibia'),P('Pilon','pilon')]},
+    {g:'Lower limb',n:'Fibula',k:'frac',limb:'L'},
+    {g:'Lower limb',n:'Ankle (malleoli)',k:'frac',limb:'L',parts:[P('Medial malleolus','medial malleolus'),P('Lateral malleolus','lateral malleolus'),P('Bimalleolar','bimalleolar'),P('Trimalleolar','trimalleolar')]},
+    {g:'Lower limb',n:'Calcaneum',k:'frac',limb:'L'},
+    {g:'Lower limb',n:'Talus',k:'frac',limb:'L'},
+    {g:'Lower limb',n:'Metatarsal',k:'frac',limb:'L',parts:[P('1st','1st metatarsal'),P('2nd','2nd metatarsal'),P('3rd','3rd metatarsal'),P('4th','4th metatarsal'),P('5th','5th metatarsal')]},
+    {g:'Joints',n:'Shoulder',k:'joint',limb:'U'},{g:'Joints',n:'AC joint',k:'joint',limb:'U'},{g:'Joints',n:'Elbow',k:'joint',limb:'U'},{g:'Joints',n:'Wrist',k:'joint',limb:'U'},
+    {g:'Joints',n:'Hip',k:'joint',limb:'L'},{g:'Joints',n:'Knee',k:'joint',limb:'L'},{g:'Joints',n:'Ankle joint',k:'joint',limb:'L'},
+    {g:'Spine',n:'Cervical spine',k:'spine',limb:'S',parts:levels('C',CERV)},
+    {g:'Spine',n:'Dorsal spine',k:'spine',limb:'S',parts:levels('T',DORS)},
+    {g:'Spine',n:'Lumbar spine',k:'spine',limb:'S',parts:levels('L',LUMB)},
+    {g:'Other',n:'Wound or bed sore',k:'soft',limb:'O',parts:[P('Sacral','sacral'),P('Trochanteric','trochanteric'),P('Ischial','ischial'),P('Heel','heel'),P('Leg','leg'),P('Forearm','forearm'),P('Hand','hand'),P('Foot','foot')]}
+  ];
+  var T_FRAC=['#','open #','comminuted #','open comminuted #','extra-articular #','intra-articular #','displaced #','undisplaced #','pathological #','non-union','malunion'];
+  var T_SPINE=['listhesis','disc protrusion','IVDP','canal stenosis','compressive myelopathy','burst fracture','compression fracture','fracture-dislocation','spinal cord injury'];
+  var T_SOFT=['bed sore','grade 4 bed sore','raw area','wound gape','infected implant','osteomyelitis','non-healing ulcer','degloving injury'];
+  var T_JOINT={'Shoulder':['dislocation','recurrent dislocation','rotator cuff tear','frozen shoulder','OA'],'AC joint':['dislocation'],'Elbow':['dislocation','stiffness','OA'],'Wrist':['dislocation','OA'],
+    'Hip':['dislocation','OA','AVN'],'Knee':['OA','ACL tear','PCL tear','meniscus tear','dislocation'],'Ankle joint':['dislocation','OA','instability']};
+  var P_JOINT={'Shoulder':['Closed reduction','Arthroscopic Bankart repair','Rotator cuff repair','Hemiarthroplasty','Reverse shoulder arthroplasty'],'AC joint':['ACJ reconstruction','Hook plate fixation'],
+    'Hip':['THR','HRA','Closed reduction','Open reduction'],'Knee':['TKR','Arthroscopy','ACL reconstruction','Meniscal repair']};
+  var SITES=[];   // one entry per bone-and-part, used by the plan picker
+  BONES.forEach(function(b,bi){
+    if(b.parts)b.parts.forEach(function(p){SITES.push({key:b.n+'|'+p.l,b:b,p:p,text:p.t,k:b.k,limb:b.limb,tag:p.g,label:b.n+' – '+p.l})});
+    else SITES.push({key:b.n+'|',b:b,p:null,text:b.t||b.n.toLowerCase().replace(' (malleoli)',''),k:b.k,limb:b.limb,tag:'',label:b.n});
+  });
+  function condsFor(b){return b.k==='frac'?T_FRAC:b.k==='joint'?(T_JOINT[b.n]||['dislocation','OA']):b.k==='spine'?T_SPINE:T_SOFT}
+  function castFx(l){return l==='U'?['B/E cast','A/E cast','thumb spica cast','slab']:l==='L'?['B/K cast','A/K cast','slab']:['cast','slab']}
+  function procsFor(s){
+    var L=[];
+    function add(n,j,fx){L.push({n:n,j:j||'',fx:fx||[]})}
+    if(s.k==='frac'){
+      add('ORIF','with',['plating','plate + screws','screws','K-wires','tension band wiring']);
+      add('CRIF','with',s.tag==='hip'?['PFNA2','DHS','cannulated screws','nailing']:['nailing','screws','K-wires','cannulated screws']);
+      if(s.tag==='hip'){add('HRA');add('THR')}
+      add('Closed reduction','+',castFx(s.limb));
+      add('Ex-fix',' ',['application','removal']);
+      add('Implant removal','()',['plate','nail','screws','K-wires','ex-fix','proximal bolt']);
+      add('Debridement');
+    }else if(s.k==='joint'){
+      (P_JOINT[s.b.n]||['Closed reduction','Open reduction','Arthroscopy']).forEach(function(n){add(n)});
+    }else if(s.k==='spine'){
+      add('Fixation','with',['wide laminectomy','decompression','fusion']);
+      ['Wide laminectomy','Decompression','Discectomy','Microdiscectomy','TLIF'].forEach(function(n){add(n)});
+    }else{
+      add('Debridement','+',['VAC','SSG']);add('Local flap');add('SSG');add('VAC application');add('VAC removal','+',['SSG','local flap']);
+    }
+    return L;
+  }
+  function dxText(side,b,p,cond){
+    var text=p?p.t:(b.t||b.n.toLowerCase());
+    if(b.k==='spine')side='';
+    return cap([side,text,cond].filter(Boolean).join(' '));
+  }
+  function planText(side,s,proc,fx){
+    var head=[s.k==='spine'?'':side,s.text].filter(Boolean).join(' ');
+    var t=head+' '+lc1(proc.n);
+    if(fx)t+=proc.j==='with'?' with '+fx:proc.j==='+'?' + '+fx:proc.j==='()'?' ('+fx+')':' '+fx;
+    return cap(t);
+  }
+
+  /* ---------- the pickers: each choice sets the options of the next ---------- */
+  function opts(arr,ph){return '<option value="">'+ph+'</option>'+arr.map(function(o){return '<option value="'+esc(o.v)+'">'+esc(o.t)+'</option>'}).join('')}
+  function Picker(host,mode,onChange,onAdd){
+    var me=this;me.items=[];me.mode=mode;
+    var dx=mode==='dx';
+    host.innerHTML='<div class="bld">'+
+      '<label>Side<select class="b-side"><option value="">Choose…</option><option>Right</option><option>Left</option><option>Bilateral</option></select></label>'+
+      '<label>'+(dx?'Bone or joint':'Site')+'<select class="b-1"></select></label>'+
+      '<label>'+(dx?'Part':'Procedure')+'<select class="b-2" disabled></select></label>'+
+      '<label>'+(dx?'Condition':'With')+'<select class="b-3" disabled></select></label></div>'+
+      '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn--secondary b-add" disabled>'+(dx?'Add diagnosis':'Add procedure')+'</button></div>'+
+      '<ul class="chips"></ul>'+
+      '<div class="own"><input class="b-own" placeholder="Or type your own, then press Add" aria-label="Type your own '+(dx?'diagnosis':'procedure')+'"><button type="button" class="link b-ownadd">Add</button></div>';
+    var q=function(s){return host.querySelector(s)};
+    var sSide=q('.b-side'),s1=q('.b-1'),s2=q('.b-2'),s3=q('.b-3'),add=q('.b-add'),chips=q('.chips'),own=q('.b-own');
+    function groupsHtml(items,valFn,labFn,ph){
+      var h='<option value="">'+ph+'</option>';
+      ['Upper limb','Lower limb','Joints','Spine','Other'].forEach(function(g){
+        var part=items.filter(function(x){return (x.b?x.b.g:x.g)===g});
+        if(part.length)h+='<optgroup label="'+g+'">'+part.map(function(x){return '<option value="'+esc(valFn(x))+'">'+esc(labFn(x))+'</option>'}).join('')+'</optgroup>';
+      });return h;
+    }
+    function cur(){return dx?BONES[s1.value]:SITES.filter(function(x){return x.key===s1.value})[0]}
+    function setSel(sel,html,on){sel.innerHTML=html;sel.disabled=!on}
+    function refresh(){
+      var x=cur();
+      sSide.disabled=!!(x&&(dx?x.k:x.k)==='spine');if(sSide.disabled)sSide.value='';
+      if(dx){
+        if(!x){setSel(s2,'<option value="">—</option>',false);setSel(s3,'<option value="">—</option>',false);s2.dataset.b='';s3.dataset.b=''}
+        else{
+          if(x.parts&&s2.dataset.b!==s1.value){setSel(s2,opts(x.parts.map(function(p){return {v:p.l,t:p.l}}),'Choose part…'),true);s2.dataset.b=s1.value}
+          else if(!x.parts){setSel(s2,'<option value="">No parts</option>',false);s2.dataset.b=''}
+          if(s3.dataset.b!==s1.value){setSel(s3,opts(condsFor(x).map(function(c){return {v:c,t:c}}),'Choose condition…'),true);s3.dataset.b=s1.value}
+        }
+        add.disabled=!(x&&s3.value&&(!x.parts||s2.value));
+      }else{
+        if(!x){setSel(s2,'<option value="">Choose site first</option>',false);setSel(s3,'<option value="">—</option>',false);s2.dataset.b=''}
+        else{
+          if(s2.dataset.b!==s1.value){var pr=procsFor(x);setSel(s2,opts(pr.map(function(p,i){return {v:i,t:p.n}}),'Choose procedure…'),true);s2.dataset.b=s1.value;s3.dataset.b=''}
+          var proc=s2.value!==''?procsFor(x)[+s2.value]:null;
+          if(!proc){setSel(s3,'<option value="">—</option>',false);s3.dataset.b=''}
+          else if(s3.dataset.b!==s1.value+'|'+s2.value){setSel(s3,proc.fx.length?opts(proc.fx.map(function(f){return {v:f,t:f}}),'Choose…'):'<option value="">Nothing to add</option>',proc.fx.length>0);s3.dataset.b=s1.value+'|'+s2.value}
+          add.disabled=!(proc&&(!proc.fx.length||s3.value));
+        }
+      }
+    }
+    s1.innerHTML=dx?groupsHtml(BONES.map(function(b,i){b.i=i;return b}),function(b){return b.i},function(b){return b.n},'Choose…'):groupsHtml(SITES,function(s){return s.key},function(s){return s.label},'Choose…');
+    refresh();
+    [sSide,s1,s2,s3].forEach(function(s){s.addEventListener('change',refresh)});
+    function render(){
+      chips.innerHTML=me.items.map(function(t,i){return '<li><span>'+esc(t.t)+'</span><button type="button" data-i="'+i+'" aria-label="Remove '+esc(t.t)+'">×</button></li>'}).join('');
+      onChange&&onChange();
+    }
+    function reset(){sSide.value='';s1.value='';s2.dataset.b='';s3.dataset.b='';refresh()}
+    function push(text,meta){me.items.push({t:text,m:meta||null});render()}
+    add.addEventListener('click',function(){
+      var x=cur(),t,meta;
+      if(dx){var p=x.parts&&x.parts.filter(function(y){return y.l===s2.value})[0]||null;t=dxText(sSide.value,x,p,s3.value);meta={side:sSide.value,key:x.n+'|'+(p?p.l:'')};}
+      else{var proc=procsFor(x)[+s2.value];t=planText(sSide.value,x,proc,s3.value);}
+      push(t,meta);reset();
+      if(dx&&onAdd)onAdd(meta);
+    });
+    function ownAdd(){var v=own.value.trim();if(!v)return;push(cap(v));own.value=''}
+    q('.b-ownadd').addEventListener('click',ownAdd);
+    own.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ownAdd()}});
+    chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;me.items.splice(+b.dataset.i,1);render()});
+    me.get=function(){return me.items.map(function(x){return x.t})};
+    me.set=function(arr){me.items=(arr||[]).map(function(t){return {t:t,m:null}});reset();render()};
+    me.preload=function(meta){   // the plan picker follows the last diagnosis added
+      if(!meta||dx)return;
+      sSide.value=meta.side||'';
+      var ok=SITES.some(function(x){return x.key===meta.key});if(!ok)return;
+      s1.value=meta.key;s2.dataset.b='';refresh();
+    };
+  }
 
   /* ---------- tabs ---------- */
   function showTab(w){
@@ -352,37 +530,46 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
   $('tab-add').onclick=function(){showTab('add')};
 
   /* ---------- case form and list ---------- */
-  var editing=null,view='full',F=['ot','time','name','age','sex','bed','dx','plan','pac','co','claim','blood'];
+  var dxP=new Picker($('c-dx-mount'),'dx',null,function(m){planP.preload(m)});
+  var planP=new Picker($('c-plan-mount'),'plan',null,null);
+  var editing=null,view='full',F=['ot','time','name','age','sex','bed','pac','cons','co','claim','blood'];
   function resetForm(){
     editing=null;F.forEach(function(k){var el=$('c-'+k);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
-    $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=true;$('delBtn').hidden=true;
+    dxP.set([]);planP.set([]);
+    $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=true;
   }
   $('caseForm').addEventListener('submit',function(e){
     e.preventDefault();var v={};F.forEach(function(k){v[k]=$('c-'+k).value.trim()});
-    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,dx:v.dx,plan:v.plan,pac:v.pac,company:v.co,claim:v.co?v.claim:'',blood:v.blood,date:S.date};
+    var dxs=dxP.get(),pls=planP.get();
+    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,dxs:dxs,plans:pls,dx:dxs.join(' + '),plan:pls.join(' + '),pac:v.pac,cons:v.cons,company:v.co,claim:v.co?v.claim:'',blood:v.blood,date:S.date};
     if(editing){var i=S.cases.findIndex(function(c){return c.id===editing});if(i>-1){rec.id=editing;S.cases[i]=rec}}
     else{rec.id='c'+Date.now().toString(36);S.cases.push(rec)}
     save();toast(editing?'Case saved':'Case added');resetForm();remember();renderAll();
   });
   $('cancelBtn').onclick=function(){resetForm();renderAll()};
   $('delBtn').onclick=function(){if(!editing)return;S.cases=S.cases.filter(function(c){return c.id!==editing});save();toast('Case deleted');resetForm();renderAll()};
+  $('dupBtn').onclick=function(){
+    editing=null;$('c-name').value='';$('c-age').value='';$('c-bed').value='';$('c-time').value='';
+    $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=true;
+    renderList();$('c-name').focus();toast('Copied. Enter the new patient\'s details.');
+  };
   $('f-date').onchange=function(){if(!$('f-date').value)return;S.date=$('f-date').value;save();resetForm();renderAll()};
-  $('clearSamples').onclick=function(){S.cases=S.cases.filter(function(c){return !c.sample});save();renderAll()};
   $('caseList').onclick=function(e){
     var b=e.target.closest('.case');if(!b)return;
     var c=S.cases.find(function(x){return x.id===b.dataset.id});if(!c)return;
     editing=c.id;
     $('c-ot').value=c.ot;$('c-time').value=c.time;$('c-name').value=c.name;$('c-age').value=c.age;$('c-sex').value=c.sex;$('c-bed').value=c.bed;
-    $('c-dx').value=c.dx;$('c-plan').value=c.plan;$('c-pac').value=c.pac;$('c-co').value=c.company;$('c-claim').value=c.claim;$('c-blood').value=c.blood;
-    $('formTitle').textContent='Edit case';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=false;$('delBtn').hidden=false;
-    renderList();$('caseForm').scrollIntoView({behavior:'smooth',block:'start'});$('c-name').focus({preventScroll:true});
+    $('c-pac').value=c.pac||'';$('c-cons').value=c.cons||'';$('c-co').value=c.company||'';$('c-claim').value=c.claim||'';$('c-blood').value=c.blood||'';
+    dxP.set(c.dxs||(c.dx?[c.dx]:[]));planP.set(c.plans||(c.plan?[c.plan]:[]));
+    $('formTitle').textContent='Edit case';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=false;
+    renderList();$('caseForm').scrollIntoView({behavior:'smooth',block:'start'});
   };
   function renderList(){
     var cs=dayCases();
     $('listDate').textContent=fmtDate(S.date);
     $('caseList').innerHTML=cs.map(function(c){
       var chip=c.company?'<span class="chip '+claimCls(c.claim)+'">'+esc(c.company)+' · '+claimTxt(c.claim)+'</span>':'';
-      return '<li><button type="button" class="case" data-id="'+c.id+'"'+(c.id===editing?' aria-current="true"':'')+'><span class="ot">OT '+esc(c.ot)+'</span>'+
+      return '<li><button type="button" class="case" data-id="'+c.id+'"'+(c.id===editing?' aria-current="true"':'')+'><span class="ot">'+esc(otLabel(c.ot))+'</span>'+
         '<span class="nm">'+esc(patient(c))+'</span><span>'+chip+'</span><span class="meta">'+esc(fmtTime(c.time))+' · '+esc(c.plan||c.dx)+'</span></button></li>';
     }).join('');
     var miss=cs.filter(function(c){return c.company&&!c.claim}).length;
@@ -398,10 +585,7 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
   var mctx=document.createElement('canvas').getContext('2d');
   function wrapLines(ctx,text,maxW){
     var out=[],words=String(text).split(/\s+/),line='';
-    words.forEach(function(w){
-      var t=line?line+' '+w:w;
-      if(ctx.measureText(t).width<=maxW||!line){line=t}else{out.push(line);line=w}
-    });
+    words.forEach(function(w){var t=line?line+' '+w:w;if(ctx.measureText(t).width<=maxW||!line){line=t}else{out.push(line);line=w}});
     if(line)out.push(line);return out;
   }
   function para(ctx,draw,text,x,y,maxW,font,color,lh){
@@ -418,8 +602,7 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
   function tagColors(c){return c==='claim'?[C.ok,C.okBg]:c==='non'?[C.warn,C.warnBg]:[C.red,C.redBg]}
 
   function drawCard(ctx,draw,c,x,y,w,alt){
-    var p=14,iw=w-p*2,cy=y+p,h;
-    // pass 1 measure: compute height by running the same flow without drawing
+    var p=14,iw=w-p*2,h;
     function flow(d){
       var yy=y+p;
       if(d){ctx.font=f(600,15);ctx.fillStyle=C.ink;ctx.textBaseline='alphabetic';ctx.fillText(fmtTime(c.time),x+p,yy+15);
@@ -428,6 +611,7 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
       yy+=para(ctx,d,patient(c),x+p,yy,iw,f(600,16),C.ink,21);
       if(c.dx){yy+=4;yy+=para(ctx,d,'Dx: '+c.dx,x+p,yy,iw,f(400,14),C.ink,19)}
       if(c.plan){yy+=2;yy+=para(ctx,d,'Plan: '+c.plan,x+p,yy,iw,f(400,14),C.ink,19)}
+      if(c.cons){yy+=4;yy+=para(ctx,d,'Consultant: '+c.cons,x+p,yy,iw,f(600,14),C.ink,19)}
       if(c.company){yy+=10;var cw=pill(ctx,d,c.company.toUpperCase(),x+p,yy,'#ffffff',C.dark);var t=tagColors(c.claim);pill(ctx,d,claimTxt(c.claim),x+p+cw+6,yy,t[0],t[1]);yy+=22}
       if(c.blood){yy+=8;yy+=para(ctx,d,c.blood,x+p,yy,iw,f(600,13),C.red,18)}
       return yy+p-y;
@@ -437,18 +621,18 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
     return h;
   }
 
-  function layoutFull(ctx,draw,cs,dt,W0){
-    var pad=28,ots=uniq(cs.map(function(c){return c.ot})),n=Math.max(ots.length,1),colW=330;
+  function layoutFull(ctx,draw,cs,dt){
+    var pad=28,ots=uniq(cs.map(function(c){return c.ot})).sort(function(a,b){return otIdx(a)-otIdx(b)}),n=Math.max(ots.length,1),colW=330;
     var W=Math.max(640,pad*2+n*colW),cw=(W-pad*2)/n,top=pad;
     if(draw){ctx.fillStyle=C.ink;ctx.font=f(600,26);ctx.textBaseline='alphabetic';ctx.fillText('OT list: '+dt,pad,top+26);
       ctx.fillStyle=C.mute;ctx.font=f(400,14);ctx.fillText('Elective cases · '+cs.length+(cs.length===1?' case':' cases'),pad,top+50)}
-    var ty=top+70,hh=36,maxH=0;
-    if(!cs.length){var h0=ty+90+pad;if(draw){ctx.fillStyle=C.mute;ctx.font=f(400,16);ctx.fillText('No cases for this date.',pad,ty+40)}return {w:W,h:h0}}
+    var ty=top+70,hh=36;
+    if(!cs.length){if(draw){ctx.fillStyle=C.mute;ctx.font=f(400,16);ctx.fillText('No cases for this date.',pad,ty+40)}return {w:W,h:ty+90+pad}}
     var heights=ots.map(function(o,ci){var y=ty+hh,x=pad+ci*cw,k=0;cs.filter(function(c){return c.ot===o}).forEach(function(c){y+=drawCard(ctx,false,c,x,y,cw,k++%2===1)});return y-(ty+hh)});
-    maxH=Math.max.apply(null,heights);
+    var maxH=Math.max.apply(null,heights);
     ots.forEach(function(o,ci){
       var x=pad+ci*cw,y=ty;
-      if(draw){ctx.fillStyle=C.head;ctx.fillRect(x,y,cw,hh);ctx.fillStyle=C.headFg;ctx.font=f(600,16);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('OT '+o,x+cw/2,y+hh/2+1);ctx.textAlign='left'}
+      if(draw){ctx.fillStyle=C.head;ctx.fillRect(x,y,cw,hh);ctx.fillStyle=C.headFg;ctx.font=f(600,16);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(otLabel(o),x+cw/2,y+hh/2+1);ctx.textAlign='left'}
       y+=hh;var k=0;cs.filter(function(c){return c.ot===o}).forEach(function(c){y+=drawCard(ctx,draw,c,x,y,cw,k++%2===1)});
       if(draw&&ci>0){ctx.fillStyle=C.line;ctx.fillRect(x,ty+hh,1,maxH)}
     });
@@ -469,16 +653,19 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
       if(c.company!==last){last=c.company;k=0;
         if(draw){ctx.fillStyle=C.dark;ctx.fillRect(x0,y,tw,30);ctx.fillStyle='#fff';ctx.font=f(600,14);ctx.textBaseline='middle';ctx.fillText(c.company.toUpperCase(),x0+12,y+16)}
         y+=30;}
-      var pt=patient(c,hide),pr=c.plan||c.dx||'';
+      var pt=patient(c,hide),pr=c.plan||c.dx||'',cons=c.cons?'Consultant: '+c.cons:'';
       ctx.font=f(600,14);var h1=wrapLines(ctx,pt,cols[1].w-24).length*19;
-      ctx.font=f(400,14);var h2=wrapLines(ctx,pr,cols[2].w-24).length*19;
+      ctx.font=f(400,14);var n2=wrapLines(ctx,pr,cols[2].w-24).length;ctx.font=f(500,13);var n3=cons?wrapLines(ctx,cons,cols[2].w-24).length:0;
+      var h2=n2*19+(cons?4+n3*18:0);
       var rh=Math.max(h1,h2,44)+22;
       if(draw){
         ctx.fillStyle=(k%2)?C.card:C.bg;ctx.fillRect(x0,y,tw,rh);ctx.fillStyle=C.line;ctx.fillRect(x0,y,tw,1);
         var cx=x0;
-        para(ctx,true,'OT '+c.ot,cx+12,y+11,cols[0].w-16,f(600,14),C.ink,19);para(ctx,true,fmtTime(c.time),cx+12,y+30,cols[0].w-16,f(400,13),C.mute,18);cx+=cols[0].w;
+        para(ctx,true,otLabel(c.ot),cx+12,y+11,cols[0].w-16,f(600,14),C.ink,19);para(ctx,true,fmtTime(c.time),cx+12,y+30,cols[0].w-16,f(400,13),C.mute,18);cx+=cols[0].w;
         para(ctx,true,pt,cx+12,y+11,cols[1].w-24,f(600,14),C.ink,19);cx+=cols[1].w;
-        para(ctx,true,pr,cx+12,y+11,cols[2].w-24,f(400,14),C.ink,19);cx+=cols[2].w;
+        para(ctx,true,pr,cx+12,y+11,cols[2].w-24,f(400,14),C.ink,19);
+        if(cons)para(ctx,true,cons,cx+12,y+11+n2*19+4,cols[2].w-24,f(500,13),C.mute,18);
+        cx+=cols[2].w;
         para(ctx,true,c.company,cx+12,y+11,cols[3].w-20,f(500,14),C.ink,19);cx+=cols[3].w;
         var t=tagColors(c.claim);pill(ctx,true,claimTxt(c.claim),cx+12,y+10,t[0],t[1]);
       }
@@ -491,11 +678,11 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
   var sheet=$('sheet');
   function renderSheet(){
     var cs=dayCases(),dt=fmtDate(S.date),lay;
-    if(view==='full'){lay=function(ctx,d){return layoutFull(ctx,d,cs.map(function(c){return c}),dt)}}
+    if(view==='full'){lay=function(ctx,d){return layoutFull(ctx,d,cs,dt)}}
     else{
       var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
       var rows=cs.filter(function(c){return c.company&&(pick==='__all'||c.company===pick)});
-      rows.sort(function(a,b){return a.company.localeCompare(b.company)||(a.ot-b.ot)||a.time.localeCompare(b.time)});
+      rows.sort(function(a,b){return a.company.localeCompare(b.company)||(otIdx(a.ot)-otIdx(b.ot))||a.time.localeCompare(b.time)});
       var sub=(pick==='__all'?'All companies':pick)+' · '+rows.length+(rows.length===1?' case':' cases');
       lay=function(ctx,d){return layoutImp(ctx,d,rows,dt,sub,hide)};
     }
@@ -519,6 +706,10 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
   $('v-imp').onclick=function(){setView('imp')};
   $('coPick').onchange=renderSheet;$('hideNames').onchange=renderSheet;
 
+  function showPic(b){
+    var u=URL.createObjectURL(b);
+    $('imgOut').innerHTML='<p class="hint">Press and hold the picture, then choose Save to Photos or Share.</p><img class="outimg" alt="OT sheet picture" src="'+u+'">';
+  }
   function fileName(){return (view==='full'?'ot-list-':'implants-')+S.date+'.png'}
   function sheetBlob(cb){sheet.toBlob(cb,'image/png')}
   $('shareImg').onclick=function(){
@@ -541,9 +732,9 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
     if(view==='full'){
       t='*OT LIST – '+fmtDate(S.date)+'*\n';
       uniq(cs.map(function(c){return c.ot})).forEach(function(o){
-        t+='\n*OT '+o+'*\n';
+        t+='\n*'+otLabel(o)+'*\n';
         cs.filter(function(c){return c.ot===o}).forEach(function(c){
-          t+=fmtTime(c.time)+' – '+patient(c)+'\n'+(c.dx?'Dx: '+c.dx+'\n':'')+(c.plan?'Plan: '+c.plan+'\n':'')+
+          t+=fmtTime(c.time)+' – '+patient(c)+'\n'+(c.dx?'Dx: '+c.dx+'\n':'')+(c.plan?'Plan: '+c.plan+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+
             (c.company?'Implant: '+c.company+' ('+claimTxt(c.claim).toLowerCase()+')\n':'')+(c.blood?c.blood+'\n':'')+'PAC: '+(c.pac||'—')+'\n\n';
         });
       });
@@ -551,7 +742,7 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
       var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
       t='*IMPLANT REQUIREMENT – '+fmtDate(S.date)+'*\n'+(pick==='__all'?'':pick+'\n')+'\n';
       cs.filter(function(c){return c.company&&(pick==='__all'||c.company===pick)}).forEach(function(c){
-        t+='OT '+c.ot+', '+fmtTime(c.time)+' – '+patient(c,hide)+'\n'+(c.plan||c.dx)+'\n'+c.company+' – '+claimTxt(c.claim)+'\n\n';
+        t+=otLabel(c.ot)+', '+fmtTime(c.time)+' – '+patient(c,hide)+'\n'+(c.plan||c.dx)+'\n'+(c.cons?'Consultant: '+c.cons+'\n':'')+c.company+' – '+claimTxt(c.claim)+'\n\n';
       });
     }
     copyText(t.trim(),'Text copied');
@@ -559,22 +750,25 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
 
   function renderAll(){
     $('f-date').value=S.date;
-    $('sampleBanner').hidden=!S.cases.some(function(c){return c.sample});
     renderList();renderCoPick();renderSheet();
   }
 
   /* ---------- case added on the day ---------- */
-  var photo=null,A=['title','name','age','sex','dx','plan','extra','ot','time','pac'];
+  var photo=null,A=['title','name','age','sex','extra','ot','time','pac','cons'];
+  var adxP=new Picker($('a-dx-mount'),'dx',function(){renderMsg()},function(m){aplanP.preload(m)});
+  var aplanP=new Picker($('a-plan-mount'),'plan',function(){renderMsg()},null);
   function msg(){
     var g=function(k){return $('a-'+k).value.trim()};
     if(!g('name'))return '';
     var l=['Sir posting '+[g('title'),g('name')].filter(Boolean).join(' ')+' '+(g('age')?g('age')+' Y/'+g('sex'):g('sex'))];
-    if(g('dx'))l.push(g('dx'));
-    if(g('plan'))l.push('For '+g('plan'));
+    var d=adxP.get(),p=aplanP.get();
+    if(d.length)l.push(d.join(' + '));
+    if(p.length)l.push('For '+p.map(lc1).join(' + '));
     if(g('extra'))l.push(g('extra'));
-    l.push('in OT '+g('ot')+(g('time')?' at '+fmtShort(g('time')):''));
+    l.push('in '+otLabel(g('ot'))+(g('time')?' at '+fmtShort(g('time')):''));
     var t=l.join('\n');
-    if(g('pac'))t+='\n\nPAC '+g('pac').replace(/^dr\.?\s*/i,'Dr. ');
+    if(g('cons'))t+='\n\nConsultant '+g('cons').replace(/^dr\.?\s*/i,'Dr. ');
+    if(g('pac'))t+=(g('cons')?'\n':'\n\n')+'PAC '+g('pac').replace(/^dr\.?\s*/i,'Dr. ');
     return t;
   }
   function renderMsg(){var t=msg();$('a-out').value=t;$('a-wa').href='https://wa.me/?text='+encodeURIComponent(t)}
@@ -595,7 +789,7 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
   };
 
   /* ---------- start ---------- */
-  remember();renderAll();renderMsg();
+  save();remember();renderAll();renderMsg();
   var t='list';try{t=sessionStorage.getItem('otdesk.tab')||'list'}catch(e){}
   showTab(t);
   if(document.fonts&&document.fonts.load){
