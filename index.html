@@ -305,14 +305,15 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
 /* ---------- shorter page: toolbar, sheet, collapsible picture ---------- */
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:-8px 0 20px}
 @media (max-width:600px){.toolbar .btn{flex:1 1 0}}
-.listcard{margin-bottom:20px}
-.piccard>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
-.piccard>summary::-webkit-details-marker{display:none}
-.piccard>summary h2{margin:0}
-.piccard>summary small{display:block;color:var(--muted);font-size:.875rem;margin-top:2px}
-.piccard>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s cubic-bezier(.22,1,.36,1);flex:none;margin-right:6px}
-.piccard[open]>summary::after{transform:rotate(-135deg)}
-.piccard[open]>summary{margin-bottom:16px}
+.listcard{margin-top:20px}
+.out{margin-bottom:0}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0}
+.fold>summary small{display:block;color:var(--muted);font-size:.875rem;margin-top:2px}
+.fold>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s cubic-bezier(.22,1,.36,1);flex:none;margin-right:6px}
+.fold[open]>summary::after{transform:rotate(-135deg)}
+.fold[open]>summary{margin-bottom:16px}
 .sheetwrap{position:fixed;inset:0;z-index:50}
 .scrim{position:absolute;inset:0;background:rgba(10,16,18,.42)}
 .sheetpanel{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--panel);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
@@ -376,14 +377,8 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     <button class="btn btn--primary" type="button" id="openAdd">Add case</button>
     <button class="btn btn--secondary" type="button" id="openPaste">Paste fit case</button>
   </div>
-  <div class="card listcard">
-    <h2>Cases on <span id="listDate"></span></h2>
-    <p class="hint" style="margin:-8px 0 14px">Tap a case to edit it. Drag the ⋮⋮ handle onto another case to swap their slots, or onto another OT to move it.</p>
-    <div id="caseList" class="board"></div>
-    <p class="hint" id="listNote"></p>
-  </div>
-  <details class="card out piccard" id="picCard">
-    <summary><span><h2>Picture for WhatsApp</h2><small>Full OT list, implant sheets, highlight for anaesthetists, send and call</small></span></summary>
+  <div class="card out" id="picCard">
+    <h2>Picture for WhatsApp</h2>
     <div class="opts">
       <div class="seg" role="group" aria-label="Sheet to make">
         <button type="button" id="v-full" aria-pressed="true">Full OT list</button>
@@ -407,6 +402,12 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     </div>
     <div id="imgOut"></div>
     <p class="hint">Share picture opens your phone's share sheet, so you can pick the WhatsApp group. On a computer it downloads the picture.</p>
+  </div>
+  <details class="card listcard fold" id="boardCard">
+    <summary><span><h2>Arrange and edit cases</h2><small id="boardSum"></small></span></summary>
+    <p class="hint" style="margin:0 0 14px">Cases on <b id="listDate"></b>. Tap a case to edit it. Drag the ⋮⋮ handle onto another case to swap their slots, or onto another OT to move it. End times and overlap warnings show only here, never in the picture.</p>
+    <div id="caseList" class="board"></div>
+    <p class="hint" id="listNote"></p>
   </details>
 </section>
 
@@ -1057,6 +1058,8 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
         (lane.length?'<ul class="cases">'+lane.map(function(c){return cardHtml(c,info)}).join('')+'</ul>':'')+'</div>';
     }).join('');
     var real=cs.filter(function(c){return !c.slot}),miss=real.filter(function(c){return impls(c).length&&!c.claim}).length,slots=cs.length-real.length;
+    var nreal=cs.filter(function(c){return !c.slot}).length;
+    $('boardSum').innerHTML=!cs.length?'No cases yet':esc(nreal+(nreal===1?' case':' cases'))+(nclash?' · <span class="lane-err">'+nclash+' overlapping</span>':'')+' · open to drag, reorder or fix times';
     $('listNote').textContent=!cs.length?'No cases on this date. Press Add case, or paste a fit-case message.':
       real.length+(real.length===1?' case':' cases')+(slots?', '+slots+(slots===1?' empty slot':' empty slots'):'')+'. '+
       (nclash?nclash+' cases overlap. Press Set times in order in that OT, or change a time. ':'')+(miss?miss+' with an implant still need a claim type.':'');
@@ -1282,7 +1285,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     view=v;$('v-full').setAttribute('aria-pressed',v==='full');$('v-imp').setAttribute('aria-pressed',v==='imp');
     $('coPickWrap').hidden=$('hideWrap').hidden=(v!=='imp');$('hlWrap').hidden=(v==='imp');renderSheet();
   }
-  $('picCard').open=!!S.picOpen;$('picCard').addEventListener('toggle',function(){S.picOpen=$('picCard').open;save()});
+  $('boardCard').open=!!S.boardOpen;$('boardCard').addEventListener('toggle',function(){S.boardOpen=$('boardCard').open;save()});
   $('v-full').onclick=function(){setView('full')};
   $('v-imp').onclick=function(){setView('imp')};
   $('coPick').onchange=renderSheet;$('hideNames').onchange=renderSheet;
