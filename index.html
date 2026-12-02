@@ -220,6 +220,8 @@ select:disabled{opacity:.5}
 .stage canvas.rot{min-width:0;width:100%}
 .sendrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:16px}
 .sendrow:empty{display:none}
+.sendrow .pair{display:inline-flex;gap:8px}
+.btn.call{padding:0 18px}
 .sendrow .hint{margin:0}
 .ctlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .ctlist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 8px 8px 14px;background:var(--g-main)}
@@ -1075,19 +1077,20 @@ select:disabled{opacity:.5}
       return (i+1)+'. '+otLabel(c.ot)+(c.time?', '+fmtTime(c.time):'')+': '+patient(c,hide)+'\n   Plan: '+(c.plan||c.dx||'')+(c.set?'\n   Set: '+c.set:'')+'\n   '+cap(claimTxt(c.claim).toLowerCase());
     }).join('\n')+'\n\nPlease keep the sets ready. Thank you.';
   }
+  function callBtn(ct,name){return '<a class="btn btn--secondary call" href="tel:+'+esc(ct.phone)+'" aria-label="Call '+esc(name)+'">Call</a>'}
   function renderSend(){
     var out=[],el=$('sendRow');
     if(view==='full'){
       if(hlName){
         var ct=findContact(hlName);
-        out.push(ct?'<a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,pacMsg(hlName)))+'">WhatsApp '+esc(hlName)+'</a><span class="hint">Share the highlighted picture to them as well. WhatsApp links cannot attach a picture.</span>'
+        out.push(ct?'<a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,pacMsg(hlName)))+'">WhatsApp '+esc(hlName)+'</a>'+callBtn(ct,hlName)+'<span class="hint">Share the highlighted picture to them as well. WhatsApp links cannot attach a picture.</span>'
           :'<span class="hint">No number saved for '+esc(hlName)+'. Add it in Contacts.</span>');
       }
     }else{
       var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
       uniq(dayCases().map(function(c){return c.company})).filter(function(co){return pick==='__all'||co===pick}).sort().forEach(function(co){
         var ct=findContact(co);
-        out.push(ct?'<a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,coMsg(co,hide)))+'">WhatsApp '+esc(co)+'</a>':'<span class="hint">No number for '+esc(co)+'</span>');
+        out.push(ct?'<span class="pair"><a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,coMsg(co,hide)))+'">WhatsApp '+esc(co)+'</a>'+callBtn(ct,co)+'</span>':'<span class="hint">No number for '+esc(co)+'</span>');
       });
     }
     el.innerHTML=out.join('');
@@ -1294,7 +1297,7 @@ select:disabled{opacity:.5}
   var ROLE={implant:'Implant company',pac:'PAC doctor',other:'Other'};
   function renderContacts(){
     $('ctList').innerHTML=S.contacts.slice().sort(function(a,b){return a.role.localeCompare(b.role)||a.name.localeCompare(b.name)}).map(function(c){
-      return '<li><span><b>'+esc(c.name)+'</b><small>'+esc(ROLE[c.role]||'')+'</small></span><span class="num">+'+esc(c.phone)+'</span><button type="button" class="link link--danger" data-ctdel="'+c.id+'">Remove</button></li>';
+      return '<li><span><b>'+esc(c.name)+'</b><small>'+esc(ROLE[c.role]||'')+'</small></span><span class="num">+'+esc(c.phone)+'</span><a class="link" href="tel:+'+esc(c.phone)+'">Call</a><a class="link" target="_blank" rel="noopener" href="https://wa.me/'+esc(c.phone)+'">WhatsApp</a><button type="button" class="link link--danger" data-ctdel="'+c.id+'">Remove</button></li>';
     }).join('');
     $('ctNote').textContent=S.contacts.length?'':'No numbers yet. Add the first one with the form.';
   }
