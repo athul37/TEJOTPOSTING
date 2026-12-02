@@ -135,7 +135,7 @@ fieldset{border:0;padding:0;margin:0}
 .opts .opt input[type=checkbox]{width:20px;min-height:20px;height:20px;accent-color:var(--action)}
 .opts .opt select{width:auto;min-width:170px}
 .stage{background:var(--g-alt);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;overflow-x:auto}
-.stage canvas{display:block;border-radius:6px;box-shadow:0 0 0 1px var(--line);width:100%;min-width:560px;height:auto;background:#fff}
+.stage canvas{display:block;border-radius:6px;box-shadow:0 0 0 1px var(--line);width:100%;height:auto;background:#fff;cursor:zoom-in}
 
 /* message */
 textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
@@ -228,6 +228,28 @@ select:disabled{opacity:.5}
 .ctlist li>span:first-child{display:flex;flex-direction:column;min-width:0;flex:1}
 .ctlist small{color:var(--muted);font-size:13px}
 .ctlist .num{font-family:var(--f-mono);font-size:14px}
+
+.pastebox{position:relative}
+.pastebox textarea{padding-right:48px}
+.pastex{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:var(--g-alt);color:var(--ink);font:500 22px/1 var(--f-body);cursor:pointer}
+.pastex:hover{background:var(--line)}
+.grp.imp{background:var(--panel)}
+.improw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.improw:first-child{border-top:0;padding-top:0}
+.improw label{margin:0}
+.improw input{margin-top:6px}
+.improw .i-bk{display:flex;align-items:center;gap:8px;font-weight:400;min-height:44px}
+.improw .i-bk input{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--action)}
+.improw .i-del{justify-self:end}
+.chiprow{display:flex;flex-wrap:wrap;gap:4px}
+.chip.co{background:var(--g-alt);color:var(--ink)}
+.chip.bk{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.viewer{position:fixed;inset:0;z-index:60;background:#0e1514;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.vbar{display:flex;gap:8px;justify-content:flex-end;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px))}
+.vbar button{min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font:600 17px var(--f-body);cursor:pointer}
+.vbar .vclose{margin-left:8px;background:#fff;color:#0e1514}
+.vscroll{flex:1;overflow:auto;touch-action:none;background:#0e1514}
+.vscroll img{display:block;max-width:none;height:auto;user-select:none;-webkit-user-select:none;margin:0 auto}
 .own{display:flex;gap:8px;align-items:center;margin-top:12px}
 .out img.outimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:12px}
 </style>
@@ -266,8 +288,8 @@ select:disabled{opacity:.5}
         <h2>Paste a fit-case message</h2>
         <p class="sub">Copy a message from the FIT CASES group and paste it here. The form below fills in by itself.</p>
         <label for="fitPaste">Message</label>
-        <textarea id="fitPaste" rows="4" placeholder="Mr Reji Chacko&#10;52/M&#10;Right proximal humerus fracture&#10;Hb 12.2&#10;DM, HbA1c 7.7&#10;Claim"></textarea>
-        <div class="btn-row"><button type="button" class="btn btn--secondary" id="fitRead">Fill the form</button><button type="button" class="link" id="fitClear">Clear</button></div>
+        <div class="pastebox"><textarea id="fitPaste" rows="4" placeholder="Mr Reji Chacko&#10;52/M&#10;Right proximal humerus fracture&#10;Hb 12.2&#10;DM, HbA1c 7.7&#10;Claim"></textarea><button type="button" class="pastex" id="fitX" aria-label="Clear the pasted message" hidden>×</button></div>
+        <div class="btn-row"><button type="button" class="btn btn--secondary" id="fitRead">Fill the form</button></div>
         <div id="fitOut" class="fitout" aria-live="polite"></div>
       </div>
       <form class="card" id="caseForm" autocomplete="off">
@@ -297,12 +319,16 @@ select:disabled{opacity:.5}
           <div><label for="c-pac">PAC</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
           <div><label for="c-cons">Outside consultant</label><input id="c-cons" list="cons" placeholder="If any"><datalist id="cons"></datalist></div>
         </div>
-        <div class="fr">
-          <div><label for="c-co">Implant company</label><input id="c-co" list="cos" placeholder="None"><datalist id="cos"></datalist><div class="hintrow" id="h-brand"></div></div>
-          <div><label for="c-claim">Claim status</label>
+        <div class="fr t1">
+          <div><label for="c-claim">Claim type</label>
             <select id="c-claim"><option value="">Not set</option><option value="claim">Claim</option><option value="non">No claim</option><option value="echs">ECHS</option><option value="mediclaim">Mediclaim</option></select></div>
         </div>
-        <div class="fr t1"><div><label for="c-set">Implant set to send</label><input id="c-set" list="sets" placeholder="PFNA2 set, 2.7 volar plate set"><datalist id="sets"></datalist></div></div>
+        <div class="grp imp"><h3>Implants <small>Every set to order, from any company</small></h3>
+          <div id="impRows" class="improws"></div>
+          <div class="hintrow" id="h-brand"></div>
+          <button type="button" class="link" id="impAdd">+ Add another implant</button>
+          <datalist id="cos"></datalist><datalist id="sets"></datalist>
+        </div>
         <div class="fr t1"><div><label for="c-blood">Blood or special note</label><input id="c-blood" placeholder="1 PRBC arranged"><div class="hintrow" id="h-blood"></div></div></div>
         <div class="btn-row">
           <button class="btn btn--primary" type="submit" id="saveBtn">Add case</button>
@@ -337,8 +363,8 @@ select:disabled{opacity:.5}
       <label id="hideWrap" class="opt" hidden><input type="checkbox" id="hideNames"> Initials only for patients</label>
       <div id="hlWrap" class="opt"><label for="hlPick" style="margin:0">Highlight cases of</label><select id="hlPick"></select></div>
     </div>
-    <div class="stage"><canvas id="sheet" width="10" height="10" role="img" aria-label="Preview of the OT sheet"></canvas><canvas id="sheetRot" class="rot" width="10" height="10" role="img" aria-label="Preview of the OT sheet, turned for the phone" hidden></canvas></div>
-    <p class="hint rotnote">Turned sideways here so it fills your phone. The picture you send is the normal way up.</p>
+    <div class="stage"><canvas id="sheet" width="10" height="10" role="button" tabindex="0" aria-label="OT sheet. Open full screen to zoom"></canvas></div>
+    <p class="hint">Tap the picture to open it full screen. Pinch, or use + and −, to zoom in and show it.</p>
     <div id="sendRow" class="sendrow"></div>
     <div class="btn-row">
       <button class="btn btn--primary" type="button" id="shareImg">Share picture</button>
@@ -427,6 +453,10 @@ select:disabled{opacity:.5}
 </section>
 
 </main>
+<div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="OT list picture, full screen">
+  <div class="vbar"><button type="button" id="vOut" aria-label="Zoom out">−</button><button type="button" id="vFit">Fit</button><button type="button" id="vIn" aria-label="Zoom in">+</button><button type="button" id="vClose" class="vclose">Close</button></div>
+  <div id="vScroll" class="vscroll"><img id="vImg" alt="OT list picture" draggable="false"></div>
+</div>
 <div id="toast" class="toast" role="status" hidden></div>
 
 <script>
@@ -471,9 +501,10 @@ select:disabled{opacity:.5}
   function fill(id,arr){$(id).innerHTML=arr.map(function(d){return '<option value="'+esc(d)+'">'}).join('')}
   function remember(){
     S.docs=uniq(S.docs.concat(S.cases.map(function(c){return c.pac})));
-    S.cos=uniq(S.cos.concat(S.cases.map(function(c){return c.company})));
+    var allImp=[];S.cases.forEach(function(c){allImp=allImp.concat(impls(c))});
+    S.cos=uniq(S.cos.concat(allImp.map(function(i){return i.company})));
     S.cons=uniq(S.cons.concat(S.cases.map(function(c){return c.cons})));
-    S.sets=uniq((S.sets||[]).concat(S.cases.map(function(c){return c.set})));
+    S.sets=uniq((S.sets||[]).concat(allImp.map(function(i){return i.set})));
     fill('docs',S.docs);fill('cos',S.cos);fill('cons',S.cons);fill('sets',S.sets);fill('ctnames',uniq(S.cos.concat(S.docs)));
   }
   function copyText(t,ok){
@@ -664,6 +695,29 @@ select:disabled{opacity:.5}
   }
   TimeSel('c-time');TimeSel('a-time');
 
+
+  /* ---------- implants: any number per case, each main or backup ---------- */
+  function impls(c){if(c.implants&&c.implants.length)return c.implants;return c.company?[{company:c.company,set:c.set||'',backup:false}]:[]}
+  function impRowHtml(im){
+    return '<div class="improw"><label>Company<input class="i-co" list="cos" placeholder="Synthes" value="'+esc(im.company||'')+'"></label>'+
+      '<label>Set to send<input class="i-set" list="sets" placeholder="PFNA2 set" value="'+esc(im.set||'')+'"></label>'+
+      '<label class="i-bk"><input type="checkbox" class="i-backup"'+(im.backup?' checked':'')+'> Backup, kept as a standby</label>'+
+      '<button type="button" class="i-del link link--danger">Remove</button></div>';
+  }
+  function impSet(arr){$('impRows').innerHTML=(arr&&arr.length?arr:[{}]).map(impRowHtml).join('')}
+  function impGet(){
+    return [].slice.call($('impRows').querySelectorAll('.improw')).map(function(r){
+      return {company:r.querySelector('.i-co').value.trim(),set:r.querySelector('.i-set').value.trim(),backup:r.querySelector('.i-backup').checked};
+    }).filter(function(i){return i.company||i.set});
+  }
+  $('impAdd').onclick=function(){$('impRows').insertAdjacentHTML('beforeend',impRowHtml({}));$('impRows').lastElementChild.querySelector('.i-co').focus()};
+  $('impRows').addEventListener('click',function(e){var b=e.target.closest('.i-del');if(!b)return;b.closest('.improw').remove();if(!$('impRows').children.length)impSet([]);renderHints()});
+  $('impRows').addEventListener('input',function(){renderHints()});
+  function impRows(cs,pick){
+    var out=[];cs.forEach(function(c){impls(c).forEach(function(i){if(i.company&&(pick==='__all'||i.company===pick))out.push({c:c,i:i})})});
+    return out.sort(function(a,b){return a.i.company.localeCompare(b.i.company)||(otIdx(a.c.ot)-otIdx(b.c.ot))||a.c.time.localeCompare(b.c.time)||(a.i.backup-b.i.backup)});
+  }
+
   /* ---------- tabs ---------- */
   function showTab(w){
     ['list','add','contacts'].forEach(function(n){$('view-'+n).hidden=n!==w;$('tab-'+n).setAttribute('aria-selected',n===w)});
@@ -771,7 +825,7 @@ select:disabled{opacity:.5}
     var offered=plans.map(function(ph){return cap([meta.side,site.k==='spine'?site.text:site.text,ph].filter(Boolean).join(' '))}).filter(function(t){return have.indexOf(t)<0});
     hp.innerHTML=offered.length?'<span class="hl">Usual plan</span>'+offered.map(function(t){return btn('data-plan="'+esc(t)+'"',t)}).join(''):'';
     var brands=pat?val(pat.brands,i.age):[];
-    hb.innerHTML=brands.length&&$('c-co').value.trim()===''?'<span class="hl">Usual brand</span>'+brands.map(function(b){return btn('data-brand="'+esc(b)+'"',b)}).join('')+(pat.note?'<span class="hn">'+esc(pat.note)+'</span>':''):'';
+    hb.innerHTML=brands.length&&!impGet().some(function(i){return i.company})?'<span class="hl">Usual brand</span>'+brands.map(function(b){return btn('data-brand="'+esc(b)+'"',b)}).join('')+(pat.note?'<span class="hn">'+esc(pat.note)+'</span>':''):'';
     var bl=bloodRule(i);
     hd.innerHTML=bl&&$('c-blood').value.trim()===''?'<span class="hl">Usual</span>'+btn('data-blood="'+esc(bl)+'"',bl):'';
     var ot=otRule(i);
@@ -781,25 +835,26 @@ select:disabled{opacity:.5}
   $('caseForm').addEventListener('click',function(e){
     var b=e.target.closest('.pick');if(!b)return;
     if(b.dataset.plan){planP.items.push({t:b.dataset.plan,m:null});planP.set(planP.get());}
-    else if(b.dataset.brand){$('c-co').value=b.dataset.brand;}
+    else if(b.dataset.brand){var first=$('impRows').querySelector('.i-co');if(!first||first.value.trim()){$('impRows').insertAdjacentHTML('beforeend',impRowHtml({}));first=$('impRows').lastElementChild.querySelector('.i-co')}first.value=b.dataset.brand;}
     else if(b.dataset.blood){$('c-blood').value=b.dataset.blood;}
     else if(b.dataset.settime){$('c-time').value=b.dataset.settime;}
     else if(b.dataset.ot){$('c-ot').value=b.dataset.ot;if(b.dataset.time)$('c-time').value=b.dataset.time;}
     renderHints();
   });
-  ['c-age','c-sex','c-co','c-blood'].forEach(function(id){$(id).addEventListener('input',renderHints)});
+  ['c-age','c-sex','c-blood'].forEach(function(id){$(id).addEventListener('input',renderHints)});
   ['c-ot','c-time'].forEach(function(id){$(id).addEventListener('change',renderSlot)});
-  var editing=null,view='full',F=['ot','time','name','age','sex','bed','hb','comorb','pac','cons','co','claim','set','blood'];
+  var editing=null,view='full',F=['ot','time','name','age','sex','bed','hb','comorb','pac','cons','claim','blood'];
   function resetForm(){
     editing=null;F.forEach(function(k){var el=$('c-'+k);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
-    $('c-slot').checked=false;$('c-name').required=true;
+    $('c-slot').checked=false;$('c-name').required=true;impSet([]);
     dxP.set([]);planP.set([]);renderHints();
     $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=true;
   }
   $('caseForm').addEventListener('submit',function(e){
     e.preventDefault();var v={};F.forEach(function(k){v[k]=$('c-'+k).value.trim()});
     var dxs=dxP.get(),pls=planP.get();
-    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,hb:v.hb,comorb:v.comorb,dxs:dxs,plans:pls,dx:dxs.join(' + '),plan:pls.join(' + '),pac:v.pac,cons:v.cons,company:v.co,claim:v.co?v.claim:'',set:v.set,blood:v.blood,slot:$('c-slot').checked,date:S.date};
+    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,hb:v.hb,comorb:v.comorb,dxs:dxs,plans:pls,dx:dxs.join(' + '),plan:pls.join(' + '),pac:v.pac,cons:v.cons,implants:impGet(),claim:v.claim,blood:v.blood,slot:$('c-slot').checked,date:S.date};
+    var mainImp=rec.implants.filter(function(i){return !i.backup})[0]||rec.implants[0]||{};rec.company=mainImp.company||'';rec.set=mainImp.set||'';
     if(editing){var i=S.cases.findIndex(function(c){return c.id===editing});if(i>-1){rec.id=editing;S.cases[i]=rec}}
     else{rec.id='c'+Date.now().toString(36);S.cases.push(rec)}
     save();toast(editing?'Case saved':'Case added');resetForm();remember();renderAll();
@@ -818,7 +873,7 @@ select:disabled{opacity:.5}
     var c=S.cases.find(function(x){return x.id===b.dataset.id});if(!c)return;
     editing=c.id;
     $('c-ot').value=c.ot;$('c-time').value=c.time;$('c-name').value=c.name;$('c-age').value=c.age;$('c-sex').value=c.sex;$('c-bed').value=c.bed;$('c-hb').value=c.hb||'';$('c-comorb').value=c.comorb||'';
-    $('c-pac').value=c.pac||'';$('c-cons').value=c.cons||'';$('c-co').value=c.company||'';$('c-claim').value=c.claim||'';$('c-set').value=c.set||'';$('c-blood').value=c.blood||'';$('c-slot').checked=!!c.slot;$('c-name').required=!c.slot;
+    $('c-pac').value=c.pac||'';$('c-cons').value=c.cons||'';impSet(impls(c));$('c-claim').value=c.claim||'';$('c-blood').value=c.blood||'';$('c-slot').checked=!!c.slot;$('c-name').required=!c.slot;
     dxP.set(c.dxs||(c.dx?[c.dx]:[]));planP.set(c.plans||(c.plan?[c.plan]:[]));renderHints();
     $('formTitle').textContent='Edit case';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=false;
     renderList();$('caseForm').scrollIntoView({behavior:'smooth',block:'start'});
@@ -830,7 +885,7 @@ select:disabled{opacity:.5}
     var g=gapFor(caseText(last));return hhmm(tmin(last.time)+(g?g.min:60));
   }
   function cardHtml(c){
-    var chip=c.company?'<span class="chip '+claimCls(c.claim)+'">'+esc(c.company)+' · '+claimTxt(c.claim)+'</span>':'';
+    var ims=impls(c),chip=ims.length?'<span class="chiprow">'+ims.map(function(i){return '<span class="chip '+(i.backup?'bk':'co')+'">'+esc(i.company||i.set)+(i.backup?' · backup':'')+'</span>'}).join('')+'<span class="chip '+claimCls(c.claim)+'">'+claimTxt(c.claim)+'</span></span>':'';
     var nm=c.slot?'Empty slot'+(c.name?' · '+c.name:''):patient(c);
     return '<li class="bcard'+(c.slot?' slot':'')+'" data-id="'+c.id+'"><span class="grip" aria-hidden="true" title="Drag to move">⋮⋮</span>'+
       '<button type="button" class="case" data-id="'+c.id+'"'+(c.id===editing?' aria-current="true"':'')+'><span class="ot">'+esc(fmtTime(c.time)||'No time')+'</span>'+
@@ -846,7 +901,7 @@ select:disabled{opacity:.5}
         (o?'<button type="button" class="link" data-keepslot="'+esc(o)+'">Keep a slot</button>':'')+'</div>'+
         (lane.length?'<ul class="cases">'+lane.map(cardHtml).join('')+'</ul>':'')+'</div>';
     }).join('');
-    var real=cs.filter(function(c){return !c.slot}),miss=real.filter(function(c){return c.company&&!c.claim}).length,slots=cs.length-real.length;
+    var real=cs.filter(function(c){return !c.slot}),miss=real.filter(function(c){return impls(c).length&&!c.claim}).length,slots=cs.length-real.length;
     $('listNote').textContent=!cs.length?'No cases on this date. Fill in the form to add the first one.':
       real.length+(real.length===1?' case':' cases')+(slots?', '+slots+(slots===1?' empty slot':' empty slots'):'')+'. '+(miss?miss+' with an implant still need a claim type.':'Tap a case to edit it.');
   }
@@ -895,7 +950,7 @@ select:disabled{opacity:.5}
   $('caseList').addEventListener('click',function(e){
     var k=e.target.closest('[data-keepslot]');if(!k)return;
     e.stopPropagation();var ot=k.dataset.keepslot,t=nextFree(ot,null),before=snapshot();
-    S.cases.push({id:'c'+Date.now().toString(36),date:S.date,slot:true,ot:ot,time:t,name:'',age:'',sex:'M',bed:'',dxs:[],plans:[],dx:'',plan:'',pac:'',cons:'',company:'',claim:'',set:'',blood:''});
+    S.cases.push({id:'c'+Date.now().toString(36),date:S.date,slot:true,ot:ot,time:t,name:'',age:'',sex:'M',bed:'',dxs:[],plans:[],dx:'',plan:'',pac:'',cons:'',implants:[],company:'',claim:'',set:'',blood:''});
     save();renderAll();toast('Empty slot kept in '+otLabel(ot)+(t?' at '+fmtTime(t):''),function(){restore(before)});
   });
 
@@ -945,7 +1000,11 @@ select:disabled{opacity:.5}
       var hc=[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(' · ');
       if(hc){yy+=4;yy+=para(ctx,d,hc,x+p,yy,iw,f(500,13),C.mute,18)}
       if(c.cons){yy+=4;yy+=para(ctx,d,'Consultant: '+c.cons,x+p,yy,iw,f(600,14),C.ink,19)}
-      if(c.company){yy+=10;var cw=pill(ctx,d,c.company.toUpperCase(),x+p,yy,'#ffffff',C.dark);var t=tagColors(c.claim);pill(ctx,d,claimTxt(c.claim),x+p+cw+6,yy,t[0],t[1]);yy+=22}
+      var ims=impls(c);
+      if(ims.length){yy+=10;var px=x+p,tags=ims.map(function(im){return {t:(im.company||im.set).toUpperCase()+(im.backup?' (BACKUP)':''),fg:im.backup?C.ink:'#ffffff',bg:im.backup?'#e3e8ea':C.dark}});
+        var tc=tagColors(c.claim);tags.push({t:claimTxt(c.claim),fg:tc[0],bg:tc[1]});
+        tags.forEach(function(tg){ctx.font=f(600,12);var wv=ctx.measureText(tg.t).width+16;if(px+wv>x+w-p&&px>x+p){px=x+p;yy+=28}pill(ctx,d,tg.t,px,yy,tg.fg,tg.bg);px+=wv+6});
+        yy+=22}
       if(c.blood){yy+=8;yy+=para(ctx,d,c.blood,x+p,yy,iw,f(600,13),C.red,18)}
       return yy+p-y;
     }
@@ -989,11 +1048,13 @@ select:disabled{opacity:.5}
     if(!rows.length){if(draw){ctx.fillStyle=C.mute;ctx.font=f(400,16);ctx.fillText('No cases with an implant company for this choice.',pad,y+40)}return {w:W,h:y+90+pad}}
     if(draw){ctx.fillStyle=C.head;ctx.fillRect(x0,y,tw,34);ctx.fillStyle=C.headFg;ctx.font=f(600,12);ctx.textBaseline='middle';var xx=x0;cols.forEach(function(c){ctx.fillText(c.n,xx+12,y+18);xx+=c.w})}
     y+=34;var last=null,k=0,startY=y;
-    rows.forEach(function(c){
-      if(c.company!==last){last=c.company;k=0;
-        if(draw){ctx.fillStyle=C.dark;ctx.fillRect(x0,y,tw,30);ctx.fillStyle='#fff';ctx.font=f(600,14);ctx.textBaseline='middle';ctx.fillText(c.company.toUpperCase(),x0+12,y+16)}
+    rows.forEach(function(r){
+      var c=r.c,im=r.i;
+      if(im.company!==last){last=im.company;k=0;
+        if(draw){ctx.fillStyle=C.dark;ctx.fillRect(x0,y,tw,30);ctx.fillStyle='#fff';ctx.font=f(600,14);ctx.textBaseline='middle';ctx.fillText(im.company.toUpperCase(),x0+12,y+16)}
         y+=30;}
-      var pt=patient(c,hide),pr=c.plan||c.dx||'',cons=[c.set?'Set: '+c.set:'',c.cons?'Consultant: '+c.cons:''].filter(Boolean).join(' · ');
+      var pt=patient(c,hide),pr=c.plan||c.dx||'',others=impls(c).filter(function(o){return o!==im&&o.company&&o.company!==im.company}).map(function(o){return o.company+(o.backup?' (backup)':'')}),
+        cons=[im.set?'Set: '+im.set:'',c.cons?'Consultant: '+c.cons:'',others.length?'Also: '+others.join(', '):''].filter(Boolean).join(' · ');
       ctx.font=f(600,14);var h1=wrapLines(ctx,pt,cols[1].w-24).length*19;
       ctx.font=f(400,14);var n2=wrapLines(ctx,pr,cols[2].w-24).length;ctx.font=f(500,13);var n3=cons?wrapLines(ctx,cons,cols[2].w-24).length:0;
       var h2=n2*19+(cons?4+n3*18:0);
@@ -1006,7 +1067,7 @@ select:disabled{opacity:.5}
         para(ctx,true,pr,cx+12,y+11,cols[2].w-24,f(400,14),C.ink,19);
         if(cons)para(ctx,true,cons,cx+12,y+11+n2*19+4,cols[2].w-24,f(500,13),C.mute,18);
         cx+=cols[2].w;
-        para(ctx,true,c.company,cx+12,y+11,cols[3].w-20,f(500,14),C.ink,19);cx+=cols[3].w;
+        para(ctx,true,im.company,cx+12,y+11,cols[3].w-20,f(500,14),C.ink,19);if(im.backup)pill(ctx,true,'BACKUP',cx+12,y+34,C.ink,'#e3e8ea');cx+=cols[3].w;
         var t=tagColors(c.claim);pill(ctx,true,claimTxt(c.claim),cx+12,y+10,t[0],t[1]);
       }
       y+=rh;k++;
@@ -1023,9 +1084,8 @@ select:disabled{opacity:.5}
     if(view==='full'){lay=function(ctx,d){return layoutFull(ctx,d,cs,dt)}}
     else{
       var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
-      var rows=cs.filter(function(c){return c.company&&(pick==='__all'||c.company===pick)});
-      rows.sort(function(a,b){return a.company.localeCompare(b.company)||(otIdx(a.ot)-otIdx(b.ot))||a.time.localeCompare(b.time)});
-      var sub=(pick==='__all'?'All companies':pick)+' · '+rows.length+(rows.length===1?' case':' cases');
+      var rows=impRows(cs,pick),nb=rows.filter(function(r){return r.i.backup}).length;
+      var sub=(pick==='__all'?'All companies':pick)+' · '+rows.length+(rows.length===1?' set':' sets')+(nb?', '+nb+' backup':'');
       lay=function(ctx,d){return layoutImp(ctx,d,rows,dt,sub,hide)};
     }
     var dim=lay(mctx,false),sc=2;
@@ -1033,11 +1093,10 @@ select:disabled{opacity:.5}
     var ctx=sheet.getContext('2d');ctx.setTransform(sc,0,0,sc,0,0);
     ctx.fillStyle=C.bg;ctx.fillRect(0,0,dim.w,dim.h);
     lay(ctx,true);
-    sheet.style.minWidth=Math.min(dim.w,560)+'px';
-    renderRot();renderSend();
+    renderSend();
   }
   function renderCoPick(){
-    var cos=uniq(dayCases().map(function(c){return c.company})).sort(),cur=$('coPick').value;
+    var cos=uniq(impRows(dayCases(),'__all').map(function(r){return r.i.company})).sort(),cur=$('coPick').value;
     $('coPick').innerHTML='<option value="__all">All companies</option>'+cos.map(function(c){return '<option>'+esc(c)+'</option>'}).join('');
     if(cur&&(cur==='__all'||cos.indexOf(cur)>-1))$('coPick').value=cur;
   }
@@ -1049,15 +1108,6 @@ select:disabled{opacity:.5}
   $('v-imp').onclick=function(){setView('imp')};
   $('coPick').onchange=renderSheet;$('hideNames').onchange=renderSheet;
   $('hlPick').onchange=function(){hlName=this.value;renderSheet()};
-  /* the phone preview is turned 90 degrees to the right; the shared picture is not */
-  var phoneMQ=window.matchMedia('(max-width: 700px)');
-  function renderRot(){
-    var rot=$('sheetRot'),on=phoneMQ.matches;
-    sheet.hidden=on;rot.hidden=!on;document.querySelector('.rotnote').hidden=!on;if(!on)return;
-    rot.width=sheet.height;rot.height=sheet.width;
-    var x=rot.getContext('2d');x.setTransform(1,0,0,1,0,0);x.translate(rot.width,0);x.rotate(Math.PI/2);x.drawImage(sheet,0,0);
-  }
-  if(phoneMQ.addEventListener)phoneMQ.addEventListener('change',renderSheet);else if(phoneMQ.addListener)phoneMQ.addListener(renderSheet);
   function renderHlPick(){
     var names=uniq(dayCases().map(function(c){return c.pac})).sort(),cur=$('hlPick').value;
     $('hlPick').innerHTML='<option value="">Nobody</option>'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');
@@ -1072,9 +1122,11 @@ select:disabled{opacity:.5}
     }).join('\n')+'\n\nThe full list with your cases highlighted is in the picture.';
   }
   function coMsg(co,hide){
-    var cs=dayCases().filter(function(c){return c.company&&normName(c.company)===normName(co)});
-    return 'Implant requirement, '+fmtDate(S.date)+'\n'+co+'\n\n'+cs.map(function(c,i){
-      return (i+1)+'. '+otLabel(c.ot)+(c.time?', '+fmtTime(c.time):'')+': '+patient(c,hide)+'\n   Plan: '+(c.plan||c.dx||'')+(c.set?'\n   Set: '+c.set:'')+'\n   '+cap(claimTxt(c.claim).toLowerCase());
+    var cs=dayCases().filter(function(c){return impls(c).some(function(i){return normName(i.company)===normName(co)})});
+    return 'Implant requirement, '+fmtDate(S.date)+'\n'+co+'\n\n'+cs.map(function(c,n){
+      var mine=impls(c).filter(function(i){return normName(i.company)===normName(co)});
+      return (n+1)+'. '+otLabel(c.ot)+(c.time?', '+fmtTime(c.time):'')+': '+patient(c,hide)+'\n   Plan: '+(c.plan||c.dx||'')+
+        mine.map(function(i){return '\n   '+(i.backup?'BACKUP set (keep ready, may not be used): ':'Set: ')+(i.set||'as per plan')}).join('')+'\n   '+cap(claimTxt(c.claim).toLowerCase());
     }).join('\n')+'\n\nPlease keep the sets ready. Thank you.';
   }
   function callBtn(ct,name){return '<a class="btn btn--secondary call" href="tel:+'+esc(ct.phone)+'" aria-label="Call '+esc(name)+'">Call</a>'}
@@ -1088,7 +1140,7 @@ select:disabled{opacity:.5}
       }
     }else{
       var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
-      uniq(dayCases().map(function(c){return c.company})).filter(function(co){return pick==='__all'||co===pick}).sort().forEach(function(co){
+      uniq(impRows(dayCases(),pick).map(function(r){return r.i.company})).forEach(function(co){
         var ct=findContact(co);
         out.push(ct?'<span class="pair"><a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,coMsg(co,hide)))+'">WhatsApp '+esc(co)+'</a>'+callBtn(ct,co)+'</span>':'<span class="hint">No number for '+esc(co)+'</span>');
       });
@@ -1096,6 +1148,52 @@ select:disabled{opacity:.5}
     el.innerHTML=out.join('');
   }
 
+
+
+  /* ---------- full-screen picture with pinch and button zoom ---------- */
+  var vz=1,vUrl=null,pts={},pinch=null,pan=null,lastTap=0,vsc=$('vScroll'),vimg=$('vImg');
+  function vApply(cx,cy){
+    var ow=vimg.offsetWidth||1,oh=vimg.offsetHeight||1;
+    if(cx==null){cx=vsc.clientWidth/2;cy=vsc.clientHeight/2}
+    var rx=(vsc.scrollLeft+cx)/ow,ry=(vsc.scrollTop+cy)/oh;
+    vimg.style.width=(vsc.clientWidth*vz)+'px';
+    vsc.scrollLeft=rx*vimg.offsetWidth-cx;vsc.scrollTop=ry*vimg.offsetHeight-cy;
+  }
+  function vZoom(z,cx,cy){vz=Math.max(1,Math.min(6,z));vApply(cx,cy)}
+  function openViewer(){
+    sheet.toBlob(function(b){
+      if(vUrl)URL.revokeObjectURL(vUrl);vUrl=URL.createObjectURL(b);
+      vimg.onload=function(){vz=1;vimg.style.width=vsc.clientWidth+'px';vsc.scrollTop=0;vsc.scrollLeft=0};
+      vimg.src=vUrl;$('viewer').hidden=false;document.body.style.overflow='hidden';$('vClose').focus();
+    },'image/png');
+  }
+  function closeViewer(){$('viewer').hidden=true;document.body.style.overflow='';pts={};pinch=pan=null;sheet.focus()}
+  sheet.addEventListener('click',openViewer);
+  sheet.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openViewer()}});
+  $('vClose').onclick=closeViewer;$('vFit').onclick=function(){vZoom(1)};
+  $('vIn').onclick=function(){vZoom(vz*1.5)};$('vOut').onclick=function(){vZoom(vz/1.5)};
+  document.addEventListener('keydown',function(e){if($('viewer').hidden)return;if(e.key==='Escape')closeViewer();else if(e.key==='+'||e.key==='=')vZoom(vz*1.5);else if(e.key==='-')vZoom(vz/1.5)});
+  window.addEventListener('resize',function(){if(!$('viewer').hidden)vApply()});
+  function pdist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+  vsc.addEventListener('pointerdown',function(e){
+    try{vsc.setPointerCapture(e.pointerId)}catch(x){}
+    pts[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(pts);
+    if(ids.length===2){pinch={d:pdist(pts[ids[0]],pts[ids[1]])||1,z:vz};pan=null}
+    else if(ids.length===1){
+      pan={x:e.clientX,y:e.clientY,sl:vsc.scrollLeft,st:vsc.scrollTop};
+      var now=Date.now(),r=vsc.getBoundingClientRect();
+      if(now-lastTap<300){vZoom(vz>1.4?1:2.5,e.clientX-r.left,e.clientY-r.top);pan=null;lastTap=0}else lastTap=now;
+    }
+  });
+  vsc.addEventListener('pointermove',function(e){
+    if(!pts[e.pointerId])return;pts[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(pts);
+    if(pinch&&ids.length>=2){var a=pts[ids[0]],b=pts[ids[1]],r=vsc.getBoundingClientRect();vZoom(pinch.z*pdist(a,b)/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}
+    else if(pan){vsc.scrollLeft=pan.sl-(e.clientX-pan.x);vsc.scrollTop=pan.st-(e.clientY-pan.y)}
+  });
+  function vUp(e){delete pts[e.pointerId];var ids=Object.keys(pts);if(ids.length<2)pinch=null;
+    if(ids.length===1){var p=pts[ids[0]];pan={x:p.x,y:p.y,sl:vsc.scrollLeft,st:vsc.scrollTop}}else if(!ids.length)pan=null}
+  vsc.addEventListener('pointerup',vUp);vsc.addEventListener('pointercancel',vUp);
+  vsc.addEventListener('wheel',function(e){if(!e.ctrlKey)return;e.preventDefault();var r=vsc.getBoundingClientRect();vZoom(vz*Math.exp(-e.deltaY/200),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 
   function showPic(b){
     var u=URL.createObjectURL(b);
@@ -1127,14 +1225,14 @@ select:disabled{opacity:.5}
         cs.filter(function(c){return c.ot===o}).forEach(function(c){
           if(c.slot){t+=(fmtTime(c.time)||'')+' – Slot kept free'+(c.plan||c.dx?' ('+(c.plan||c.dx)+')':'')+'\n\n';return}
           t+=fmtTime(c.time)+' – '+patient(c)+'\n'+(c.dx?'Dx: '+c.dx+'\n':'')+(c.plan?'Plan: '+c.plan+'\n':'')+(c.hb||c.comorb?'Fit: '+[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(', ')+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+
-            (c.company?'Implant: '+c.company+' ('+claimTxt(c.claim).toLowerCase()+')\n':'')+(c.blood?c.blood+'\n':'')+'PAC: '+(c.pac||'—')+'\n\n';
+            (impls(c).length?'Implants: '+impls(c).map(function(i){return i.company+(i.set?' ('+i.set+')':'')+(i.backup?' backup':'')}).join(', ')+'; '+claimTxt(c.claim).toLowerCase()+'\n':'')+(c.blood?c.blood+'\n':'')+'PAC: '+(c.pac||'—')+'\n\n';
         });
       });
     }else{
       var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
       t='*IMPLANT REQUIREMENT – '+fmtDate(S.date)+'*\n'+(pick==='__all'?'':pick+'\n')+'\n';
-      cs.filter(function(c){return c.company&&(pick==='__all'||c.company===pick)}).forEach(function(c){
-        t+=otLabel(c.ot)+', '+fmtTime(c.time)+' – '+patient(c,hide)+'\n'+(c.plan||c.dx)+'\n'+(c.set?'Set: '+c.set+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+c.company+' – '+claimTxt(c.claim)+'\n\n';
+      impRows(cs,pick).forEach(function(r){var c=r.c,i=r.i;
+        t+=otLabel(c.ot)+', '+fmtTime(c.time)+' – '+patient(c,hide)+'\n'+(c.plan||c.dx)+'\n'+(i.set?'Set: '+i.set+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+i.company+(i.backup?' (backup)':'')+' – '+claimTxt(c.claim)+'\n\n';
       });
     }
     copyText(t.trim(),'Text copied');
@@ -1280,15 +1378,17 @@ select:disabled{opacity:.5}
   }
   $('fitPaste').addEventListener('paste',function(){setTimeout(readFit,50)});
   $('fitRead').onclick=readFit;
-  $('fitClear').onclick=function(){$('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[]};
+  function fitXShow(){$('fitX').hidden=!$('fitPaste').value}
+  $('fitPaste').addEventListener('input',fitXShow);$('fitPaste').addEventListener('paste',function(){setTimeout(fitXShow,0)});
+  $('fitX').onclick=function(){$('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[];fitXShow();$('fitPaste').focus()};
   $('fitOut').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
     if(b.dataset.fit!==undefined){fillFrom(fitRes[+b.dataset.fit]);$('caseForm').scrollIntoView({behavior:'smooth',block:'start'})}
     else if(b.id==='fitAll'){
       fitRes.forEach(function(r,i){S.cases.push({id:'c'+Date.now().toString(36)+i,date:S.date,ot:r.ot||'',time:r.time||'',name:fullName(r),age:r.age||'',sex:r.sex||'M',bed:r.room||'',hb:r.hb||'',comorb:r.comorb||'',
-        dxs:r.dxs,plans:r.plans,dx:r.dxs.join(' + '),plan:r.plans.join(' + '),pac:r.pac||'',cons:'',company:'',claim:r.claim||'',blood:''})});
+        dxs:r.dxs,plans:r.plans,dx:r.dxs.join(' + '),plan:r.plans.join(' + '),pac:r.pac||'',cons:'',implants:[],company:'',claim:r.claim||'',blood:''})});
       save();remember();renderAll();toast(fitRes.length+' cases added. Tap each to add the plan, OT and time.');
-      $('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[];
+      $('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[];fitXShow();
     }
   });
 
