@@ -301,6 +301,48 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
 @media (max-width:600px) and (prefers-reduced-transparency:reduce){.nav{background:var(--g-main);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){:root{--line:rgba(31,48,56,.45)}.nav{border-top-color:var(--ink)}}
 .bld{grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr))}
+
+/* ---------- shorter page: toolbar, sheet, collapsible picture ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:-8px 0 20px}
+@media (max-width:600px){.toolbar .btn{flex:1 1 0}}
+.listcard{margin-bottom:20px}
+.piccard>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.piccard>summary::-webkit-details-marker{display:none}
+.piccard>summary h2{margin:0}
+.piccard>summary small{display:block;color:var(--muted);font-size:.875rem;margin-top:2px}
+.piccard>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s cubic-bezier(.22,1,.36,1);flex:none;margin-right:6px}
+.piccard[open]>summary::after{transform:rotate(-135deg)}
+.piccard[open]>summary{margin-bottom:16px}
+.sheetwrap{position:fixed;inset:0;z-index:50}
+.scrim{position:absolute;inset:0;background:rgba(10,16,18,.42)}
+.sheetpanel{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--panel);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
+.sheethead{position:relative;display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top,0px))}
+.sheethead h2{margin:0;flex:1}
+.grabber{display:none}
+.sheetbody{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px 20px calc(28px + env(safe-area-inset-bottom,0px))}
+.formbody{display:block}
+.fitcard{border:1px solid var(--line);border-radius:var(--r-md);padding:0 14px;margin-bottom:18px;background:var(--g-main)}
+.fitcard>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600}
+.fitcard[open]{padding-bottom:14px}
+@media (max-width:600px){
+  .sheetpanel{top:auto;left:0;width:100%;height:calc(100% - 40px - env(safe-area-inset-top,0px));border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+  .sheethead{padding-top:20px;touch-action:none;cursor:grab}
+  .grabber{display:block;position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}
+}
+.toast{z-index:70}
+/* clashes and likely end times */
+.case .ot small{font-size:.75rem;color:var(--muted);font-family:var(--f-body);font-weight:400}
+.case .clashmsg{grid-column:1/-1;color:var(--bad);font-size:.875rem;font-weight:600}
+.case .clashmsg::before{content:"⚠ "}
+.bcard.clash .case{border-color:var(--bad);box-shadow:inset 3px 0 0 var(--bad)}
+.lane.haserr{border-color:var(--bad)}
+.lane-err{color:var(--bad);font-weight:600;font-size:.875rem}
+
+.board .case{grid-template-columns:minmax(0,1fr);gap:4px}
+.board .case>*{grid-column:1!important;grid-row:auto!important}
+.board .case .ot{justify-self:start}
+.board .case .nm{font-size:1.0625rem}
+.lane-h .link+.link{margin-left:0}
 </style>
 </head>
 <body>
@@ -323,26 +365,65 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   <div class="head enter" data-enter>
     <div>
       <h1>Tomorrow's OT list</h1>
-      <p>Enter each elective case once. Get one picture of the full list for the OT group, and a separate sheet for each implant company marked Claim, No claim, ECHS or Mediclaim.</p>
+      <p>Add the cases, arrange them by OT, then send the list and the implant sheets on WhatsApp.</p>
     </div>
     <div class="datebox">
       <label for="f-date">OT date</label>
       <input type="date" id="f-date">
     </div>
   </div>
+  <div class="toolbar">
+    <button class="btn btn--primary" type="button" id="openAdd">Add case</button>
+    <button class="btn btn--secondary" type="button" id="openPaste">Paste fit case</button>
+  </div>
+  <div class="card listcard">
+    <h2>Cases on <span id="listDate"></span></h2>
+    <p class="hint" style="margin:-8px 0 14px">Tap a case to edit it. Drag the ⋮⋮ handle onto another case to swap their slots, or onto another OT to move it.</p>
+    <div id="caseList" class="board"></div>
+    <p class="hint" id="listNote"></p>
+  </div>
+  <details class="card out piccard" id="picCard">
+    <summary><span><h2>Picture for WhatsApp</h2><small>Full OT list, implant sheets, highlight for anaesthetists, send and call</small></span></summary>
+    <div class="opts">
+      <div class="seg" role="group" aria-label="Sheet to make">
+        <button type="button" id="v-full" aria-pressed="true">Full OT list</button>
+        <button type="button" id="v-imp" aria-pressed="false">Implant companies</button>
+      </div>
+      <div id="coPickWrap" class="opt" hidden>
+        <label for="coPick" style="margin:0">Company</label>
+        <select id="coPick"></select>
+      </div>
+      <label id="hideWrap" class="opt" hidden><input type="checkbox" class="sw" id="hideNames"> Initials only for patients</label>
+      <div id="hlWrap" class="opt"><label for="hlPick" style="margin:0">Highlight anaesthetist</label><select id="hlPick"></select></div>
+    </div>
+    <div class="stage"><canvas id="sheet" width="10" height="10" role="button" tabindex="0" aria-label="OT sheet. Open full screen to zoom"></canvas></div>
+    <p class="hint">Tap the picture to open it full screen. Pinch, or use + and −, to zoom in and show it.</p>
+    <div id="sendRow" class="sendrow"></div>
+    <div class="btn-row">
+      <button class="btn btn--primary" type="button" id="shareImg">Share picture</button>
+      <button class="btn btn--secondary" type="button" id="dlImg">Download picture</button>
+      <button class="link" type="button" id="copyImg">Copy picture</button>
+      <button class="link" type="button" id="copyTxt">Copy as text</button>
+    </div>
+    <div id="imgOut"></div>
+    <p class="hint">Share picture opens your phone's share sheet, so you can pick the WhatsApp group. On a computer it downloads the picture.</p>
+  </details>
+</section>
 
-  <div class="layout">
-    <div class="stack">
-      <div class="card" id="fitCard">
-        <h2>Paste a fit-case message</h2>
+<div class="sheetwrap" id="formSheet" hidden>
+  <div class="scrim" id="sheetScrim"></div>
+  <div class="sheetpanel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="sheethead" id="sheetHead"><span class="grabber" aria-hidden="true"></span><h2 id="formTitle">Add a case</h2><button type="button" class="link" id="sheetClose">Close</button></div>
+    <div class="sheetbody" id="sheetBody">
+      <details class="fitcard" id="fitCard">
+        <summary>Paste a fit-case message</summary>
         <p class="sub">Copy a message from the FIT CASES group and paste it here. The form below fills in by itself.</p>
         <label for="fitPaste">Message</label>
         <div class="pastebox"><textarea id="fitPaste" rows="4" placeholder="Mr Reji Chacko&#10;52/M&#10;Right proximal humerus fracture&#10;Hb 12.2&#10;DM, HbA1c 7.7&#10;Claim"></textarea><button type="button" class="pastex" id="fitX" aria-label="Clear the pasted message" hidden>×</button></div>
         <div class="btn-row"><button type="button" class="btn btn--secondary" id="fitRead">Fill the form</button></div>
         <div id="fitOut" class="fitout" aria-live="polite"></div>
-      </div>
-      <form class="card" id="caseForm" autocomplete="off">
-        <h2 id="formTitle">Add a case</h2>
+      </details>
+      <form class="formbody" id="caseForm" autocomplete="off">
         <div class="fr ottime">
           <div><label for="c-ot">OT</label><select id="c-ot"></select></div>
           <div><label for="c-time">Time</label><div class="tsel"><input type="hidden" id="c-time"></div></div>
@@ -387,44 +468,8 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
         </div>
       </form>
     </div>
-
-    <div class="stack">
-      <div class="card">
-        <h2>Cases on <span id="listDate"></span></h2>
-        <p class="hint" style="margin:-8px 0 14px">Drag a case by its ⋮⋮ handle onto another case to swap their slots, or onto another OT to move it there.</p>
-        <div id="caseList" class="board"></div>
-        <p class="hint" id="listNote"></p>
-      </div>
-    </div>
   </div>
-
-  <div class="card out" style="margin-top:24px">
-    <h2>Picture for WhatsApp</h2>
-    <div class="opts">
-      <div class="seg" role="group" aria-label="Sheet to make">
-        <button type="button" id="v-full" aria-pressed="true">Full OT list</button>
-        <button type="button" id="v-imp" aria-pressed="false">Implant companies</button>
-      </div>
-      <div id="coPickWrap" class="opt" hidden>
-        <label for="coPick" style="margin:0">Company</label>
-        <select id="coPick"></select>
-      </div>
-      <label id="hideWrap" class="opt" hidden><input type="checkbox" class="sw" id="hideNames"> Initials only for patients</label>
-      <div id="hlWrap" class="opt"><label for="hlPick" style="margin:0">Highlight anaesthetist</label><select id="hlPick"></select></div>
-    </div>
-    <div class="stage"><canvas id="sheet" width="10" height="10" role="button" tabindex="0" aria-label="OT sheet. Open full screen to zoom"></canvas></div>
-    <p class="hint">Tap the picture to open it full screen. Pinch, or use + and −, to zoom in and show it.</p>
-    <div id="sendRow" class="sendrow"></div>
-    <div class="btn-row">
-      <button class="btn btn--primary" type="button" id="shareImg">Share picture</button>
-      <button class="btn btn--secondary" type="button" id="dlImg">Download picture</button>
-      <button class="link" type="button" id="copyImg">Copy picture</button>
-      <button class="link" type="button" id="copyTxt">Copy as text</button>
-    </div>
-    <div id="imgOut"></div>
-    <p class="hint">Share picture opens your phone's share sheet, so you can pick the WhatsApp group. On a computer it downloads the picture.</p>
-  </div>
-</section>
+</div>
 
 <!-- ======== CONTACTS ======== -->
 <section id="view-contacts" role="tabpanel" aria-labelledby="tab-contacts" hidden>
@@ -772,6 +817,45 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     return out.sort(function(a,b){return a.i.company.localeCompare(b.i.company)||(otIdx(a.c.ot)-otIdx(b.c.ot))||a.c.time.localeCompare(b.c.time)||(a.i.backup-b.i.backup)});
   }
 
+
+  /* ---------- the case form lives in a sheet: up from the bottom on a phone, in from the right on a computer ---------- */
+  var phoneQ=window.matchMedia('(max-width: 600px)');
+  function sheetFrom(){return phoneQ.matches?'translateY(100%)':'translateX(100%)'}
+  function openSheet(mode){
+    if(mode==='add'||mode==='paste')resetForm();
+    var w=$('formSheet');var wasOpen=!w.hidden;w.hidden=false;document.body.style.overflow='hidden';
+    $('fitCard').open=(mode==='paste');
+    if(!wasOpen){$('sheetBody').scrollTop=0;
+      if(!RM.matches){$('sheetPanel').animate([{transform:sheetFrom()},{transform:'none'}],{duration:420,easing:SETTLE});$('sheetScrim').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'})}}
+    setTimeout(function(){(mode==='paste'?$('fitPaste'):mode==='edit'?$('sheetClose'):$('c-name')).focus({preventScroll:true})},RM.matches?0:120);
+  }
+  function closeSheet(fromY){
+    var w=$('formSheet');if(w.hidden)return;
+    function done(){w.hidden=true;document.body.style.overflow='';$('sheetPanel').style.transform='';if(editing){resetForm();renderList()}}
+    if(RM.matches){done();return}
+    var start=fromY!=null?'translateY('+fromY+'px)':'none';
+    $('sheetPanel').animate([{transform:start},{transform:sheetFrom()}],{duration:300,easing:'cubic-bezier(.4,0,1,1)'}).onfinish=done;
+    $('sheetScrim').animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in'});
+  }
+  $('openAdd').onclick=function(){openSheet('add')};
+  $('openPaste').onclick=function(){openSheet('paste')};
+  $('sheetClose').onclick=function(){closeSheet()};
+  $('sheetScrim').onclick=function(){closeSheet()};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('formSheet').hidden&&$('viewer').hidden)closeSheet()});
+  /* drag the sheet's top bar down to close it: follows the finger, then uses the release speed to decide */
+  (function(){
+    var h=$('sheetHead'),p=$('sheetPanel'),d=null;
+    h.addEventListener('pointerdown',function(e){if(!phoneQ.matches||e.target.closest('button'))return;try{h.setPointerCapture(e.pointerId)}catch(x){}d={y:e.clientY,hist:[{y:e.clientY,t:performance.now()}],dy:0}});
+    h.addEventListener('pointermove',function(e){if(!d)return;var dy=e.clientY-d.y;d.dy=dy<0?-Math.pow(-dy,0.7):dy;p.style.transform='translateY('+d.dy+'px)';var n=performance.now();d.hist.push({y:e.clientY,t:n});while(d.hist.length>2&&n-d.hist[0].t>90)d.hist.shift()});
+    function up(){
+      if(!d)return;var a=d.hist[0],b=d.hist[d.hist.length-1],v=(b.t>a.t)?(b.y-a.y)/(b.t-a.t)*1000:0,dy=d.dy;d=null;
+      var projected=dy+(v/1000)*0.998/(1-0.998);
+      if(projected>p.offsetHeight*0.35){closeSheet(dy);return}
+      p.style.transform='';if(!RM.matches)p.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:380,easing:SETTLE});
+    }
+    h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+  })();
+
   /* ---------- tabs ---------- */
   function showTab(w){
     ['list','add','contacts'].forEach(function(n){$('view-'+n).hidden=n!==w;$('tab-'+n).setAttribute('aria-selected',n===w)});
@@ -858,7 +942,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
       var last=others[others.length-1],g=last&&gapFor(caseText(last));
       if(last&&g)out.push('<span class="hl">Next slot in '+esc(lbl)+'</span>'+btn('data-settime="'+hhmm(tmin(last.time)+g.min)+'"','Use '+fmtTime(hhmm(tmin(last.time)+g.min)))+'<span class="hn">after '+esc(g.label)+' at '+esc(fmtTime(last.time))+', usually '+gapTxt(g)+'</span>');
     }else{
-      var prev=others.filter(function(c){return c.time<t}).pop(),nxt=others.filter(function(c){return c.time>t})[0];
+      var prev=others.filter(function(c){return c.time<=t}).pop(),nxt=others.filter(function(c){return c.time>t})[0];
       var pg=prev&&gapFor(caseText(prev));
       if(pg&&tmin(t)<tmin(prev.time)+pg.min){var at=hhmm(tmin(prev.time)+pg.min);out.push('<span class="warn">'+esc(lbl)+': '+esc(pg.label)+' at '+esc(fmtTime(prev.time))+' usually takes '+gapTxt(pg)+', so the next case starts about '+esc(fmtTime(at))+'.</span>'+btn('data-settime="'+at+'"','Move to '+fmtTime(at)));}
       if(myGap&&nxt&&tmin(t)+myGap.min>tmin(nxt.time))out.push('<span class="warn">This case usually takes '+gapTxt(myGap)+', but the next case in '+esc(lbl)+' starts at '+esc(fmtTime(nxt.time))+'.</span>');
@@ -911,11 +995,13 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     var mainImp=rec.implants.filter(function(i){return !i.backup})[0]||rec.implants[0]||{};rec.company=mainImp.company||'';rec.set=mainImp.set||'';
     if(editing){var i=S.cases.findIndex(function(c){return c.id===editing});if(i>-1){rec.id=editing;S.cases[i]=rec}}
     else{rec.id='c'+Date.now().toString(36);S.cases.push(rec)}
-    save();toast(editing?'Case saved':'Case added');resetForm();remember();renderAll();
+    var was=editing;save();resetForm();remember();renderAll();closeSheet();
+    var cl=laneInfo(rec.ot).clash[rec.id];
+    toast((was?'Case saved':'Case added')+(cl?'. It overlaps '+cl[0]+' in '+otLabel(rec.ot)+'. Check the time.':''));
   });
   $('c-slot').onchange=function(){$('c-name').required=!this.checked};
-  $('cancelBtn').onclick=function(){resetForm();renderAll()};
-  $('delBtn').onclick=function(){if(!editing)return;var before=snapshot();S.cases=S.cases.filter(function(c){return c.id!==editing});save();resetForm();renderAll();toast('Case deleted',function(){restore(before)})};
+  $('cancelBtn').onclick=function(){closeSheet()};
+  $('delBtn').onclick=function(){if(!editing)return;var before=snapshot();S.cases=S.cases.filter(function(c){return c.id!==editing});save();closeSheet();renderAll();toast('Case deleted',function(){restore(before)})};
   $('dupBtn').onclick=function(){
     editing=null;$('c-name').value='';$('c-age').value='';$('c-bed').value='';$('c-time').value='';
     $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=true;
@@ -930,7 +1016,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     $('c-pac').value=c.pac||'';$('c-cons').value=c.cons||'';impSet(impls(c));$('c-claim').value=c.claim||'';$('c-blood').value=c.blood||'';$('c-slot').checked=!!c.slot;$('c-name').required=!c.slot;
     dxP.set(c.dxs||(c.dx?[c.dx]:[]));planP.set(c.plans||(c.plan?[c.plan]:[]));renderHints();
     $('formTitle').textContent='Edit case';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=false;
-    renderList();$('caseForm').scrollIntoView({behavior:'smooth',block:'start'});
+    renderList();openSheet('edit');
   };
   var START={'1':'06:30','2':'09:00','3':'09:15','4':'14:00','Big OT':'09:00','Small OT':'09:00'};
   function nextFree(ot,except){
@@ -938,26 +1024,42 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     var last=cs[cs.length-1];if(!last)return START[ot]||'';
     var g=gapFor(caseText(last));return hhmm(tmin(last.time)+(g?g.min:60));
   }
-  function cardHtml(c){
+  function durOf(c){var g=gapFor(caseText(c));return g?g.min:60}
+  function whoOf(c){return c.slot?'the empty slot':(c.name||'a case')}
+  function laneInfo(ot){   /* start and likely end of every timed case in one OT, and which ones overlap */
+    var items=dayCases().filter(function(c){return c.ot===ot&&c.time}).map(function(c){var st=tmin(c.time);return {c:c,s:st,e:st+durOf(c)}}).sort(function(a,b){return a.s-b.s});
+    var clash={},end=0;
+    items.forEach(function(x,i){end=Math.max(end,x.e);for(var j=i+1;j<items.length;j++){var y=items[j];if(y.s<x.e){(clash[x.c.id]=clash[x.c.id]||[]).push(whoOf(y.c)+' at '+fmtTime(y.c.time));(clash[y.c.id]=clash[y.c.id]||[]).push(whoOf(x.c)+' at '+fmtTime(x.c.time))}}});
+    var ends={};items.forEach(function(x){ends[x.c.id]=x.e});
+    return {items:items,clash:clash,end:items.length?end:null,ends:ends};
+  }
+  function cardHtml(c,info){
     var ims=impls(c),chip=ims.length?'<span class="chiprow">'+ims.map(function(i){return '<span class="chip '+(i.backup?'bk':'co')+'">'+esc(i.company||i.set)+(i.backup?' · backup':'')+'</span>'}).join('')+'<span class="chip '+claimCls(c.claim)+'">'+claimTxt(c.claim)+'</span></span>':'';
-    var nm=c.slot?'Empty slot'+(c.name?' · '+c.name:''):patient(c);
-    return '<li class="bcard'+(c.slot?' slot':'')+'" data-id="'+c.id+'"><span class="grip" aria-hidden="true" title="Drag to move">⋮⋮</span>'+
-      '<button type="button" class="case" data-id="'+c.id+'"'+(c.id===editing?' aria-current="true"':'')+'><span class="ot">'+esc(fmtTime(c.time)||'No time')+'</span>'+
-      '<span class="nm">'+esc(nm)+'</span><span>'+chip+'</span><span class="meta">'+esc([c.plan||c.dx,c.pac?'PAC '+c.pac:''].filter(Boolean).join(' · ')||(c.slot?'Tap to fill this slot':''))+'</span></button></li>';
+    var nm=c.slot?'Empty slot'+(c.name?' · '+c.name:''):patient(c),cl=info.clash[c.id],end=info.ends[c.id];
+    var tm=c.time?fmtTime(c.time).replace(' ',' ')+(end!=null?'<small> to ~'+esc(fmtTime(hhmm(end)))+'</small>':''):'No time';
+    return '<li class="bcard'+(c.slot?' slot':'')+(cl?' clash':'')+'" data-id="'+c.id+'"><span class="grip" aria-hidden="true" title="Drag to move">⋮⋮</span>'+
+      '<button type="button" class="case" data-id="'+c.id+'"'+(c.id===editing?' aria-current="true"':'')+'><span class="ot">'+tm+'</span>'+
+      '<span class="nm">'+esc(nm)+'</span><span>'+chip+'</span><span class="meta">'+esc([c.plan||c.dx,c.pac?'PAC '+c.pac:''].filter(Boolean).join(' · ')||(c.slot?'Tap to fill this slot':''))+'</span>'+
+      (cl?'<span class="clashmsg">Overlaps '+esc(cl.join(', '))+'</span>':'')+'</button></li>';
   }
   function renderList(){
-    var cs=dayCases();
+    var cs=dayCases(),nclash=0;
     $('listDate').textContent=fmtDate(S.date);
     $('caseList').innerHTML=OTS.concat(['']).map(function(o){
       var lane=cs.filter(function(c){return c.ot===o});
       if(o===''&&!lane.length)return '';
-      return '<div class="lane'+(lane.length?'':' empty')+'" data-ot="'+esc(o)+'"><div class="lane-h"><b>'+esc(otLabel(o))+'</b><span>'+(lane.length?(function(n){return n+(n===1?' case':' cases')})(lane.filter(function(c){return !c.slot}).length):'Drop a case here')+'</span>'+
+      var info=laneInfo(o),n=lane.filter(function(c){return !c.slot}).length,nc=Object.keys(info.clash).length;nclash+=nc;
+      var sub=lane.length?n+(n===1?' case':' cases')+(info.end!=null?' · done about '+fmtTime(hhmm(info.end)):''):'Drop a case here';
+      return '<div class="lane'+(lane.length?'':' empty')+(nc?' haserr':'')+'" data-ot="'+esc(o)+'"><div class="lane-h"><b>'+esc(otLabel(o))+'</b><span>'+esc(sub)+'</span>'+
+        (nc?'<span class="lane-err">'+nc+' overlapping</span>':'')+
+        (o&&lane.length>1?'<button type="button" class="link" data-ordertimes="'+esc(o)+'">Set times in order</button>':'')+
         (o?'<button type="button" class="link" data-keepslot="'+esc(o)+'">Keep a slot</button>':'')+'</div>'+
-        (lane.length?'<ul class="cases">'+lane.map(cardHtml).join('')+'</ul>':'')+'</div>';
+        (lane.length?'<ul class="cases">'+lane.map(function(c){return cardHtml(c,info)}).join('')+'</ul>':'')+'</div>';
     }).join('');
     var real=cs.filter(function(c){return !c.slot}),miss=real.filter(function(c){return impls(c).length&&!c.claim}).length,slots=cs.length-real.length;
-    $('listNote').textContent=!cs.length?'No cases on this date. Fill in the form to add the first one.':
-      real.length+(real.length===1?' case':' cases')+(slots?', '+slots+(slots===1?' empty slot':' empty slots'):'')+'. '+(miss?miss+' with an implant still need a claim type.':'Tap a case to edit it.');
+    $('listNote').textContent=!cs.length?'No cases on this date. Press Add case, or paste a fit-case message.':
+      real.length+(real.length===1?' case':' cases')+(slots?', '+slots+(slots===1?' empty slot':' empty slots'):'')+'. '+
+      (nclash?nclash+' cases overlap. Press Set times in order in that OT, or change a time. ':'')+(miss?miss+' with an implant still need a claim type.':'');
   }
   /* drag and drop: pointer events, so it works with a finger as well as a mouse */
   var drag=null,RM=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1017,6 +1119,13 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   document.addEventListener('pointerup',function(e){endDrag(e,false)});
   document.addEventListener('pointercancel',function(e){endDrag(e,true)});
   $('caseList').addEventListener('click',function(e){
+    var o=e.target.closest('[data-ordertimes]');
+    if(o){e.stopPropagation();var ot=o.dataset.ordertimes,before=snapshot(),rects={};
+      document.querySelectorAll('#caseList .bcard').forEach(function(el){rects[el.dataset.id]=el.getBoundingClientRect()});
+      var lane=dayCases().filter(function(c){return c.ot===ot}).sort(function(a,b){return (a.time||'99').localeCompare(b.time||'99')});
+      var t=lane[0].time||START[ot]||'09:00';
+      lane.forEach(function(c){c.time=t;t=hhmm(tmin(t)+durOf(c))});
+      save();renderAll();flip(rects);toast(otLabel(ot)+' times set from the usual case lengths',function(){restore(before)});return}
     var k=e.target.closest('[data-keepslot]');if(!k)return;
     e.stopPropagation();var ot=k.dataset.keepslot,t=nextFree(ot,null),before=snapshot();
     S.cases.push({id:'c'+Date.now().toString(36),date:S.date,slot:true,ot:ot,time:t,name:'',age:'',sex:'M',bed:'',dxs:[],plans:[],dx:'',plan:'',pac:'',cons:'',implants:[],company:'',claim:'',set:'',blood:''});
@@ -1173,6 +1282,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     view=v;$('v-full').setAttribute('aria-pressed',v==='full');$('v-imp').setAttribute('aria-pressed',v==='imp');
     $('coPickWrap').hidden=$('hideWrap').hidden=(v!=='imp');$('hlWrap').hidden=(v==='imp');renderSheet();
   }
+  $('picCard').open=!!S.picOpen;$('picCard').addEventListener('toggle',function(){S.picOpen=$('picCard').open;save()});
   $('v-full').onclick=function(){setView('full')};
   $('v-imp').onclick=function(){setView('imp')};
   $('coPick').onchange=renderSheet;$('hideNames').onchange=renderSheet;
@@ -1493,7 +1603,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     else if(b.id==='fitAll'){
       fitRes.forEach(function(r,i){S.cases.push({id:'c'+Date.now().toString(36)+i,date:S.date,ot:r.ot||'',time:r.time||'',name:fullName(r),age:r.age||'',sex:r.sex||'M',bed:r.room||'',hb:r.hb||'',comorb:r.comorb||'',
         dxs:r.dxs,plans:r.plans,dx:r.dxs.join(' + '),plan:r.plans.join(' + '),pac:r.pac||'',cons:'',implants:[],company:'',claim:r.claim||'',blood:''})});
-      save();remember();renderAll();toast(fitRes.length+' cases added. Tap each to add the plan, OT and time.');
+      save();remember();renderAll();closeSheet();toast(fitRes.length+' cases added. Tap each to add the plan, OT and time.');
       $('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[];fitXShow();
     }
   });
