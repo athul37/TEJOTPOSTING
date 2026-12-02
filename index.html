@@ -316,7 +316,7 @@ select:disabled{opacity:.5}
         <div class="grp plan"><h3><span class="step">2</span>Plan <small>What will be done</small></h3><div id="c-plan-mount"></div><div class="hintrow" id="h-plan"></div></div>
 
         <div class="fr">
-          <div><label for="c-pac">PAC</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
+          <div><label for="c-pac">PAC (anaesthetist)</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
           <div><label for="c-cons">Outside consultant</label><input id="c-cons" list="cons" placeholder="If any"><datalist id="cons"></datalist></div>
         </div>
         <div class="fr t1">
@@ -361,7 +361,7 @@ select:disabled{opacity:.5}
         <select id="coPick"></select>
       </div>
       <label id="hideWrap" class="opt" hidden><input type="checkbox" id="hideNames"> Initials only for patients</label>
-      <div id="hlWrap" class="opt"><label for="hlPick" style="margin:0">Highlight cases of</label><select id="hlPick"></select></div>
+      <div id="hlWrap" class="opt"><label for="hlPick" style="margin:0">Highlight anaesthetist</label><select id="hlPick"></select></div>
     </div>
     <div class="stage"><canvas id="sheet" width="10" height="10" role="button" tabindex="0" aria-label="OT sheet. Open full screen to zoom"></canvas></div>
     <p class="hint">Tap the picture to open it full screen. Pinch, or use + and −, to zoom in and show it.</p>
@@ -382,7 +382,7 @@ select:disabled{opacity:.5}
   <div class="head enter">
     <div>
       <h1>WhatsApp numbers</h1>
-      <p>Save the numbers of the implant company staff and the PAC doctors. The WhatsApp buttons under the picture then open a chat with the message already written.</p>
+      <p>Save the numbers of the implant company staff and the anaesthetists. The WhatsApp buttons under the picture then open a chat with the message already written.</p>
     </div>
   </div>
   <div class="layout">
@@ -390,7 +390,7 @@ select:disabled{opacity:.5}
       <h2>Add a number</h2>
       <div class="fr t1"><div><label for="ct-name">Name, as written in the list</label><input id="ct-name" list="ctnames" required placeholder="Synthes or Dr. Prajwal"><datalist id="ctnames"></datalist></div></div>
       <div class="fr">
-        <div><label for="ct-role">Type</label><select id="ct-role"><option value="implant">Implant company</option><option value="pac">PAC doctor</option><option value="other">Other</option></select></div>
+        <div><label for="ct-role">Type</label><select id="ct-role"><option value="implant">Implant company</option><option value="pac">Anaesthetist (PAC)</option><option value="other">Other</option></select></div>
         <div><label for="ct-phone">WhatsApp number</label><input id="ct-phone" type="tel" inputmode="tel" required placeholder="98470 12345"></div>
       </div>
       <div class="btn-row"><button class="btn btn--primary" type="submit">Save number</button></div>
@@ -431,7 +431,7 @@ select:disabled{opacity:.5}
         <div class="span2"><label for="a-time">Time</label><div class="tsel"><input type="hidden" id="a-time"></div></div>
       </div>
       <div class="fr">
-        <div><label for="a-pac">PAC</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div>
+        <div><label for="a-pac">PAC (anaesthetist)</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div>
         <div><label for="a-cons">Outside consultant</label><input id="a-cons" list="cons" placeholder="If any"></div>
       </div>
       <div class="fr t1"><div><label for="a-photo">X-ray photo</label><input type="file" id="a-photo" accept="image/*"></div></div>
@@ -1394,7 +1394,7 @@ select:disabled{opacity:.5}
 
   /* ---------- contacts ---------- */
   function normPhone(p){var d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d}
-  var ROLE={implant:'Implant company',pac:'PAC doctor',other:'Other'};
+  var ROLE={implant:'Implant company',pac:'Anaesthetist (PAC)',other:'Other'};
   function renderContacts(){
     $('ctList').innerHTML=S.contacts.slice().sort(function(a,b){return a.role.localeCompare(b.role)||a.name.localeCompare(b.name)}).map(function(c){
       return '<li><span><b>'+esc(c.name)+'</b><small>'+esc(ROLE[c.role]||'')+'</small></span><span class="num">+'+esc(c.phone)+'</span><a class="link" href="tel:+'+esc(c.phone)+'">Call</a><a class="link" target="_blank" rel="noopener" href="https://wa.me/'+esc(c.phone)+'">WhatsApp</a><button type="button" class="link link--danger" data-ctdel="'+c.id+'">Remove</button></li>';
