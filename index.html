@@ -192,6 +192,40 @@ select:disabled{opacity:.5}
 .tsel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .tsel select{padding-left:6px;padding-right:2px;font-size:15px}
 .fr.ottime{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+
+/* board */
+.board{display:flex;flex-direction:column;gap:12px}
+.lane{border:1px solid var(--line);border-radius:var(--r-md);padding:10px;background:var(--panel)}
+.lane.empty{padding:6px 10px}
+.lane.over{border-color:var(--action);background:var(--action-soft)}
+.lane-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}
+.lane-h span{color:var(--muted);font-size:14px}
+.lane-h .link{margin-left:auto;font-size:14px}
+.lane .cases{margin-top:8px}
+.board .case .nm{white-space:normal}
+@media (max-width:600px){.mark{display:none}.nav button{padding:0 8px;font-size:15px}.nav button::after{left:8px;right:8px}}
+.bcard{display:flex;align-items:stretch;gap:0;border-radius:var(--r-sm)}
+.bcard .case{flex:1;min-width:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.bcard .case:hover{transform:none}
+.grip{display:flex;align-items:center;justify-content:center;width:36px;min-height:44px;flex:none;border:1px solid var(--line);border-right:0;border-radius:var(--r-sm) 0 0 var(--r-sm);background:var(--g-alt);color:var(--muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:15px;letter-spacing:-2px}
+.bcard.slot .case{border-style:dashed;background:transparent}
+.bcard.slot .nm{color:var(--muted)}
+.bcard.dragging{opacity:.35}
+.bcard.over .case{border-color:var(--action);background:var(--action-soft)}
+.bcard.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.18);background:var(--panel);opacity:.95}
+.slotchk{display:flex;align-items:center;gap:8px;font-weight:400;margin:-4px 0 14px}
+.slotchk input{width:20px;height:20px;min-height:20px;accent-color:var(--action)}
+.toast{display:flex;align-items:center;gap:14px}
+.toast-undo{appearance:none;background:none;border:0;color:inherit;font:600 15px var(--f-body);text-decoration:underline;cursor:pointer;min-height:32px;padding:0 4px}
+.stage canvas.rot{min-width:0;width:100%}
+.sendrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:16px}
+.sendrow:empty{display:none}
+.sendrow .hint{margin:0}
+.ctlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ctlist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 8px 8px 14px;background:var(--g-main)}
+.ctlist li>span:first-child{display:flex;flex-direction:column;min-width:0;flex:1}
+.ctlist small{color:var(--muted);font-size:13px}
+.ctlist .num{font-family:var(--f-mono);font-size:14px}
 .own{display:flex;gap:8px;align-items:center;margin-top:12px}
 .out img.outimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:12px}
 </style>
@@ -204,6 +238,7 @@ select:disabled{opacity:.5}
     <nav class="nav" role="tablist" aria-label="Tools">
       <button role="tab" id="tab-list" aria-selected="true" aria-controls="view-list">Next-day list</button>
       <button role="tab" id="tab-add" aria-selected="false" aria-controls="view-add">Added case</button>
+      <button role="tab" id="tab-contacts" aria-selected="false" aria-controls="view-contacts">Contacts</button>
     </nav>
   </div>
 </header>
@@ -239,6 +274,7 @@ select:disabled{opacity:.5}
           <div><label for="c-ot">OT</label><select id="c-ot"></select></div>
           <div><label for="c-time">Time</label><div class="tsel"><input type="hidden" id="c-time"></div></div>
         </div>
+        <label class="slotchk" for="c-slot"><input type="checkbox" id="c-slot"> Keep this as an empty slot, to fill later</label>
         <div class="hintrow" id="h-ot"></div>
         <div class="hintrow" id="h-slot"></div>
         <div class="fr t1"><div><label for="c-name">Patient name</label><input id="c-name" required placeholder="Mr Suresh Nair"></div></div>
@@ -256,7 +292,7 @@ select:disabled{opacity:.5}
         <div class="grp plan"><h3><span class="step">2</span>Plan <small>What will be done</small></h3><div id="c-plan-mount"></div><div class="hintrow" id="h-plan"></div></div>
 
         <div class="fr">
-          <div><label for="c-pac">Surgeon (PAC)</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
+          <div><label for="c-pac">PAC</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
           <div><label for="c-cons">Outside consultant</label><input id="c-cons" list="cons" placeholder="If any"><datalist id="cons"></datalist></div>
         </div>
         <div class="fr">
@@ -264,6 +300,7 @@ select:disabled{opacity:.5}
           <div><label for="c-claim">Claim status</label>
             <select id="c-claim"><option value="">Not set</option><option value="claim">Claim</option><option value="non">No claim</option><option value="echs">ECHS</option><option value="mediclaim">Mediclaim</option></select></div>
         </div>
+        <div class="fr t1"><div><label for="c-set">Implant set to send</label><input id="c-set" list="sets" placeholder="PFNA2 set, 2.7 volar plate set"><datalist id="sets"></datalist></div></div>
         <div class="fr t1"><div><label for="c-blood">Blood or special note</label><input id="c-blood" placeholder="1 PRBC arranged"><div class="hintrow" id="h-blood"></div></div></div>
         <div class="btn-row">
           <button class="btn btn--primary" type="submit" id="saveBtn">Add case</button>
@@ -277,7 +314,8 @@ select:disabled{opacity:.5}
     <div class="stack">
       <div class="card">
         <h2>Cases on <span id="listDate"></span></h2>
-        <ul class="cases" id="caseList"></ul>
+        <p class="hint" style="margin:-8px 0 14px">Drag a case by its ⋮⋮ handle onto another case to swap their slots, or onto another OT to move it there.</p>
+        <div id="caseList" class="board"></div>
         <p class="hint" id="listNote"></p>
       </div>
     </div>
@@ -295,8 +333,11 @@ select:disabled{opacity:.5}
         <select id="coPick"></select>
       </div>
       <label id="hideWrap" class="opt" hidden><input type="checkbox" id="hideNames"> Initials only for patients</label>
+      <div id="hlWrap" class="opt"><label for="hlPick" style="margin:0">Highlight cases of</label><select id="hlPick"></select></div>
     </div>
-    <div class="stage"><canvas id="sheet" width="10" height="10" role="img" aria-label="Preview of the OT sheet"></canvas></div>
+    <div class="stage"><canvas id="sheet" width="10" height="10" role="img" aria-label="Preview of the OT sheet"></canvas><canvas id="sheetRot" class="rot" width="10" height="10" role="img" aria-label="Preview of the OT sheet, turned for the phone" hidden></canvas></div>
+    <p class="hint rotnote">Turned sideways here so it fills your phone. The picture you send is the normal way up.</p>
+    <div id="sendRow" class="sendrow"></div>
     <div class="btn-row">
       <button class="btn btn--primary" type="button" id="shareImg">Share picture</button>
       <button class="btn btn--secondary" type="button" id="dlImg">Download picture</button>
@@ -305,6 +346,33 @@ select:disabled{opacity:.5}
     </div>
     <div id="imgOut"></div>
     <p class="hint">Share picture opens your phone's share sheet, so you can pick the WhatsApp group. On a computer it downloads the picture.</p>
+  </div>
+</section>
+
+<!-- ======== CONTACTS ======== -->
+<section id="view-contacts" role="tabpanel" aria-labelledby="tab-contacts" hidden>
+  <div class="head enter">
+    <div>
+      <h1>WhatsApp numbers</h1>
+      <p>Save the numbers of the implant company staff and the PAC doctors. The WhatsApp buttons under the picture then open a chat with the message already written.</p>
+    </div>
+  </div>
+  <div class="layout">
+    <form class="card" id="ctForm" autocomplete="off">
+      <h2>Add a number</h2>
+      <div class="fr t1"><div><label for="ct-name">Name, as written in the list</label><input id="ct-name" list="ctnames" required placeholder="Synthes or Dr. Prajwal"><datalist id="ctnames"></datalist></div></div>
+      <div class="fr">
+        <div><label for="ct-role">Type</label><select id="ct-role"><option value="implant">Implant company</option><option value="pac">PAC doctor</option><option value="other">Other</option></select></div>
+        <div><label for="ct-phone">WhatsApp number</label><input id="ct-phone" type="tel" inputmode="tel" required placeholder="98470 12345"></div>
+      </div>
+      <div class="btn-row"><button class="btn btn--primary" type="submit">Save number</button></div>
+      <p class="hint">A 10-digit number is taken as Indian (+91). Numbers are saved only in this browser.</p>
+    </form>
+    <div class="card">
+      <h2>Saved numbers</h2>
+      <ul class="ctlist" id="ctList"></ul>
+      <p class="hint" id="ctNote"></p>
+    </div>
   </div>
 </section>
 
@@ -335,7 +403,7 @@ select:disabled{opacity:.5}
         <div class="span2"><label for="a-time">Time</label><div class="tsel"><input type="hidden" id="a-time"></div></div>
       </div>
       <div class="fr">
-        <div><label for="a-pac">Surgeon (PAC)</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div>
+        <div><label for="a-pac">PAC</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div>
         <div><label for="a-cons">Outside consultant</label><input id="a-cons" list="cons" placeholder="If any"></div>
       </div>
       <div class="fr t1"><div><label for="a-photo">X-ray photo</label><input type="file" id="a-photo" accept="image/*"></div></div>
@@ -376,7 +444,7 @@ select:disabled{opacity:.5}
   try{var raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw)}}catch(e){}
   if(!S||!S.cases)S={cases:[]};
   S.cases=S.cases.filter(function(c){return !c.sample&&c.date>=dayOffset(-7)});   // no examples, and nothing older than a week stays on the device
-  S.docs=S.docs||['Dr. Geetha','Dr. Prajwal'];S.cos=uniq(['Aosys','Bonetech','Synthes','Sorath','Zibon','Healmax','Sirus','Gesco','Jayon','Biotek','Marquardt','Miraclus'].concat(S.cos||[]));S.cons=S.cons||['Dr. K.P. Shetty'];
+  S.docs=S.docs||['Dr. Geetha','Dr. Prajwal'];S.cos=uniq(['Aosys','Bonetech','Synthes','Sorath','Zibon','Healmax','Sirus','Gesco','Jayon','Biotek','Marquardt','Miraclus'].concat(S.cos||[]));S.cons=S.cons||['Dr. K.P. Shetty'];S.contacts=S.contacts||[];
   if(!S.date||S.date<=dayOffset(0))S.date=dayOffset(1);
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
@@ -385,7 +453,11 @@ select:disabled{opacity:.5}
   function uniq(a){return a.filter(function(v,i){return v&&a.indexOf(v)===i})}
   function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
   function lc1(s){return /^[A-Z][a-z]/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s}
-  function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},2600)}
+  function toast(t,undo){
+    var el=$('toast');el.innerHTML='';el.appendChild(document.createTextNode(t));
+    if(undo){var b=document.createElement('button');b.type='button';b.className='toast-undo';b.textContent='Undo';b.onclick=function(){undo();el.hidden=true};el.appendChild(b)}
+    el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){el.hidden=true},undo?6000:2600);
+  }
   function fmtTime(t){if(!t)return '';var p=t.split(':'),h=+p[0],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+p[1]+' '+ap}
   function fmtShort(t){if(!t)return '';var p=t.split(':'),h=+p[0],m=+p[1],ap=h>=12?'pm':'am';h=h%12||12;return m?h+'.'+String(m).padStart(2,'0')+ap:h+ap}
   function fmtDate(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}
@@ -399,7 +471,8 @@ select:disabled{opacity:.5}
     S.docs=uniq(S.docs.concat(S.cases.map(function(c){return c.pac})));
     S.cos=uniq(S.cos.concat(S.cases.map(function(c){return c.company})));
     S.cons=uniq(S.cons.concat(S.cases.map(function(c){return c.cons})));
-    fill('docs',S.docs);fill('cos',S.cos);fill('cons',S.cons);
+    S.sets=uniq((S.sets||[]).concat(S.cases.map(function(c){return c.set})));
+    fill('docs',S.docs);fill('cos',S.cos);fill('cons',S.cons);fill('sets',S.sets);fill('ctnames',uniq(S.cos.concat(S.docs)));
   }
   function copyText(t,ok){
     function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);toast(r?ok:'Copy was blocked. Select the text and copy it by hand.')}
@@ -591,12 +664,12 @@ select:disabled{opacity:.5}
 
   /* ---------- tabs ---------- */
   function showTab(w){
-    var l=w==='list';$('view-list').hidden=!l;$('view-add').hidden=l;
-    $('tab-list').setAttribute('aria-selected',l);$('tab-add').setAttribute('aria-selected',!l);
+    ['list','add','contacts'].forEach(function(n){$('view-'+n).hidden=n!==w;$('tab-'+n).setAttribute('aria-selected',n===w)});
     try{sessionStorage.setItem('otdesk.tab',w)}catch(e){}
   }
   $('tab-list').onclick=function(){showTab('list')};
   $('tab-add').onclick=function(){showTab('add')};
+  $('tab-contacts').onclick=function(){showTab('contacts')};
 
   /* ---------- case form and list ---------- */
   var dxP=new Picker($('c-dx-mount'),'dx',function(){renderHints()},function(m){planP.preload(m)});
@@ -714,20 +787,22 @@ select:disabled{opacity:.5}
   });
   ['c-age','c-sex','c-co','c-blood'].forEach(function(id){$(id).addEventListener('input',renderHints)});
   ['c-ot','c-time'].forEach(function(id){$(id).addEventListener('change',renderSlot)});
-  var editing=null,view='full',F=['ot','time','name','age','sex','bed','hb','comorb','pac','cons','co','claim','blood'];
+  var editing=null,view='full',F=['ot','time','name','age','sex','bed','hb','comorb','pac','cons','co','claim','set','blood'];
   function resetForm(){
     editing=null;F.forEach(function(k){var el=$('c-'+k);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
+    $('c-slot').checked=false;$('c-name').required=true;
     dxP.set([]);planP.set([]);renderHints();
     $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=true;
   }
   $('caseForm').addEventListener('submit',function(e){
     e.preventDefault();var v={};F.forEach(function(k){v[k]=$('c-'+k).value.trim()});
     var dxs=dxP.get(),pls=planP.get();
-    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,hb:v.hb,comorb:v.comorb,dxs:dxs,plans:pls,dx:dxs.join(' + '),plan:pls.join(' + '),pac:v.pac,cons:v.cons,company:v.co,claim:v.co?v.claim:'',blood:v.blood,date:S.date};
+    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,hb:v.hb,comorb:v.comorb,dxs:dxs,plans:pls,dx:dxs.join(' + '),plan:pls.join(' + '),pac:v.pac,cons:v.cons,company:v.co,claim:v.co?v.claim:'',set:v.set,blood:v.blood,slot:$('c-slot').checked,date:S.date};
     if(editing){var i=S.cases.findIndex(function(c){return c.id===editing});if(i>-1){rec.id=editing;S.cases[i]=rec}}
     else{rec.id='c'+Date.now().toString(36);S.cases.push(rec)}
     save();toast(editing?'Case saved':'Case added');resetForm();remember();renderAll();
   });
+  $('c-slot').onchange=function(){$('c-name').required=!this.checked};
   $('cancelBtn').onclick=function(){resetForm();renderAll()};
   $('delBtn').onclick=function(){if(!editing)return;S.cases=S.cases.filter(function(c){return c.id!==editing});save();toast('Case deleted');resetForm();renderAll()};
   $('dupBtn').onclick=function(){
@@ -737,27 +812,90 @@ select:disabled{opacity:.5}
   };
   $('f-date').onchange=function(){if(!$('f-date').value)return;S.date=$('f-date').value;save();resetForm();renderAll()};
   $('caseList').onclick=function(e){
-    var b=e.target.closest('.case');if(!b)return;
+    var b=e.target.closest('.case');if(!b||drag)return;
     var c=S.cases.find(function(x){return x.id===b.dataset.id});if(!c)return;
     editing=c.id;
     $('c-ot').value=c.ot;$('c-time').value=c.time;$('c-name').value=c.name;$('c-age').value=c.age;$('c-sex').value=c.sex;$('c-bed').value=c.bed;$('c-hb').value=c.hb||'';$('c-comorb').value=c.comorb||'';
-    $('c-pac').value=c.pac||'';$('c-cons').value=c.cons||'';$('c-co').value=c.company||'';$('c-claim').value=c.claim||'';$('c-blood').value=c.blood||'';
+    $('c-pac').value=c.pac||'';$('c-cons').value=c.cons||'';$('c-co').value=c.company||'';$('c-claim').value=c.claim||'';$('c-set').value=c.set||'';$('c-blood').value=c.blood||'';$('c-slot').checked=!!c.slot;$('c-name').required=!c.slot;
     dxP.set(c.dxs||(c.dx?[c.dx]:[]));planP.set(c.plans||(c.plan?[c.plan]:[]));renderHints();
     $('formTitle').textContent='Edit case';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=false;
     renderList();$('caseForm').scrollIntoView({behavior:'smooth',block:'start'});
   };
+  var START={'1':'06:30','2':'09:00','3':'09:15','4':'14:00','Big OT':'09:00','Small OT':'09:00'};
+  function nextFree(ot,except){
+    var cs=dayCases().filter(function(c){return c.ot===ot&&c.id!==except&&c.time}).sort(function(a,b){return a.time.localeCompare(b.time)});
+    var last=cs[cs.length-1];if(!last)return START[ot]||'';
+    var g=gapFor(caseText(last));return hhmm(tmin(last.time)+(g?g.min:60));
+  }
+  function cardHtml(c){
+    var chip=c.company?'<span class="chip '+claimCls(c.claim)+'">'+esc(c.company)+' · '+claimTxt(c.claim)+'</span>':'';
+    var nm=c.slot?'Empty slot'+(c.name?' · '+c.name:''):patient(c);
+    return '<li class="bcard'+(c.slot?' slot':'')+'" data-id="'+c.id+'"><span class="grip" aria-hidden="true" title="Drag to move">⋮⋮</span>'+
+      '<button type="button" class="case" data-id="'+c.id+'"'+(c.id===editing?' aria-current="true"':'')+'><span class="ot">'+esc(fmtTime(c.time)||'No time')+'</span>'+
+      '<span class="nm">'+esc(nm)+'</span><span>'+chip+'</span><span class="meta">'+esc([c.plan||c.dx,c.pac?'PAC '+c.pac:''].filter(Boolean).join(' · ')||(c.slot?'Tap to fill this slot':''))+'</span></button></li>';
+  }
   function renderList(){
     var cs=dayCases();
     $('listDate').textContent=fmtDate(S.date);
-    $('caseList').innerHTML=cs.map(function(c){
-      var chip=c.company?'<span class="chip '+claimCls(c.claim)+'">'+esc(c.company)+' · '+claimTxt(c.claim)+'</span>':'';
-      return '<li><button type="button" class="case" data-id="'+c.id+'"'+(c.id===editing?' aria-current="true"':'')+'><span class="ot">'+esc(otLabel(c.ot))+'</span>'+
-        '<span class="nm">'+esc(patient(c))+'</span><span>'+chip+'</span><span class="meta">'+esc(fmtTime(c.time))+' · '+esc(c.plan||c.dx)+'</span></button></li>';
+    $('caseList').innerHTML=OTS.concat(['']).map(function(o){
+      var lane=cs.filter(function(c){return c.ot===o});
+      if(o===''&&!lane.length)return '';
+      return '<div class="lane'+(lane.length?'':' empty')+'" data-ot="'+esc(o)+'"><div class="lane-h"><b>'+esc(otLabel(o))+'</b><span>'+(lane.length?(function(n){return n+(n===1?' case':' cases')})(lane.filter(function(c){return !c.slot}).length):'Drop a case here')+'</span>'+
+        (o?'<button type="button" class="link" data-keepslot="'+esc(o)+'">Keep a slot</button>':'')+'</div>'+
+        (lane.length?'<ul class="cases">'+lane.map(cardHtml).join('')+'</ul>':'')+'</div>';
     }).join('');
-    var miss=cs.filter(function(c){return c.company&&!c.claim}).length;
+    var real=cs.filter(function(c){return !c.slot}),miss=real.filter(function(c){return c.company&&!c.claim}).length,slots=cs.length-real.length;
     $('listNote').textContent=!cs.length?'No cases on this date. Fill in the form to add the first one.':
-      cs.length+(cs.length>1?' cases. ':' case. ')+(miss?miss+' with an implant still need a claim type.':'Tap a case to edit it.');
+      real.length+(real.length===1?' case':' cases')+(slots?', '+slots+(slots===1?' empty slot':' empty slots'):'')+'. '+(miss?miss+' with an implant still need a claim type.':'Tap a case to edit it.');
   }
+  /* drag and drop: pointer events, so it works with a finger as well as a mouse */
+  var drag=null;
+  function snapshot(){return JSON.stringify(S.cases)}
+  function restore(j){S.cases=JSON.parse(j);save();renderAll()}
+  function dropCase(id,el){
+    var a=S.cases.find(function(c){return c.id===id});if(!a||!el)return;
+    var before=snapshot(),msg='';
+    var card=el.closest('.bcard'),lane=el.closest('.lane');
+    if(card&&card.dataset.id!==id){
+      var b=S.cases.find(function(c){return c.id===card.dataset.id});if(!b)return;
+      var o=a.ot,t=a.time;a.ot=b.ot;a.time=b.time;b.ot=o;b.time=t;
+      msg=(a.slot?'Empty slot':a.name)+' and '+(b.slot?'the empty slot':b.name)+' swapped';
+    }else if(lane&&lane.dataset.ot!==a.ot){
+      a.ot=lane.dataset.ot;a.time=a.ot?nextFree(a.ot,a.id):a.time;
+      msg=(a.slot?'Empty slot':a.name)+' moved to '+otLabel(a.ot)+(a.time?', '+fmtTime(a.time):'');
+    }else return;
+    save();renderAll();toast(msg,function(){restore(before)});
+  }
+  $('caseList').addEventListener('pointerdown',function(e){
+    var g=e.target.closest('.grip');if(!g)return;
+    e.preventDefault();
+    var li=g.closest('.bcard'),r=li.getBoundingClientRect(),ghost=li.cloneNode(true);
+    ghost.className+=' ghost';ghost.style.width=r.width+'px';ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';document.body.appendChild(ghost);
+    li.classList.add('dragging');
+    drag={id:li.dataset.id,li:li,ghost:ghost,dx:e.clientX-r.left,dy:e.clientY-r.top,y:e.clientY,over:null};
+    try{g.setPointerCapture(e.pointerId)}catch(x){}
+    drag.timer=setInterval(function(){if(!drag)return;if(drag.y<70)window.scrollBy(0,-14);else if(drag.y>window.innerHeight-70)window.scrollBy(0,14)},30);
+  });
+  document.addEventListener('pointermove',function(e){
+    if(!drag)return;e.preventDefault();
+    drag.y=e.clientY;drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
+    var el=document.elementFromPoint(e.clientX,e.clientY),t=el&&(el.closest('.bcard:not(.dragging)')||el.closest('.lane'));
+    if(drag.over&&drag.over!==t)drag.over.classList.remove('over');
+    if(t){t.classList.add('over');drag.over=t}else drag.over=null;
+  },{passive:false});
+  function endDrag(e,cancel){
+    if(!drag)return;var d=drag;drag=null;clearInterval(d.timer);
+    d.ghost.remove();d.li.classList.remove('dragging');if(d.over)d.over.classList.remove('over');
+    if(!cancel)dropCase(d.id,d.over);
+  }
+  document.addEventListener('pointerup',function(e){endDrag(e,false)});
+  document.addEventListener('pointercancel',function(e){endDrag(e,true)});
+  $('caseList').addEventListener('click',function(e){
+    var k=e.target.closest('[data-keepslot]');if(!k)return;
+    e.stopPropagation();var ot=k.dataset.keepslot,t=nextFree(ot,null),before=snapshot();
+    S.cases.push({id:'c'+Date.now().toString(36),date:S.date,slot:true,ot:ot,time:t,name:'',age:'',sex:'M',bed:'',dxs:[],plans:[],dx:'',plan:'',pac:'',cons:'',company:'',claim:'',set:'',blood:''});
+    save();renderAll();toast('Empty slot kept in '+otLabel(ot)+(t?' at '+fmtTime(t):''),function(){restore(before)});
+  });
 
   /* ---------- the picture: drawn straight on a canvas, so it works offline ---------- */
   var FONT='"Host Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -787,10 +925,18 @@ select:disabled{opacity:.5}
     var p=14,iw=w-p*2,h;
     function flow(d){
       var yy=y+p;
+      if(c.slot){
+        yy+=para(ctx,d,'Slot kept free'+(c.name?' · '+c.name:''),x+p,yy,iw,f(600,16),C.mute,21);
+        if(d&&c.time){ctx.font=f(600,15);ctx.fillStyle=C.mute;ctx.textBaseline='alphabetic';ctx.fillText(fmtTime(c.time),x+p,yy+19)}
+        yy+=c.time?26:4;
+        var note=[c.plan||c.dx,c.blood].filter(Boolean).join(' · ');
+        if(note)yy+=para(ctx,d,note,x+p,yy,iw,f(400,14),C.mute,19);
+        return yy+p-y;
+      }
       yy+=para(ctx,d,patient(c),x+p,yy,iw,f(600,16),C.ink,21);
       yy+=4;
       if(d){ctx.font=f(600,15);ctx.fillStyle=C.ink;ctx.textBaseline='alphabetic';ctx.fillText(fmtTime(c.time),x+p,yy+15);
-        ctx.font=f(500,13);ctx.fillStyle=C.mute;ctx.textAlign='right';ctx.fillText('Surgeon: '+(c.pac||'—'),x+w-p,yy+15);ctx.textAlign='left'}
+        ctx.font=f(500,13);ctx.fillStyle=C.mute;ctx.textAlign='right';ctx.fillText('PAC: '+(c.pac||'—'),x+w-p,yy+15);ctx.textAlign='left'}
       yy+=24;
       if(c.dx){yy+=4;yy+=para(ctx,d,'Dx: '+c.dx,x+p,yy,iw,f(400,14),C.ink,19)}
       if(c.plan){yy+=2;yy+=para(ctx,d,'Plan: '+c.plan,x+p,yy,iw,f(400,14),C.ink,19)}
@@ -802,7 +948,14 @@ select:disabled{opacity:.5}
       return yy+p-y;
     }
     ctx.font=f(400,14);h=flow(false);
-    if(draw){ctx.fillStyle=alt?C.card:C.bg;ctx.fillRect(x,y,w,h);ctx.fillStyle=C.line;ctx.fillRect(x,y,w,1);flow(true)}
+    var mine=hlName&&!c.slot&&normName(c.pac)===normName(hlName);
+    if(draw){
+      ctx.fillStyle=mine?'#fff1b8':(alt?C.card:C.bg);ctx.fillRect(x,y,w,h);ctx.fillStyle=C.line;ctx.fillRect(x,y,w,1);
+      if(mine){ctx.fillStyle='#c98a00';ctx.fillRect(x,y,5,h)}
+      if(c.slot){ctx.save();ctx.strokeStyle='#9aa8ad';ctx.setLineDash([6,4]);ctx.strokeRect(x+6.5,y+6.5,w-13,h-13);ctx.restore()}
+      flow(true);
+      if(hlName&&!mine){ctx.fillStyle='rgba(255,255,255,0.55)';ctx.fillRect(x,y+1,w,h-1)}
+    }
     return h;
   }
 
@@ -810,7 +963,7 @@ select:disabled{opacity:.5}
     var pad=28,ots=uniq(cs.map(function(c){return c.ot})).sort(function(a,b){return otIdx(a)-otIdx(b)}),n=Math.max(ots.length,1),colW=330;
     var W=Math.max(640,pad*2+n*colW),cw=(W-pad*2)/n,top=pad;
     if(draw){ctx.fillStyle=C.ink;ctx.font=f(600,26);ctx.textBaseline='alphabetic';ctx.fillText('OT list: '+dt,pad,top+26);
-      ctx.fillStyle=C.mute;ctx.font=f(400,14);ctx.fillText('Elective cases · '+cs.length+(cs.length===1?' case':' cases'),pad,top+50)}
+      ctx.fillStyle=C.mute;ctx.font=f(400,14);var nreal=cs.filter(function(c){return !c.slot}).length;ctx.fillText('Elective cases · '+nreal+(nreal===1?' case':' cases')+(hlName?' · highlighted: '+hlName+'\'s cases':''),pad,top+50)}
     var ty=top+70,hh=36;
     if(!cs.length){if(draw){ctx.fillStyle=C.mute;ctx.font=f(400,16);ctx.fillText('No cases for this date.',pad,ty+40)}return {w:W,h:ty+90+pad}}
     var heights=ots.map(function(o,ci){var y=ty+hh,x=pad+ci*cw,k=0;cs.filter(function(c){return c.ot===o}).forEach(function(c){y+=drawCard(ctx,false,c,x,y,cw,k++%2===1)});return y-(ty+hh)});
@@ -838,7 +991,7 @@ select:disabled{opacity:.5}
       if(c.company!==last){last=c.company;k=0;
         if(draw){ctx.fillStyle=C.dark;ctx.fillRect(x0,y,tw,30);ctx.fillStyle='#fff';ctx.font=f(600,14);ctx.textBaseline='middle';ctx.fillText(c.company.toUpperCase(),x0+12,y+16)}
         y+=30;}
-      var pt=patient(c,hide),pr=c.plan||c.dx||'',cons=c.cons?'Consultant: '+c.cons:'';
+      var pt=patient(c,hide),pr=c.plan||c.dx||'',cons=[c.set?'Set: '+c.set:'',c.cons?'Consultant: '+c.cons:''].filter(Boolean).join(' · ');
       ctx.font=f(600,14);var h1=wrapLines(ctx,pt,cols[1].w-24).length*19;
       ctx.font=f(400,14);var n2=wrapLines(ctx,pr,cols[2].w-24).length;ctx.font=f(500,13);var n3=cons?wrapLines(ctx,cons,cols[2].w-24).length:0;
       var h2=n2*19+(cons?4+n3*18:0);
@@ -860,7 +1013,9 @@ select:disabled{opacity:.5}
     return {w:W,h:y+pad};
   }
 
-  var sheet=$('sheet');
+  var sheet=$('sheet'),hlName='';
+  function normName(n){return String(n||'').toLowerCase().replace(/^dr\.?\s*/,'').replace(/[^a-z0-9]/g,'')}
+  function findContact(n){var k=normName(n);return S.contacts.filter(function(c){return normName(c.name)===k})[0]||null}
   function renderSheet(){
     var cs=dayCases(),dt=fmtDate(S.date),lay;
     if(view==='full'){lay=function(ctx,d){return layoutFull(ctx,d,cs,dt)}}
@@ -877,6 +1032,7 @@ select:disabled{opacity:.5}
     ctx.fillStyle=C.bg;ctx.fillRect(0,0,dim.w,dim.h);
     lay(ctx,true);
     sheet.style.minWidth=Math.min(dim.w,560)+'px';
+    renderRot();renderSend();
   }
   function renderCoPick(){
     var cos=uniq(dayCases().map(function(c){return c.company})).sort(),cur=$('coPick').value;
@@ -885,11 +1041,58 @@ select:disabled{opacity:.5}
   }
   function setView(v){
     view=v;$('v-full').setAttribute('aria-pressed',v==='full');$('v-imp').setAttribute('aria-pressed',v==='imp');
-    $('coPickWrap').hidden=$('hideWrap').hidden=(v!=='imp');renderSheet();
+    $('coPickWrap').hidden=$('hideWrap').hidden=(v!=='imp');$('hlWrap').hidden=(v==='imp');renderSheet();
   }
   $('v-full').onclick=function(){setView('full')};
   $('v-imp').onclick=function(){setView('imp')};
   $('coPick').onchange=renderSheet;$('hideNames').onchange=renderSheet;
+  $('hlPick').onchange=function(){hlName=this.value;renderSheet()};
+  /* the phone preview is turned 90 degrees to the right; the shared picture is not */
+  var phoneMQ=window.matchMedia('(max-width: 700px)');
+  function renderRot(){
+    var rot=$('sheetRot'),on=phoneMQ.matches;
+    sheet.hidden=on;rot.hidden=!on;document.querySelector('.rotnote').hidden=!on;if(!on)return;
+    rot.width=sheet.height;rot.height=sheet.width;
+    var x=rot.getContext('2d');x.setTransform(1,0,0,1,0,0);x.translate(rot.width,0);x.rotate(Math.PI/2);x.drawImage(sheet,0,0);
+  }
+  if(phoneMQ.addEventListener)phoneMQ.addEventListener('change',renderSheet);else if(phoneMQ.addListener)phoneMQ.addListener(renderSheet);
+  function renderHlPick(){
+    var names=uniq(dayCases().map(function(c){return c.pac})).sort(),cur=$('hlPick').value;
+    $('hlPick').innerHTML='<option value="">Nobody</option>'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join('');
+    if(names.indexOf(cur)>-1)$('hlPick').value=cur;else{$('hlPick').value='';hlName=''}
+  }
+  /* WhatsApp: a link to the saved number with the message already written */
+  function waLink(phone,text){return 'https://wa.me/'+phone+'?text='+encodeURIComponent(text)}
+  function pacMsg(name){
+    var cs=dayCases().filter(function(c){return !c.slot&&normName(c.pac)===normName(name)});
+    return 'OT list, '+fmtDate(S.date)+'\nYour cases, '+name+':\n\n'+cs.map(function(c){
+      return '• '+otLabel(c.ot)+(c.time?', '+fmtTime(c.time):'')+': '+patient(c)+'\n  '+(c.plan||c.dx||'')+([c.hb?'Hb '+c.hb:'',c.comorb,c.blood].filter(Boolean).length?'\n  '+[c.hb?'Hb '+c.hb:'',c.comorb,c.blood].filter(Boolean).join(' · '):'');
+    }).join('\n')+'\n\nThe full list with your cases highlighted is in the picture.';
+  }
+  function coMsg(co,hide){
+    var cs=dayCases().filter(function(c){return c.company&&normName(c.company)===normName(co)});
+    return 'Implant requirement, '+fmtDate(S.date)+'\n'+co+'\n\n'+cs.map(function(c,i){
+      return (i+1)+'. '+otLabel(c.ot)+(c.time?', '+fmtTime(c.time):'')+': '+patient(c,hide)+'\n   Plan: '+(c.plan||c.dx||'')+(c.set?'\n   Set: '+c.set:'')+'\n   '+cap(claimTxt(c.claim).toLowerCase());
+    }).join('\n')+'\n\nPlease keep the sets ready. Thank you.';
+  }
+  function renderSend(){
+    var out=[],el=$('sendRow');
+    if(view==='full'){
+      if(hlName){
+        var ct=findContact(hlName);
+        out.push(ct?'<a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,pacMsg(hlName)))+'">WhatsApp '+esc(hlName)+'</a><span class="hint">Share the highlighted picture to them as well. WhatsApp links cannot attach a picture.</span>'
+          :'<span class="hint">No number saved for '+esc(hlName)+'. Add it in Contacts.</span>');
+      }
+    }else{
+      var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
+      uniq(dayCases().map(function(c){return c.company})).filter(function(co){return pick==='__all'||co===pick}).sort().forEach(function(co){
+        var ct=findContact(co);
+        out.push(ct?'<a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,coMsg(co,hide)))+'">WhatsApp '+esc(co)+'</a>':'<span class="hint">No number for '+esc(co)+'</span>');
+      });
+    }
+    el.innerHTML=out.join('');
+  }
+
 
   function showPic(b){
     var u=URL.createObjectURL(b);
@@ -919,15 +1122,16 @@ select:disabled{opacity:.5}
       uniq(cs.map(function(c){return c.ot})).forEach(function(o){
         t+='\n*'+otLabel(o)+'*\n';
         cs.filter(function(c){return c.ot===o}).forEach(function(c){
+          if(c.slot){t+=(fmtTime(c.time)||'')+' – Slot kept free'+(c.plan||c.dx?' ('+(c.plan||c.dx)+')':'')+'\n\n';return}
           t+=fmtTime(c.time)+' – '+patient(c)+'\n'+(c.dx?'Dx: '+c.dx+'\n':'')+(c.plan?'Plan: '+c.plan+'\n':'')+(c.hb||c.comorb?'Fit: '+[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(', ')+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+
-            (c.company?'Implant: '+c.company+' ('+claimTxt(c.claim).toLowerCase()+')\n':'')+(c.blood?c.blood+'\n':'')+'Surgeon: '+(c.pac||'—')+'\n\n';
+            (c.company?'Implant: '+c.company+' ('+claimTxt(c.claim).toLowerCase()+')\n':'')+(c.blood?c.blood+'\n':'')+'PAC: '+(c.pac||'—')+'\n\n';
         });
       });
     }else{
       var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
       t='*IMPLANT REQUIREMENT – '+fmtDate(S.date)+'*\n'+(pick==='__all'?'':pick+'\n')+'\n';
       cs.filter(function(c){return c.company&&(pick==='__all'||c.company===pick)}).forEach(function(c){
-        t+=otLabel(c.ot)+', '+fmtTime(c.time)+' – '+patient(c,hide)+'\n'+(c.plan||c.dx)+'\n'+(c.cons?'Consultant: '+c.cons+'\n':'')+c.company+' – '+claimTxt(c.claim)+'\n\n';
+        t+=otLabel(c.ot)+', '+fmtTime(c.time)+' – '+patient(c,hide)+'\n'+(c.plan||c.dx)+'\n'+(c.set?'Set: '+c.set+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+c.company+' – '+claimTxt(c.claim)+'\n\n';
       });
     }
     copyText(t.trim(),'Text copied');
@@ -935,7 +1139,7 @@ select:disabled{opacity:.5}
 
   function renderAll(){
     $('f-date').value=S.date;
-    renderList();renderCoPick();renderSheet();
+    renderList();renderCoPick();renderHlPick();renderSheet();renderContacts();
   }
 
 
@@ -1085,6 +1289,24 @@ select:disabled{opacity:.5}
     }
   });
 
+  /* ---------- contacts ---------- */
+  function normPhone(p){var d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d}
+  var ROLE={implant:'Implant company',pac:'PAC doctor',other:'Other'};
+  function renderContacts(){
+    $('ctList').innerHTML=S.contacts.slice().sort(function(a,b){return a.role.localeCompare(b.role)||a.name.localeCompare(b.name)}).map(function(c){
+      return '<li><span><b>'+esc(c.name)+'</b><small>'+esc(ROLE[c.role]||'')+'</small></span><span class="num">+'+esc(c.phone)+'</span><button type="button" class="link link--danger" data-ctdel="'+c.id+'">Remove</button></li>';
+    }).join('');
+    $('ctNote').textContent=S.contacts.length?'':'No numbers yet. Add the first one with the form.';
+  }
+  $('ctForm').addEventListener('submit',function(e){
+    e.preventDefault();var n=$('ct-name').value.trim(),ph=normPhone($('ct-phone').value);
+    if(ph.length<11){toast('Check the number: it needs 10 digits, or a country code.');return}
+    var ex=findContact(n);
+    if(ex){ex.phone=ph;ex.role=$('ct-role').value;ex.name=n}else S.contacts.push({id:'k'+Date.now().toString(36),name:n,role:$('ct-role').value,phone:ph});
+    save();$('ct-name').value='';$('ct-phone').value='';renderAll();toast('Number saved for '+n);
+  });
+  $('ctList').addEventListener('click',function(e){var b=e.target.closest('[data-ctdel]');if(!b)return;S.contacts=S.contacts.filter(function(c){return c.id!==b.dataset.ctdel});save();renderAll();toast('Number removed')});
+
   /* ---------- case added on the day ---------- */
   var photo=null,A=['title','name','age','sex','extra','ot','time','pac','cons'];
   var adxP=new Picker($('a-dx-mount'),'dx',function(){renderMsg()},function(m){aplanP.preload(m)});
@@ -1123,6 +1345,7 @@ select:disabled{opacity:.5}
   /* ---------- start ---------- */
   save();remember();renderAll();renderMsg();
   var t='list';try{t=sessionStorage.getItem('otdesk.tab')||'list'}catch(e){}
+  if(['list','add','contacts'].indexOf(t)<0)t='list';
   showTab(t);
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load('600 16px "Host Grotesk"'),document.fonts.load('400 14px "Host Grotesk"')]).then(renderSheet).catch(function(){});
