@@ -708,9 +708,9 @@ body.wide .wrap{max-width:1480px}
   function fmtShort(t){if(!t)return '';var p=t.split(':'),h=+p[0],m=+p[1],ap=h>=12?'pm':'am';h=h%12||12;return m?h+'.'+String(m).padStart(2,'0')+ap:h+ap}
   function fmtDate(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}
   function initials(n){return n.replace(/^(mr|mrs|ms|master|baby)\.?\s+/i,'').split(/\s+/).filter(Boolean).map(function(w){return w[0].toUpperCase()}).join('.')+'.'}
-  /* where the patient is: '311' is a room, '3rd' is a counter, anything else is shown as typed */
-  function roomTxt(v){v=String(v||'').trim();return /^([a-z]?\d+|\d+[a-z])$/i.test(v)?'Room '+v:/^\d+(st|nd|rd|th)$/i.test(v)?v+' counter':v}
-  function patient(c,hide){return (hide?initials(c.name):c.name)+(c.age?' '+c.age+'/'+c.sex:'')+(c.bed?' ('+roomTxt(c.bed).replace(/^Room /,'')+')':'')}
+  /* where the patient is, as short as the list wants it: 311 for a room, 3rd for a counter, without either word */
+  function roomTxt(v){v=String(v||'').trim();return v.replace(/\b(room|counter)\b\s*(no\b\.?)?\s*[:\-]?\s*/ig,' ').replace(/\s+/g,' ').trim()||v}
+  function patient(c,hide){return (hide?initials(c.name):c.name)+(c.age?' '+c.age+'/'+c.sex:'')+(c.bed?' ('+roomTxt(c.bed)+')':'')}
   function claimTxt(c){return c==='claim'?'CLAIM':c==='non'?'NO CLAIM':c==='echs'?'ECHS':c==='mediclaim'?'MEDICLAIM':'CLAIM NOT SET'}
   function claimCls(c){return c==='non'?'non':c?'claim':'unset'}
   function dayCases(){return S.cases.filter(function(c){return c.date===S.date}).sort(function(a,b){return (otIdx(a.ot)-otIdx(b.ot))||(a.time||'99').localeCompare(b.time||'99')})}
@@ -1769,6 +1769,7 @@ body.wide .wrap{max-width:1480px}
       RE_PAC=/\bpac\s*(?:by\s*)?(?:[:\-–]\s*(?:dr\.?\s*)?|dr\.?\s*)(?!(?:done|fit|clear\w*|pending|ok|awaited|not|to|for|review)\b)([a-z][a-z .]*?)\s*(?=$|[,;|\d]|\bot\b)/i,
       LOGI_WORDS=/\b(time|at|in|on|from|to|slot|posted|posting|tomorrow|for|and|hrs?|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/ig,
       RE_CONS=/^(?:(?:outside\s+)?consultant\s*[:\-–]?\s*)?dr\b\.?\s*((?:[a-z][a-z.]*\s*){1,4})$/i,NOT_CONS=/\b(for|to|will|sir|asked|has|is|said|told|and|please|case|patient|review|seen|informed)\b/i;
+  function ordinal(n){return n+(n%100>10&&n%100<14?'th':{1:'st',2:'nd',3:'rd'}[n%10]||'th')}
   function clock(t){
     var m=RE_AP.exec(t),h,mm;
     if(m){h=+m[1];if(h<1||h>12)return '';h=h%12+(/p/i.test(m[3])?12:0);mm=m[2]||'00'}
@@ -1781,7 +1782,7 @@ body.wide .wrap{max-width:1480px}
     var t=l.replace(/\s+/g,' ').replace(/^[*_\s]+|[*_\s]+$/g,''),hit=false;
     t=t.replace(RE_PAC,function(m,n){hit=true;if(!r.pac)r.pac='Dr. '+cap(n.trim());return ' '});
     t=t.replace(RE_ROOM,function(m,n){hit=true;if(!r.room)r.room=n.toUpperCase();return ' '});
-    t=t.replace(RE_CTR,function(m,a,b){hit=true;if(!r.room)r.room=a?a.toLowerCase()+' counter':/\d$/.test(b)?'Counter '+b:b.toLowerCase()+' counter';return ' '});
+    t=t.replace(RE_CTR,function(m,a,b){hit=true;if(!r.room)r.room=(a||(/\d$/.test(b)?ordinal(+b):b)).toLowerCase();return ' '});
     if(/^\s*\d{3}\s*$/.test(t)&&!r.room){r.room=t.trim();return null}
     var o=RE_OT.exec(t),tm=clock(t),u=t.replace(RE_OT,' ').replace(new RegExp(RE_AP.source,'ig'),' ').replace(new RegExp(RE_24.source,'g'),' ');
     if((o||tm)&&(!u.replace(LOGI_WORDS,'').replace(/[^a-z0-9]/ig,'')||(o&&tm&&/^\W*(?:(?:at|in|on)\W+)*(?:plan|for)\b/i.test(u)))){
