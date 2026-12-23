@@ -1356,7 +1356,7 @@ body.wide .wrap{max-width:1480px}
   var FONT='"Host Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   var C={bg:'#ffffff',ink:'#1f3038',mute:'#5d6b72',line:'#d3dbde',head:'#0d7480',headFg:'#ffffff',card:'#f4f7f8',
     ok:'#17703a',okBg:'#dff3e5',warn:'#8a5200',warnBg:'#fbecd0',red:'#b3261e',redBg:'#fbe4e1',dark:'#1f3038',
-    pHead:'#d6d6d6',pAlt:'#f7f7f5',pLine:'#c4c8ca',pRed:'#d3260f',pBlue:'#1c3fdc',pOrange:'#c96a00'};   /* p...: the OT list picture */
+    pHead:'#cfe4e6',pHeadFg:'#0b4d56',pAlt:'#f2f8f8',pLine:'#b9cfd2',pImplant:'#b3215a',pClaim:'#5b3cc0',pCons:'#0f7550'};   /* p...: the OT list picture */
   var f=function(w,s){return w+' '+s+'px '+FONT};
   var mctx=document.createElement('canvas').getContext('2d');
   function wrapLines(ctx,text,maxW){
@@ -1412,12 +1412,12 @@ body.wide .wrap{max-width:1480px}
     if(c.bed)line([['Room no. '+c.bed,R,C.ink]]);
     if(c.dx)line([['Diagnosis:',I,C.ink],[c.dx,R,C.ink]],gap);
     var ims=impls(c).map(function(i){return '('+(i.company||i.set).toUpperCase()+(i.backup?' – BACKUP':'')+')'}).join(' ');
-    if(c.plan||ims)line([['Plan:',I,C.ink],[c.plan,R,C.ink],[ims,B,C.pRed]],gap);
+    if(c.plan||ims)line([['Plan:',I,C.ink],[c.plan,R,C.ink],[ims,B,C.pImplant]],gap);
     var fit=[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(' · '),sp=gap;
     if(fit){line([[fit,R,C.mute]],sp);sp=0}
-    if(c.blood){line([[c.blood,B,C.pRed]],sp);sp=0}
-    if(c.claim){line([[claimTxt(c.claim),B,C.pBlue]],sp);sp=0}
-    if(c.cons)line([[c.cons,B,C.pOrange]],sp);
+    if(c.blood){line([[c.blood,B,C.red]],sp);sp=0}
+    if(c.claim){line([[claimTxt(c.claim),B,C.pClaim]],sp);sp=0}
+    if(c.cons)line([[c.cons,B,C.pCons]],sp);
     return yy+p-y;
   }
   /* rows across the OTs: cases starting within an hour of each other stand side by side, one per OT */
@@ -1438,7 +1438,7 @@ body.wide .wrap{max-width:1480px}
     if(!cs.length){if(draw){ctx.fillStyle=C.mute;ctx.font=f(400,16);ctx.fillText('No cases for this date.',pad,ty+30)}return {w:W,h:ty+80+pad}}
     if(draw)ots.forEach(function(o,i){
       ctx.fillStyle=o?C.pHead:C.red;ctx.fillRect(pad+i*cw,ty,cw,hh);
-      ctx.fillStyle=o?C.ink:'#fff';ctx.font=f(700,17);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(otLabel(o),pad+i*cw+cw/2,ty+hh/2+1);ctx.textAlign='left';
+      ctx.fillStyle=o?C.pHeadFg:'#fff';ctx.font=f(700,17);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(otLabel(o),pad+i*cw+cw/2,ty+hh/2+1);ctx.textAlign='left';
     });
     var y=ty+hh;
     timeRows(cs,ots).forEach(function(row,ri){
