@@ -65,12 +65,9 @@ p{margin:0}
 
 /* page */
 main{padding-block:36px 72px}
-.head{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:28px}
-.head p{color:var(--muted);max-width:56ch;margin-top:10px}
-.datebox{display:flex;flex-direction:column;gap:6px;min-width:220px}
 .layout{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
-.stack{display:flex;flex-direction:column;gap:24px;min-width:0}
+
 
 /* one card style */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:22px;min-width:0}
@@ -115,7 +112,7 @@ fieldset{border:0;padding:0;margin:0}
 .chip.non{background:var(--warn-bg);color:var(--warn)}
 .chip.unset{background:var(--bad-bg);color:var(--bad)}
 .hint{color:var(--muted);font-size:0.875rem;margin-top:14px}
-.banner{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;background:var(--g-alt);border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 6px 6px 16px;margin-bottom:24px;font-size:0.9375rem}
+
 
 /* picture panel */
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;background:var(--g-main);gap:2px}
@@ -129,9 +126,9 @@ fieldset{border:0;padding:0;margin:0}
 .stage canvas{display:block;border-radius:6px;box-shadow:0 0 0 1px var(--line);width:100%;height:auto;background:#fff;cursor:zoom-in}
 
 /* message */
-textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
-.thumb{display:block;max-width:100%;max-height:240px;border-radius:var(--r-sm);border:1px solid var(--line);margin-top:12px}
-.empty{color:var(--muted);padding:6px 0}
+textarea.msg{font-family:var(--f-body);min-height:150px;line-height:1.5;background:var(--ok-bg);field-sizing:content}
+.thumb{display:block;max-width:100%;max-height:260px;border-radius:var(--r-sm);border:1px solid var(--line)}
+
 
 .toast{position:fixed;left:0;right:0;margin-inline:auto;width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--g-main);padding:12px 18px;border-radius:var(--r-sm);font-size:0.9375rem;z-index:40;max-width:calc(100vw - 40px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -149,21 +146,11 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
 .bld label{margin:0;font-weight:500}
 .bld select{margin-top:6px}
 select:disabled{opacity:.5}
-.chips{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.chips:empty{display:none}
-.chips li{display:inline-flex;align-items:center;gap:4px;background:var(--action-soft);border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 4px 4px 12px;font-size:0.9375rem}
-.chips li button{appearance:none;border:0;background:none;color:var(--muted);font:500 1.25rem/1 var(--f-body);width:36px;height:36px;border-radius:6px;cursor:pointer}
-.chips li button:hover{color:var(--bad)}
 
 .grp{padding:16px;border:1px solid var(--line);border-radius:var(--r-md);margin:6px 0 18px}
-.grp.dx{background:var(--g-alt)}
-.grp.plan{background:var(--action-soft);border-color:var(--action)}
+
 .grp h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .grp h3 small{font-size:0.875rem;font-weight:400;color:var(--muted);letter-spacing:0}
-.step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--g-main);font:600 0.875rem var(--f-body)}
-.grp.plan .step{background:var(--action);color:var(--action-ink)}
-.grp .chips li{background:var(--panel)}
-.grp.plan .chips li{border-color:var(--action)}
 
 .hintrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:-6px 0 14px;min-height:0}
 .hintrow:empty{display:none}
@@ -195,11 +182,6 @@ select:disabled{opacity:.5}
 .sendrow .pair{display:inline-flex;gap:8px}
 .btn.call{padding:0 18px}
 .sendrow .hint{margin:0}
-.ctlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.ctlist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 8px 8px 14px;background:var(--g-main)}
-.ctlist li>span:first-child{display:flex;flex-direction:column;min-width:0;flex:1}
-.ctlist small{color:var(--muted);font-size:0.8125rem}
-.ctlist .num{font-family:var(--f-mono);font-size:0.875rem}
 
 .pastebox{position:relative}
 .pastebox textarea{padding-right:48px}
@@ -222,7 +204,7 @@ select:disabled{opacity:.5}
 .vbar .vclose{margin-left:8px;background:#fff;color:#0e1514}
 .vscroll{flex:1;overflow:auto;touch-action:none;background:#0e1514}
 .vscroll img{display:block;max-width:none;height:auto;user-select:none;-webkit-user-select:none;margin:0 auto}
-.own{display:flex;gap:8px;align-items:center;margin-top:12px}
+
 .out img.outimg{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r-sm);margin-top:12px}
 
 /* ---------- Apple review fixes ---------- */
@@ -230,7 +212,6 @@ select:disabled{opacity:.5}
 .pick{min-height:44px}
 .seg button{min-height:44px}
 .pastex{width:44px;height:44px;top:4px;right:4px}
-.chips li button{width:44px;height:44px}
 .toast-undo{min-height:44px;padding:0 8px;white-space:nowrap}
 .grip{width:44px}
 /* press feedback on touch-down; hover lift only where there is a pointer that hovers */
@@ -306,7 +287,6 @@ body.wide .wrap{max-width:1480px}
 .daypick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .daypick:focus-within{outline:2px solid var(--action);outline-offset:2px}
 .acts{display:flex;gap:10px}
-.acts[hidden]+*{margin-top:0}
 .alerts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 12px;font-size:.9375rem;color:var(--bad);font-weight:500}
 .alerts:empty{display:none}
 .alerts button{appearance:none;border:0;background:none;padding:0;min-height:44px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -406,6 +386,52 @@ body.wide .wrap{max-width:1480px}
 .picklist .btn[aria-pressed="true"]{border-color:var(--action);background:var(--action-soft)}
 @media (max-width:600px){.sheetpanel.short{height:auto;max-height:calc(100% - 40px)}}
 #sendSheet .sheetpanel{width:min(720px,100%)}
+
+/* ---------- case added today ---------- */
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;margin-bottom:12px}
+.pagehead h1{font-size:1.375rem;letter-spacing:-.025em;line-height:1.25}
+#view-add .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#addForm>.addtile{margin-bottom:16px}
+#addForm .pastebox{margin-bottom:16px}
+#addForm .pastebox .btn{margin-top:10px}
+.phototile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border:1.5px dashed var(--action);border-radius:var(--r-sm);color:var(--action);font-size:1rem;font-weight:600;cursor:pointer;position:relative;margin:0 0 14px;padding:10px;text-align:center}
+.phototile:focus-within{outline:2px solid var(--action);outline-offset:2px}
+.phototile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.photohave{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.photohave .thumb{width:96px;height:96px;object-fit:cover}
+.photohave .link{position:relative}
+.msgcard .acts{margin-top:14px}
+.msgcard .acts .btn--primary{flex:1}
+@media (min-width:901px){.msgcard{position:sticky;top:80px}}
+@media (max-width:900px){#view-add .layout{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+  main{padding-top:max(8px,env(safe-area-inset-top,0px))}
+  .addview main{padding-bottom:calc(158px + env(safe-area-inset-bottom,0px))}
+  #view-add .card{background:none;border:0;padding:0}
+  #view-add .card input,#view-add .card select,#view-add .card textarea:not(.msg){background:var(--panel)}
+  .msgcard .acts{margin:0}
+}
+
+/* ---------- contacts ---------- */
+.ctgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
+.ctgroup h2{font-size:1rem;letter-spacing:-.01em;margin:0 4px 8px;color:var(--muted)}
+.ctgroup ul{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.ctgroup li{display:flex;align-items:center}
+.ctgroup li+li{border-top:1px solid var(--line)}
+.ctgroup button,.ctgroup a{appearance:none;border:0;background:none;color:var(--action);font:500 .9375rem var(--f-body);min-height:56px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;flex:none}
+.ctgroup .ctmain{flex:1;min-width:0;flex-direction:column;align-items:flex-start;padding:8px 6px 8px 14px;text-align:left;color:var(--ink);overflow-wrap:anywhere}
+.ctmain b{font-weight:600;font-size:1rem;line-height:1.3}
+.ctmain small{color:var(--muted);font-size:.875rem;font-weight:400}
+.ctgroup .none .ctmain{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding-right:14px;min-height:50px}
+.none .ctmain b{font-weight:500;color:var(--muted)}
+.none .ctmain span{color:var(--action);white-space:nowrap}
+.ctgroup a.tel{width:48px}
+.ctgroup a.tel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ctgroup a.wa{padding:0 14px 0 8px}
+.ctgroup button:active,.ctgroup a:active{background:var(--action-soft)}
+.ctgroup :focus-visible{outline-offset:-3px}
+.err{color:var(--bad);font-size:.875rem;font-weight:500;margin-top:6px}
+.err:empty{display:none}
 </style>
 </head>
 <body>
@@ -445,75 +471,58 @@ body.wide .wrap{max-width:1480px}
 
 <!-- ======== CONTACTS ======== -->
 <section id="view-contacts" role="tabpanel" aria-labelledby="tab-contacts" hidden>
-  <div class="head enter">
-    <div>
-      <h1>WhatsApp numbers</h1>
-      <p>Save the numbers of the implant company staff and the anaesthetists. The WhatsApp buttons under More on the list then open a chat with the message already written.</p>
-    </div>
-  </div>
-  <div class="layout">
-    <form class="card" id="ctForm" autocomplete="off">
-      <h2>Add a number</h2>
-      <div class="fr t1"><div><label for="ct-name">Name, as written in the list</label><input id="ct-name" list="ctnames" required placeholder="Synthes or Dr. Prajwal"><datalist id="ctnames"></datalist></div></div>
-      <div class="fr">
-        <div><label for="ct-role">Type</label><select id="ct-role"><option value="implant">Implant company</option><option value="pac">Anaesthetist (PAC)</option><option value="other">Other</option></select></div>
-        <div><label for="ct-phone">WhatsApp number</label><input id="ct-phone" type="tel" inputmode="tel" required placeholder="98470 12345"></div>
-      </div>
-      <div class="btn-row"><button class="btn btn--primary" type="submit">Save number</button></div>
-      <p class="hint">A 10-digit number is taken as Indian (+91). Numbers are saved only in this browser.</p>
-    </form>
-    <div class="card">
-      <h2>Saved numbers</h2>
-      <ul class="ctlist" id="ctList"></ul>
-      <p class="hint" id="ctNote"></p>
-    </div>
-  </div>
+  <div class="pagehead"><h1>Contacts</h1><button type="button" class="btn btn--secondary" id="ctAdd">+ Add number</button></div>
+  <div class="ctgroups" id="ctList"></div>
+  <p class="hint">Numbers are saved only in this browser.</p>
 </section>
 
-<!-- ======== ADDED CASE ======== -->
+<!-- ======== CASE ADDED TODAY ======== -->
 <section id="view-add" role="tabpanel" aria-labelledby="tab-add" hidden>
-  <div class="head enter">
-    <div>
-      <h1>Case added on the day</h1>
-      <p>Fill in the case once. The message is written in the posting format, and the X-ray goes with it.</p>
-    </div>
-  </div>
+  <div class="pagehead"><h1>Case added today</h1><button type="button" class="link" id="a-clear" hidden>Clear</button></div>
   <div class="layout">
     <form class="card" id="addForm" autocomplete="off" onsubmit="return false">
-      <h2>Case details</h2>
-      <div class="fr t3">
-        <div><label for="a-title">Title</label><select id="a-title"><option>Mr</option><option>Mrs</option><option>Ms</option><option>Master</option><option value="">None</option></select></div>
-        <div class="span2"><label for="a-name">Name</label><input id="a-name" placeholder="Lakshmanan"></div>
-      </div>
+      <button type="button" class="addtile" id="a-paste"><span>Paste message</span><small>fills the boxes below</small></button>
+      <div class="pastebox" id="a-pastebox" hidden><textarea id="a-pastetxt" rows="5" aria-label="WhatsApp message" placeholder="Mr Reji Chacko&#10;52/M&#10;Right proximal humerus fracture&#10;Plan: PHILOS plating"></textarea><button type="button" class="btn btn--secondary" id="a-read">Fill the boxes</button></div>
+      <div id="a-fit" class="fitout" aria-live="polite"></div>
+      <div class="fr t1"><div><label for="a-name">Patient name</label><input id="a-name" placeholder="Mr Lakshmanan" autocapitalize="words"></div></div>
       <div class="fr">
-        <div><label for="a-age">Age in years</label><input id="a-age" inputmode="numeric" placeholder="63"></div>
+        <div><label for="a-age">Age</label><input id="a-age" inputmode="numeric" placeholder="63"></div>
         <div><label for="a-sex">Sex</label><select id="a-sex"><option>M</option><option>F</option></select></div>
       </div>
-      <div class="grp dx"><h3><span class="step">1</span>Diagnosis <small>What is wrong</small></h3><div id="a-dx-mount"></div></div>
-      <div class="grp plan"><h3><span class="step">2</span>Plan <small>What will be done</small></h3><div id="a-plan-mount"></div></div>
-      <div class="fr t1"><div><label for="a-extra">Extra line</label><input id="a-extra" placeholder="* culture sensitivity"></div></div>
-      <div class="fr t3">
+      <div class="fld">
+        <label for="a-dx">Diagnosis</label><textarea id="a-dx" rows="2" placeholder="Right distal radius fracture"></textarea>
+        <details class="pickfold" id="aDxFold"><summary>Pick from a list</summary><div id="a-dx-mount"></div></details>
+      </div>
+      <div class="fld">
+        <label for="a-plan">Plan</label><textarea id="a-plan" rows="2" placeholder="ORIF with volar plate"></textarea>
+        <div class="hintrow" id="ah-plan"></div>
+        <details class="pickfold" id="aPlanFold"><summary>Pick from a list</summary><div id="a-plan-mount"></div></details>
+      </div>
+      <div class="fr ottime">
         <div><label for="a-ot">OT</label><select id="a-ot"></select></div>
-        <div class="span2"><label for="a-time">Time</label><div class="tsel"><input type="hidden" id="a-time"></div></div>
+        <div><label for="a-time">Time</label><div class="tsel"><input type="hidden" id="a-time"></div></div>
       </div>
-      <div class="fr">
-        <div><label for="a-pac">PAC (anaesthetist)</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal"></div>
-        <div><label for="a-cons">Outside consultant</label><input id="a-cons" list="cons" placeholder="If any"></div>
+      <div class="fld">
+        <label for="a-pac">PAC (anaesthetist)</label><input id="a-pac" list="docs" placeholder="Dr. Prajwal">
+        <div class="hintrow" id="ah-pac"></div>
       </div>
-      <div class="fr t1"><div><label for="a-photo">X-ray photo</label><input type="file" id="a-photo" accept="image/*"></div></div>
-      <img id="a-thumb" class="thumb" alt="Chosen X-ray photo" hidden>
+      <label class="phototile" id="a-phototile">+ Add X-ray photo<input type="file" id="a-photo" accept="image/*" aria-label="Add X-ray photo"></label>
+      <div class="photohave" id="a-photohave" hidden><img id="a-thumb" class="thumb" alt="Chosen X-ray photo"><button type="button" class="link link--danger" id="a-photodel">Remove photo</button></div>
+      <details class="morefold" id="aMoreFold">
+        <summary><span>More<small id="aMoreSum"></small></span></summary>
+        <div class="fr t1"><div><label for="a-cons">Outside consultant</label><input id="a-cons" list="cons" placeholder="If any"></div></div>
+        <div class="fr t1"><div><label for="a-extra">Extra line</label><input id="a-extra" placeholder="* culture sensitivity"></div></div>
+      </details>
     </form>
-
-    <div class="card">
-      <h2>Message</h2>
-      <label for="a-out">Ready to send</label>
-      <textarea id="a-out" class="msg" rows="9" placeholder="Type the patient's name to see the message."></textarea>
-      <div class="btn-row">
-        <button class="btn btn--primary" type="button" id="a-share">Share photo and message</button>
-        <button class="btn btn--secondary" type="button" id="a-copy">Copy message</button>
-        <a class="link" id="a-wa" href="#" target="_blank" rel="noopener">Open WhatsApp</a>
+    <div class="card msgcard">
+      <label for="a-out">Message to send</label>
+      <textarea id="a-out" class="msg" rows="6" placeholder="Type the patient's name and the message appears here."></textarea>
+      <p class="hint" id="a-note" style="margin-top:8px"></p>
+      <a class="link" id="a-wa" href="#" target="_blank" rel="noopener" hidden>Open in WhatsApp without the photo</a>
+      <div class="acts">
+        <button class="btn btn--secondary" type="button" id="a-copy">Copy</button>
+        <button class="btn btn--primary" type="button" id="a-share">Share message</button>
       </div>
-      <p class="hint">Changing a field rewrites the message, so edit the wording last. Share sends the X-ray and the message together from a phone. On a computer, copy the message and paste it under the photo in WhatsApp Web.</p>
     </div>
   </div>
 </section>
@@ -636,6 +645,23 @@ body.wide .wrap{max-width:1480px}
     </div>
   </div>
 </div>
+
+<!-- ======== ONE CONTACT ======== -->
+<div class="sheetwrap" id="ctSheet" hidden>
+  <div class="scrim"></div>
+  <div class="sheetpanel short" role="dialog" aria-modal="true" aria-labelledby="ctTitle">
+    <div class="sheethead"><span class="grabber" aria-hidden="true"></span><h2 id="ctTitle">Add number</h2><button type="button" class="link sheetclose">Close</button></div>
+    <div class="sheetbody">
+      <form id="ctForm" autocomplete="off" novalidate>
+        <div class="fld"><label for="ct-name">Name, as written in the list</label><input id="ct-name" list="ctnames" placeholder="Synthes or Dr. Prajwal" autocapitalize="words"><datalist id="ctnames"></datalist><p class="err" id="ct-nameerr" role="alert"></p></div>
+        <div class="fld"><label for="ct-phone">WhatsApp number</label><input id="ct-phone" type="tel" inputmode="tel" placeholder="98470 12345"><p class="err" id="ct-err" role="alert"></p></div>
+        <div class="fld"><label for="ct-role">Type</label><select id="ct-role"><option value="pac">Anaesthetist (PAC)</option><option value="implant">Implant company</option><option value="other">Consultant or other</option></select></div>
+        <button class="btn btn--primary" type="submit" style="width:100%">Save number</button>
+        <button class="link link--danger" type="button" id="ctDel" hidden style="margin-top:8px">Remove this number</button>
+      </form>
+    </div>
+  </div>
+</div>
 <div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="OT list picture, full screen">
   <div class="vbar"><button type="button" id="vOut" aria-label="Zoom out">−</button><button type="button" id="vFit">Fit</button><button type="button" id="vIn" aria-label="Zoom in">+</button><button type="button" id="vShare" class="vclose">Share</button><button type="button" id="vClose">Close</button></div>
   <div id="vScroll" class="vscroll"><img id="vImg" alt="OT list picture" draggable="false"></div>
@@ -669,7 +695,7 @@ body.wide .wrap{max-width:1480px}
   function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
   function lc1(s){return /^[A-Z][a-z]/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s}
   function toast(t,undo,label){
-    var el=$('toast');el.innerHTML='';el.classList.toggle('up',!$('acts').hidden&&!$('view-list').hidden);el.appendChild(document.createTextNode(t));
+    var el=$('toast');el.innerHTML='';el.classList.toggle('up',(!$('acts').hidden&&!$('view-list').hidden)||!$('view-add').hidden);el.appendChild(document.createTextNode(t));
     if(undo){var b=document.createElement('button');b.type='button';b.className='toast-undo';b.textContent=label||'Undo';b.onclick=function(){undo();el.hidden=true};el.appendChild(b)}
     var was=!el.hidden;el.hidden=false;clearTimeout(toast.t);
     if(!was&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
@@ -786,19 +812,17 @@ body.wide .wrap{max-width:1480px}
 
   /* ---------- the pickers: each choice sets the options of the next ---------- */
   function opts(arr,ph){return '<option value="">'+ph+'</option>'+arr.map(function(o){return '<option value="'+esc(o.v)+'">'+esc(o.t)+'</option>'}).join('')}
-  function Picker(host,mode,onChange,onAdd,sink){
-    var me=this;me.items=[];me.mode=mode;
+  function Picker(host,mode,onAdd,sink){
+    var me=this;
     var dx=mode==='dx';
     host.innerHTML='<div class="bld">'+
       '<label>Side<select class="b-side"><option value="">Choose…</option><option>Right</option><option>Left</option><option>Bilateral</option></select></label>'+
       '<label>'+(dx?'Bone or joint':'Site')+'<select class="b-1"></select></label>'+
       '<label>'+(dx?'Part':'Procedure')+'<select class="b-2" disabled></select></label>'+
       '<label>'+(dx?'Condition':'With')+'<select class="b-3" disabled></select></label></div>'+
-      '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn--secondary b-add" disabled>'+(dx?'Add diagnosis':'Add procedure')+'</button></div>'+
-      (sink?'':'<ul class="chips"></ul>'+
-      '<div class="own"><input class="b-own" placeholder="Or type your own, then press Add" aria-label="Type your own '+(dx?'diagnosis':'procedure')+'"><button type="button" class="link b-ownadd">Add</button></div>');
+      '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn--secondary b-add" disabled>'+(dx?'Add diagnosis':'Add procedure')+'</button></div>';
     var q=function(s){return host.querySelector(s)};
-    var sSide=q('.b-side'),s1=q('.b-1'),s2=q('.b-2'),s3=q('.b-3'),add=q('.b-add'),chips=q('.chips'),own=q('.b-own');
+    var sSide=q('.b-side'),s1=q('.b-1'),s2=q('.b-2'),s3=q('.b-3'),add=q('.b-add');
     function groupsHtml(items,valFn,labFn,ph){
       var h='<option value="">'+ph+'</option>';
       ['Upper limb','Lower limb','Joints','Spine','Other'].forEach(function(g){
@@ -833,26 +857,15 @@ body.wide .wrap{max-width:1480px}
     s1.innerHTML=dx?groupsHtml(BONES.map(function(b,i){b.i=i;return b}),function(b){return b.i},function(b){return b.n},'Choose…'):groupsHtml(SITES,function(s){return s.key},function(s){return s.label},'Choose…');
     refresh();
     [sSide,s1,s2,s3].forEach(function(s){s.addEventListener('change',refresh)});
-    function render(){
-      chips.innerHTML=me.items.map(function(t,i){return '<li><span>'+esc(t.t)+'</span><button type="button" data-i="'+i+'" aria-label="Remove '+esc(t.t)+'">×</button></li>'}).join('');
-      onChange&&onChange();
-    }
     function reset(){sSide.value='';s1.value='';s2.dataset.b='';s3.dataset.b='';refresh()}
-    function push(text,meta){if(sink){sink(text,meta);return}me.items.push({t:text,m:meta||null});render()}
     add.addEventListener('click',function(){
       var x=cur(),t,meta;
       if(dx){var p=x.parts&&x.parts.filter(function(y){return y.l===s2.value})[0]||null;t=dxText(sSide.value,x,p,s3.value);meta={side:sSide.value,key:x.n+'|'+(p?p.l:'')};}
       else{var proc=procsFor(x)[+s2.value];t=planText(sSide.value,x,proc,s3.value);meta={side:sSide.value,key:x.key,proc:proc.n};}
-      push(t,meta);reset();
+      sink(t,meta);reset();
       if(dx&&onAdd)onAdd(meta);
     });
-    function ownAdd(){var v=own.value.trim();if(!v)return;push(cap(v));own.value=''}
     me.clear=reset;
-    if(!sink){q('.b-ownadd').addEventListener('click',ownAdd);
-    own.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ownAdd()}});
-    chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;me.items.splice(+b.dataset.i,1);render()});}
-    me.get=function(){return me.items.map(function(x){return x.t})};
-    me.set=function(arr,metas){me.items=(arr||[]).map(function(t,i){return {t:t,m:(metas&&metas[i])||null}});reset();render()};
     me.preload=function(meta){   // the plan picker follows the last diagnosis added
       if(!meta||dx)return;
       sSide.value=meta.side||'';
@@ -952,7 +965,7 @@ body.wide .wrap{max-width:1480px}
 
   /* ---------- tabs ---------- */
   function showTab(w){
-    ['list','add','contacts'].forEach(function(n){$('view-'+n).hidden=n!==w;$('tab-'+n).setAttribute('aria-selected',n===w)});document.body.classList.toggle('wide',w==='list');
+    ['list','add','contacts'].forEach(function(n){$('view-'+n).hidden=n!==w;$('tab-'+n).setAttribute('aria-selected',n===w)});document.body.classList.toggle('wide',w==='list');document.body.classList.toggle('addview',w==='add');window.scrollTo(0,0);
     try{sessionStorage.setItem('otdesk.tab',w)}catch(e){}
   }
   $('tab-list').onclick=function(){showTab('list');goLane(curOt)};
@@ -964,10 +977,10 @@ body.wide .wrap{max-width:1480px}
   var picked=[],formWas='',addOt=null,sexSet=false,slotFill=false;
   function addText(id,t){var el=$(id),v=el.value.trim().replace(/\s*\+$/,'');el.value=v?v+' + '+t:t}
   function oneLine(id){return $(id).value.split('\n').map(function(x){return x.trim().replace(/^\+\s*|\s*\+$/g,'')}).filter(Boolean).join(' + ')}
-  var planP=new Picker($('c-plan-mount'),'plan',null,null,function(t){addText('c-plan',t);renderHints()});
-  var dxP=new Picker($('c-dx-mount'),'dx',null,function(m){planP.preload(m)},function(t,m){picked.push({t:t,m:m});addText('c-dx',t);renderHints()});
-  function dxSites(){   /* bones named in the diagnosis: from the picker when it was used, otherwise read from the words */
-    var txt=oneLine('c-dx'),out=picked.filter(function(x){return txt.indexOf(x.t)>-1}).map(function(x){return x.m});
+  var planP=new Picker($('c-plan-mount'),'plan',null,function(t){addText('c-plan',t);renderHints()});
+  var dxP=new Picker($('c-dx-mount'),'dx',function(m){planP.preload(m)},function(t,m){picked.push({t:t,m:m});addText('c-dx',t);renderHints()});
+  function dxSites(id,from){   /* bones named in the diagnosis: from the picker when it was used, otherwise read from the words */
+    var txt=oneLine(id||'c-dx'),out=(from||picked).filter(function(x){return txt.indexOf(x.t)>-1}).map(function(x){return x.m});
     txt.split(' + ').forEach(function(seg){if(/\bs\/p\b/i.test(seg))return;var g=guess(seg);if(g.key&&!out.some(function(m){return m.key===g.key}))out.push(g)});
     return out;
   }
@@ -1060,13 +1073,19 @@ body.wide .wrap{max-width:1480px}
     put('h-slot',out.join(''));
   }
   function btn(attrs,txt){return '<button type="button" class="pick" '+attrs+'>'+esc(txt)+'</button>'}
+  function usualFor(sites,age){   /* the pattern sheet's plan for the first bone it knows */
+    var pat=null,meta=null;sites.forEach(function(m){if(!pat){pat=PAT.filter(function(x){return x.m.test(m.key)})[0]||null;meta=m}});
+    if(!pat)return {pat:null,plans:[],full:[]};
+    var site=SITES.filter(function(s){return s.key===meta.key})[0],plans=val(pat.plans,age);
+    return {pat:pat,plans:plans,full:plans.map(function(ph){return cap([meta.side,site.text,ph].filter(Boolean).join(' '))})};
+  }
+  function usualRow(u){return u.full.length?'<span class="hl">Usual plan</span>'+u.full.map(function(t){return btn('data-plan="'+esc(t)+'"',t)}).join(''):''}
+  function pacRow(now){var cur=normName(now);return S.docs.filter(function(d){return normName(d)!==cur}).slice(0,6).map(function(d){return btn('data-pac="'+esc(d)+'"',d)}).join('')}
+  function sexFrom(name){var m=/^(mr|master|mrs|ms|miss)\b/i.exec(name);return !m?'':/^(mr|master)$/i.test(m[1])?'M':'F'}   /* Mr and Mrs already say the sex */
   function renderHints(){
-    var i=hintInfo(),pat=null,site=null,meta=null;
-    dxSites().forEach(function(m){if(!pat){var p=PAT.filter(function(x){return x.m.test(m.key)})[0];if(p){pat=p;meta=m;site=SITES.filter(function(s){return s.key===m.key})[0]}}});
-    var plans=pat?val(pat.plans,i.age):[],none=!oneLine('c-plan');
-    if(none)i.txt+=' '+plans.join(' ');
-    var offered=none?plans.map(function(ph){return cap([meta.side,site.text,ph].filter(Boolean).join(' '))}):[];
-    put('h-plan',offered.length?'<span class="hl">Usual plan</span>'+offered.map(function(t){return btn('data-plan="'+esc(t)+'"',t)}).join(''):'');
+    var i=hintInfo(),u=usualFor(dxSites(),i.age),pat=u.pat,none=!oneLine('c-plan');
+    if(none)i.txt+=' '+u.plans.join(' ');
+    put('h-plan',none?usualRow(u):'');
     var brands=pat?val(pat.brands,i.age):[];
     put('h-brand',brands.length&&!impGet().some(function(i){return i.company})?'<span class="hl">Usual brand</span>'+brands.map(function(b){return btn('data-brand="'+esc(b)+'"',b)}).join('')+(pat.note?'<span class="hn">'+esc(pat.note)+'</span>':''):'');
     var bl=bloodRule(i);
@@ -1075,10 +1094,7 @@ body.wide .wrap{max-width:1480px}
     renderSlot();renderPac();renderMore();
     put('h-ot',ot?'<span class="hl">Usual</span>'+btn('data-ot="'+ot.ot+'" data-time="'+ot.time+'"',ot.label):'');
   }
-  function renderPac(){
-    var cur=normName($('c-pac').value);
-    put('h-pac',S.docs.filter(function(d){return normName(d)!==cur}).slice(0,6).map(function(d){return btn('data-pac="'+esc(d)+'"',d)}).join(''));
-  }
+  function renderPac(){put('h-pac',pacRow($('c-pac').value))}
   function renderMore(){   /* what is already filled in stays readable while More is closed */
     var im=impGet(),g=function(k){return $('c-'+k).value.trim()};
     var t=[$('c-slot').checked?'Empty slot':'',g('hb')?'Hb '+g('hb'):'',g('comorb'),im.map(function(i){return (i.company||i.set)+(i.backup?' (backup)':'')}).join(', '),g('claim')?cap(claimTxt(g('claim')).toLowerCase()).replace(/^Echs$/,'ECHS'):'',g('cons'),g('blood')].filter(Boolean).join(' · ');
@@ -1097,7 +1113,7 @@ body.wide .wrap{max-width:1480px}
   $('caseForm').addEventListener('input',function(e){
     var id=e.target.id;
     if(id==='c-name'){
-      var tt=/^(mr|master|mrs|ms|miss)\b/i.exec(e.target.value);if(tt&&!sexSet)$('c-sex').value=/^(mr|master)$/i.test(tt[1])?'M':'F';   /* Mr and Mrs already say the sex */
+      var sx=sexFrom(e.target.value);if(sx&&!sexSet)$('c-sex').value=sx;
       if(slotFill&&e.target.value.trim()){slotFill=false;$('c-slot').checked=false;$('c-name').required=true}   /* naming a patient fills the slot */
     }
     renderHints();
@@ -1516,19 +1532,20 @@ body.wide .wrap{max-width:1480px}
     }).join('\n')+'\n\nPlease keep the sets ready. Thank you.';
   }
   function callBtn(ct,name){return '<a class="btn btn--secondary call" href="tel:+'+esc(ct.phone)+'" aria-label="Call '+esc(name)+'">Call</a>'}
+  function noNumber(n,role){return '<button type="button" class="btn btn--secondary" data-ctnew="'+esc(n)+'" data-role="'+role+'">Add number for '+esc(n)+'</button>'}
   function renderSend(){
     var out=[],el=$('sendRow');
     if(view==='full'){
       if(hlName){
         var ct=findContact(hlName);
         out.push(ct?'<a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,pacMsg(hlName)))+'">WhatsApp '+esc(hlName)+'</a>'+callBtn(ct,hlName)+'<span class="hint">Share the highlighted picture to them as well. WhatsApp links cannot attach a picture.</span>'
-          :'<span class="hint">No number saved for '+esc(hlName)+'. Add it in Contacts.</span>');
+          :noNumber(hlName,'pac'));
       }
     }else{
       var pick=$('coPick').value||'__all',hide=$('hideNames').checked;
       uniq(impRows(dayCases(),pick).map(function(r){return r.i.company})).forEach(function(co){
         var ct=findContact(co);
-        out.push(ct?'<span class="pair"><a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,coMsg(co,hide)))+'">WhatsApp '+esc(co)+'</a>'+callBtn(ct,co)+'</span>':'<span class="hint">No number for '+esc(co)+'</span>');
+        out.push(ct?'<span class="pair"><a class="btn btn--secondary" target="_blank" rel="noopener" href="'+esc(waLink(ct.phone,coMsg(co,hide)))+'">WhatsApp '+esc(co)+'</a>'+callBtn(ct,co)+'</span>':noNumber(co,'implant'));
       });
     }
     el.innerHTML=out.join('');
@@ -1855,33 +1872,63 @@ body.wide .wrap{max-width:1480px}
 
   /* ---------- contacts ---------- */
   function normPhone(p){var d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d}
-  var ROLE={implant:'Implant company',pac:'Anaesthetist (PAC)',other:'Other'};
-  function renderContacts(){
-    $('ctList').innerHTML=S.contacts.slice().sort(function(a,b){return a.role.localeCompare(b.role)||a.name.localeCompare(b.name)}).map(function(c){
-      return '<li><span><b>'+esc(c.name)+'</b><small>'+esc(ROLE[c.role]||'')+'</small></span><span class="num">+'+esc(c.phone)+'</span><a class="link" href="tel:+'+esc(c.phone)+'">Call</a><a class="link" target="_blank" rel="noopener" href="https://wa.me/'+esc(c.phone)+'">WhatsApp</a><button type="button" class="link link--danger" data-ctdel="'+c.id+'">Remove</button></li>';
+  var ROLES=[['pac','Anaesthetists'],['implant','Implant companies'],['other','Consultants and others']],ctId=null;
+  var TEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h3l1.6 4.2-2 1.5a12 12 0 0 0 5.7 5.7l1.5-2 4.2 1.6v3a2 2 0 0 1-2.2 2A17.3 17.3 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>';
+  function showPhone(p){return p.length===12&&p.slice(0,2)==='91'?'+91 '+p.slice(2,7)+' '+p.slice(7):'+'+p}
+  function renderContacts(){   /* everyone named in the lists is shown, so a missing number is one tap away */
+    var known={pac:S.docs,implant:S.cos,other:S.cons};
+    $('ctList').innerHTML=ROLES.map(function(r){
+      var have=S.contacts.filter(function(c){return (c.role||'other')===r[0]}).sort(function(a,b){return a.name.localeCompare(b.name)}),seen={};
+      var miss=known[r[0]].filter(function(n){var k=normName(n);if(!k||seen[k]||findContact(n))return false;return seen[k]=true}).sort(function(a,b){return a.localeCompare(b)});
+      if(!have.length&&!miss.length)return '';
+      return '<section class="ctgroup"><h2>'+r[1]+'</h2><ul>'+have.map(function(c){
+        return '<li><button type="button" class="ctmain" data-ctedit="'+esc(c.id)+'" aria-label="Edit '+esc(c.name)+'"><b>'+esc(c.name)+'</b><small>'+esc(showPhone(c.phone))+'</small></button><a class="tel" href="tel:+'+esc(c.phone)+'" aria-label="Call '+esc(c.name)+'">'+TEL+'</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(c.phone)+'" aria-label="WhatsApp '+esc(c.name)+'">WhatsApp</a></li>';
+      }).join('')+miss.map(function(n){return '<li class="none"><button type="button" class="ctmain" data-ctnew="'+esc(n)+'" data-role="'+r[0]+'"><b>'+esc(n)+'</b><span>Add number</span></button></li>'}).join('')+'</ul></section>';
     }).join('');
-    $('ctNote').textContent=S.contacts.length?'':'No numbers yet. Add the first one with the form.';
   }
-  $('ctForm').addEventListener('submit',function(e){
-    e.preventDefault();var n=$('ct-name').value.trim(),ph=normPhone($('ct-phone').value);
-    if(ph.length<11){toast('Check the number: it needs 10 digits, or a country code.');return}
-    var ex=findContact(n);
-    if(ex){ex.phone=ph;ex.role=$('ct-role').value;ex.name=n}else S.contacts.push({id:'k'+Date.now().toString(36),name:n,role:$('ct-role').value,phone:ph});
-    save();$('ct-name').value='';$('ct-phone').value='';renderAll();toast('Number saved for '+n);
+  var ctS=new Sheet('ctSheet');
+  function openContact(c,name,role){
+    ctId=c?c.id:null;$('ct-name').value=c?c.name:name||'';$('ct-phone').value=c?showPhone(c.phone):'';$('ct-role').value=(c?c.role:role)||'pac';
+    $('ct-err').textContent=$('ct-nameerr').textContent='';$('ctTitle').textContent=c?'Edit number':'Add number';$('ctDel').hidden=!c;
+    ctS.open(c?null:name?$('ct-phone'):$('ct-name'));
+  }
+  $('ctAdd').onclick=function(){openContact(null)};
+  function ctTap(e){
+    var b=e.target.closest('[data-ctedit],[data-ctnew]');if(!b)return;
+    if(b.dataset.ctedit)openContact(S.contacts.filter(function(c){return c.id===b.dataset.ctedit})[0]);else openContact(null,b.dataset.ctnew,b.dataset.role);
+  }
+  $('ctList').addEventListener('click',ctTap);$('sendRow').addEventListener('click',ctTap);
+  $('ct-name').addEventListener('input',function(){   /* a name the lists already know says what type it is */
+    var k=normName(this.value),is=function(a){return a.some(function(n){return normName(n)===k})};if(ctId||!k)return;
+    var ex=findContact(this.value),r=ex?ex.role:is(S.cos)?'implant':is(S.docs)?'pac':is(S.cons)?'other':'';if(r)$('ct-role').value=r;
   });
-  $('ctList').addEventListener('click',function(e){var b=e.target.closest('[data-ctdel]');if(!b)return;var keep=JSON.stringify(S.contacts);S.contacts=S.contacts.filter(function(c){return c.id!==b.dataset.ctdel});save();renderAll();toast('Number removed',function(){S.contacts=JSON.parse(keep);save();renderAll()})});
+  $('ctForm').addEventListener('input',function(){$('ct-err').textContent=$('ct-nameerr').textContent=''});
+  $('ctForm').addEventListener('submit',function(e){
+    e.preventDefault();var n=$('ct-name').value.trim(),ph=normPhone($('ct-phone').value),keep=JSON.stringify(S.contacts);
+    if(!normName(n)){$('ct-nameerr').textContent='Type a name.';$('ct-name').focus();return}
+    if(ph.length<11||ph.length>15){$('ct-err').textContent='Check the number: it needs 10 digits, or a country code.';$('ct-phone').focus();return}
+    var same=findContact(n),rec=S.contacts.filter(function(c){return c.id===ctId})[0]||same;
+    if(same&&rec!==same){$('ct-nameerr').textContent=same.name+' is already saved. Edit that one, or use another name.';$('ct-name').focus();return}
+    if(!rec){rec={id:'k'+Date.now().toString(36)};S.contacts.push(rec)}
+    rec.name=n;rec.role=$('ct-role').value;rec.phone=ph;
+    save();ctS.close();renderAll();toast('Number saved for '+n,function(){S.contacts=JSON.parse(keep);save();renderAll()});
+  });
+  $('ctDel').onclick=function(){
+    var keep=JSON.stringify(S.contacts),id=ctId;S.contacts=S.contacts.filter(function(c){return c.id!==id});
+    save();ctS.close();renderAll();toast('Number removed',function(){S.contacts=JSON.parse(keep);save();renderAll()});
+  };
 
   /* ---------- case added on the day ---------- */
-  var photo=null,A=['title','name','age','sex','extra','ot','time','pac','cons'];
-  var adxP=new Picker($('a-dx-mount'),'dx',function(){renderMsg()},function(m){aplanP.preload(m)});
-  var aplanP=new Picker($('a-plan-mount'),'plan',function(){renderMsg()},null);
+  var photo=null,A=['name','age','sex','dx','plan','extra','ot','time','pac','cons'],aPicked=[],aSexSet=false,aEdited=false,aLast='',aFits=[],DRAFT='otdesk.added';
+  var aplanP=new Picker($('a-plan-mount'),'plan',null,function(t){addText('a-plan',t);renderMsg()});
+  var adxP=new Picker($('a-dx-mount'),'dx',function(m){aplanP.preload(m)},function(t,m){aPicked.push({t:t,m:m});addText('a-dx',t);renderMsg()});
+  $('aPlanFold').addEventListener('toggle',function(){if(this.open){var m=dxSites('a-dx',aPicked)[0];if(m)aplanP.preload(m)}});
   function msg(){
     var g=function(k){return $('a-'+k).value.trim()};
     if(!g('name'))return '';
-    var l=['Sir posting '+[g('title'),g('name')].filter(Boolean).join(' ')+' '+(g('age')?g('age')+' Y/'+g('sex'):g('sex'))];
-    var d=adxP.get(),p=aplanP.get();
-    if(d.length)l.push(d.join(' + '));
-    if(p.length)l.push('For '+p.map(lc1).join(' + '));
+    var l=['Sir posting '+g('name')+' '+(g('age')?g('age')+' Y/'+g('sex'):g('sex'))],d=oneLine('a-dx'),p=oneLine('a-plan');
+    if(d)l.push(d);
+    if(p)l.push('For '+p.split(' + ').map(lc1).join(' + '));
     if(g('extra'))l.push(g('extra'));
     l.push('in '+otLabel(g('ot'))+(g('time')?' at '+fmtShort(g('time')):''));
     var t=l.join('\n');
@@ -1889,16 +1936,75 @@ body.wide .wrap{max-width:1480px}
     if(g('pac'))t+=(g('cons')?'\n':'\n\n')+'PAC '+g('pac').replace(/^dr\.?\s*/i,'Dr. ');
     return t;
   }
-  function renderMsg(){var t=msg();$('a-out').value=t;$('a-wa').href='https://wa.me/?text='+encodeURIComponent(t)}
-  A.forEach(function(k){$('a-'+k).addEventListener('input',renderMsg);$('a-'+k).addEventListener('change',renderMsg)});
-  $('a-copy').onclick=function(){var t=$('a-out').value;if(!t){toast('Type the patient\'s name first');return}copyText(t,'Message copied')};
-  $('a-photo').onchange=function(){
-    photo=this.files&&this.files[0]||null;
-    if(!photo){$('a-thumb').hidden=true;return}
-    var r=new FileReader();r.onload=function(){$('a-thumb').src=r.result;$('a-thumb').hidden=false};r.readAsDataURL(photo);
+  function aState(){return JSON.stringify(A.map(function(k){return $('a-'+k).value}))}
+  function draft(){var d={};A.forEach(function(k){d[k]=$('a-'+k).value});return {f:d,msg:aEdited?$('a-out').value:null}}
+  function setDraft(d){
+    A.forEach(function(k){$('a-'+k).value=d.f[k]||(k==='ot'?'4':k==='sex'?'M':'')});aPicked=[];aSexSet=!!d.f.name;renderMsg();
+    if(d.msg!=null){$('a-out').value=d.msg;aEdited=true;msgChanged()}
+  }
+  function msgChanged(){   /* the message box can be edited by hand; everything that sends it reads the box */
+    var t=$('a-out').value;$('a-wa').href='https://wa.me/?text='+encodeURIComponent(t);$('a-wa').hidden=!t||!photo;
+    $('a-note').textContent=aEdited?'You changed the wording. Changing any box writes the message again.':'';
+    $('a-share').textContent=photo?'Share photo and message':'Share message';
+    $('a-clear').hidden=!photo&&!A.some(function(k){return k!=='ot'&&k!=='sex'&&$('a-'+k).value});
+    try{sessionStorage.setItem(DRAFT,JSON.stringify(draft()))}catch(e){}   /* survives a trip to WhatsApp; gone when the tab closes */
+  }
+  function renderMsg(){
+    aLast=aState();aEdited=false;$('a-out').value=msg();
+    put('ah-plan',oneLine('a-plan')?'':usualRow(usualFor(dxSites('a-dx',aPicked),parseInt($('a-age').value,10)||0)));put('ah-pac',pacRow($('a-pac').value));
+    $('aMoreSum').textContent=[$('a-cons').value.trim(),$('a-extra').value.trim()].filter(Boolean).join(' · ')||'Outside consultant, extra line';
+    msgChanged();
+  }
+  function aField(e){
+    var id=e.target.id;if(!id&&!e.target.closest('.tsel'))return;if(id==='a-pastetxt'||id==='a-photo')return;
+    if(id==='a-sex')aSexSet=true;
+    if(id==='a-name'&&!aSexSet){var sx=sexFrom(e.target.value);if(sx)$('a-sex').value=sx}
+    if(aState()!==aLast)renderMsg();   /* leaving a box unchanged must not undo wording typed by hand */
+  }
+  $('addForm').addEventListener('input',aField);$('addForm').addEventListener('change',aField);
+  $('addForm').addEventListener('click',function(e){
+    var b=e.target.closest('.pick,[data-afit]');if(!b)return;
+    if(b.dataset.plan)addText('a-plan',b.dataset.plan);else if(b.dataset.pac)$('a-pac').value=b.dataset.pac;
+    else if(b.dataset.afit!==undefined){aFill(aFits[+b.dataset.afit]);return}
+    renderMsg();
+  });
+  $('a-out').addEventListener('input',function(){aEdited=true;msgChanged()});
+  function aFill(r){
+    var v={name:fullName(r),age:r.age,sex:r.sex,dx:r.dxs.join(' + '),plan:r.plans.join(' + '),ot:r.ot||$('a-ot').value,time:r.time||$('a-time').value,pac:r.pac||$('a-pac').value,cons:r.cons,extra:''};
+    setDraft({f:v});var miss=[];if(!r.age)miss.push('age');if(!r.dxs.length)miss.push('diagnosis');if(!r.plans.length)miss.push('plan');if(!v.time)miss.push('time');if(!v.pac)miss.push('PAC');
+    $('a-pastebox').hidden=true;$('a-paste').hidden=false;
+    $('a-fit').innerHTML='<p><b>Filled from the message.</b> '+(miss.length?'Still to add: '+miss.join(', ')+'.':'Check it, then share.')+'</p>';
+  }
+  function aRead(t){
+    aFits=parseFit(t);
+    if(aFits.length===1){aFill(aFits[0]);return true}
+    $('a-fit').innerHTML=aFits.length?'<p><b>'+aFits.length+' cases found.</b> Which one?</p><div class="picklist" style="margin:0">'+aFits.map(function(r,i){return '<button type="button" class="btn btn--secondary" data-afit="'+i+'">'+esc(fitLine(r))+'</button>'}).join('')+'</div>'
+      :'<p class="warn">I could not find a name, age and diagnosis in that text. Check that the whole message is pasted.</p>';
+    return !!aFits.length;
+  }
+  $('a-paste').onclick=function(){
+    var clip=null;try{clip=navigator.clipboard&&navigator.clipboard.readText&&navigator.clipboard.readText()}catch(x){}
+    function byHand(){$('a-pastebox').hidden=false;$('a-paste').hidden=true;$('a-pastetxt').value='';$('a-pastetxt').focus()}
+    $('a-fit').innerHTML='';
+    if(clip)clip.then(function(t){if(t&&parseFit(t).length)aRead(t);else byHand()},byHand);else byHand();
   };
+  $('a-read').onclick=function(){aRead($('a-pastetxt').value)};
+  $('a-pastetxt').addEventListener('paste',function(){setTimeout(function(){aRead($('a-pastetxt').value)},50)});
+  $('a-clear').onclick=function(){
+    var d=draft(),ph=photo;setDraft({f:{}});setPhoto(null);$('a-fit').innerHTML='';$('a-pastebox').hidden=true;$('a-paste').hidden=false;
+    ['aDxFold','aPlanFold','aMoreFold'].forEach(function(id){$(id).open=false});adxP.clear();aplanP.clear();window.scrollTo(0,0);
+    toast('Cleared',function(){setPhoto(ph);setDraft(d)});
+  };
+  $('a-copy').onclick=function(){var t=$('a-out').value;if(!t){toast('Type the patient\'s name first');$('a-name').focus();return}copyText(t,'Message copied')};
+  function setPhoto(f){
+    photo=f;$('a-phototile').hidden=!!f;$('a-photohave').hidden=!f;if($('a-thumb').src)URL.revokeObjectURL($('a-thumb').src);
+    if(f)$('a-thumb').src=URL.createObjectURL(f);else{$('a-thumb').removeAttribute('src');$('a-photo').value=''}
+    msgChanged();
+  }
+  $('a-photo').onchange=function(){var f=this.files&&this.files[0];if(f)setPhoto(f)};
+  $('a-photodel').onclick=function(){setPhoto(null)};
   $('a-share').onclick=function(){
-    var t=$('a-out').value;if(!t){toast('Type the patient\'s name first');return}
+    var t=$('a-out').value;if(!t){toast('Type the patient\'s name first');$('a-name').focus();return}
     var data={text:t};
     if(photo&&navigator.canShare&&navigator.canShare({files:[photo]}))data.files=[photo];
     if(navigator.share&&(data.files||!photo)){
@@ -1909,7 +2015,9 @@ body.wide .wrap{max-width:1480px}
   document.addEventListener('touchstart',function(){},{passive:true});   /* lets iPhone show :active the moment a finger lands */
 
   /* ---------- start ---------- */
-  save();remember();renderAll();renderMsg();
+  save();remember();renderAll();
+  var kept=null;try{kept=JSON.parse(sessionStorage.getItem(DRAFT))}catch(e){}
+  if(kept&&kept.f)setDraft(kept);else renderMsg();
   var t='list';try{t=sessionStorage.getItem('otdesk.tab')||'list'}catch(e){}
   if(['list','add','contacts'].indexOf(t)<0)t='list';
   showTab(t);
