@@ -1358,7 +1358,7 @@ body.wide .wrap{max-width:1480px}
   var FONT='"Host Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   var C={bg:'#ffffff',ink:'#1f3038',mute:'#5d6b72',line:'#d3dbde',head:'#0d7480',headFg:'#ffffff',card:'#f4f7f8',
     ok:'#17703a',okBg:'#dff3e5',warn:'#8a5200',warnBg:'#fbecd0',red:'#b3261e',redBg:'#fbe4e1',dark:'#1f3038',
-    pHead:'#cfe4e6',pHeadFg:'#0b4d56',pAlt:'#f2f8f8',pLine:'#b9cfd2',pImplant:'#b3215a',pClaim:'#5b3cc0',pCons:'#0f7550'};   /* p...: the OT list picture */
+    pHead:'#cfe4e6',pHeadFg:'#0b4d56',pAlt:'#f2f8f8',pLine:'#b9cfd2',pImplant:'#96134a',pImplantBg:'#fbcfdf',pClaim:'#4a2bb0',pClaimBg:'#dcd2fb',pWard:'#083f47',pWardBg:'#a9dde2',pCons:'#0f7550'};   /* p...: the OT list picture */
   var f=function(w,s){return w+' '+s+'px '+FONT};
   var mctx=document.createElement('canvas').getContext('2d');
   function wrapLines(ctx,text,maxW){
@@ -1380,15 +1380,18 @@ body.wide .wrap{max-width:1480px}
   function tagColors(c){return c==='non'?[C.warn,C.warnBg]:c?[C.ok,C.okBg]:[C.red,C.redBg]}
 
   /* text whose parts differ in weight, slant or colour, wrapped as one paragraph: runs are [text, font, colour] */
+  /* a part is [text, font, colour, highlight]; a highlighted part stays in one piece unless it is wider than the column */
+  function pill(ctx,bg,x,y,w,lh){ctx.fillStyle=bg;rrect(ctx,x,y+0.5,w,lh-1,5);ctx.fill()}
+  var PILL=6;
   function runs(ctx,draw,parts,x,y,maxW,lh){
     var cx=0,line=0,gap=0;
     if(draw)ctx.textBaseline='alphabetic';
     parts.forEach(function(r){
-      ctx.font=r[1];var sp=ctx.measureText(' ').width;
-      String(r[0]).split(/\s+/).filter(Boolean).forEach(function(w){
-        var ww=ctx.measureText(w).width;
+      ctx.font=r[1];var sp=ctx.measureText(' ').width,t=String(r[0]).trim(),pd=r[3]?PILL:0;
+      (pd&&ctx.measureText(t).width+pd*2<=maxW?[t]:t.split(/\s+/)).filter(Boolean).forEach(function(w){
+        var ww=ctx.measureText(w).width+pd*2;
         if(cx&&cx+gap+ww>maxW){cx=0;line++}else if(cx)cx+=gap;
-        if(draw){ctx.fillStyle=r[2];ctx.fillText(w,x+cx,y+lh*line+lh*0.76)}
+        if(draw){if(pd)pill(ctx,r[3],x+cx,y+lh*line,ww,lh);ctx.fillStyle=r[2];ctx.fillText(w,x+cx+pd,y+lh*line+lh*0.76)}
         cx+=ww;gap=sp;
       });
     });
@@ -1401,12 +1404,12 @@ body.wide .wrap{max-width:1480px}
     function line(parts,space){yy+=(space||0)+runs(ctx,draw,parts.filter(function(r){return r[0]}),x+p,yy+(space||0),iw,lh)}
     /* top line: time, room or counter, PAC. Whatever does not fit beside the others moves to its own line */
     var pac=c.pac?'PAC: '+c.pac:c.slot?'':'PAC: —',tm=fmtTime(c.time)||'Time not set',rm=roomTxt(c.bed);
-    ctx.font=B;var tw=ctx.measureText(tm).width,rw=rm?ctx.measureText(rm).width:0;ctx.font=R;var pw=ctx.measureText(pac).width;
+    ctx.font=B;var tw=ctx.measureText(tm).width,rw=rm?ctx.measureText(rm).width+PILL*2:0;ctx.font=R;var pw=ctx.measureText(pac).width;
     var rFits=rw>0&&tw+rw+14<=iw,fits=tw+pw+(rFits?rw+28:16)<=iw;
     if(draw){ctx.textBaseline='alphabetic';ctx.font=B;ctx.fillStyle=c.time?C.ink:C.red;ctx.fillText(tm,x+p,yy+lh*0.76);
-      if(rFits){ctx.fillStyle=C.pHeadFg;ctx.textAlign=fits?'center':'right';ctx.fillText(rm,fits?x+p+(tw+iw-pw)/2:x+w-p,yy+lh*0.76);ctx.textAlign='left'}
+      if(rFits){var rx=fits?x+p+(tw+iw-pw-rw)/2:x+w-p-rw;pill(ctx,C.pWardBg,rx,yy,rw,lh);ctx.fillStyle=C.pWard;ctx.fillText(rm,rx+PILL,yy+lh*0.76)}
       if(fits){ctx.font=R;ctx.fillStyle=C.ink;ctx.textAlign='right';ctx.fillText(pac,x+w-p,yy+lh*0.76);ctx.textAlign='left'}}
-    yy+=lh;if(rw&&!rFits)line([[rm,B,C.pHeadFg]]);if(!fits)line([[pac,R,C.ink]]);
+    yy+=lh;if(rw&&!rFits)line([[rm,B,C.pWard,C.pWardBg]]);if(!fits)line([[pac,R,C.ink]]);
     if(c.slot){
       line([['Slot kept free'+(c.name?' · '+c.name:''),B,C.mute]],gap);
       var note=[c.dx,c.plan,c.blood].filter(Boolean).join(' · ');if(note)line([[note,R,C.mute]]);
@@ -1415,12 +1418,12 @@ body.wide .wrap{max-width:1480px}
     var as=ageSex(c);
     line([[c.name+(as?';':''),B,C.ink],[as,R,C.ink]],gap);
     if(c.dx)line([['Diagnosis:',I,C.ink],[c.dx,R,C.ink]],gap);
-    var ims=impls(c).map(function(i){return '('+(i.company||i.set).toUpperCase()+(i.backup?' – BACKUP':'')+')'}).join(' ');
-    if(c.plan||ims)line([['Plan:',I,C.ink],[c.plan,R,C.ink],[ims,B,C.pImplant]],gap);
+    var ims=impls(c).map(function(i){return '('+(i.company||i.set).toUpperCase()+(i.backup?' – BACKUP':'')+')'}).map(function(t){return [t,B,C.pImplant,C.pImplantBg]});
+    if(c.plan||ims.length)line([['Plan:',I,C.ink],[c.plan,R,C.ink]].concat(ims),gap);
     var fit=[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(' · '),sp=gap;
     if(fit){line([[fit,R,C.mute]],sp);sp=0}
     if(c.blood){line([[c.blood,B,C.red]],sp);sp=0}
-    if(c.claim){line([[claimTxt(c.claim),B,C.pClaim]],sp);sp=0}
+    if(c.claim){line([[claimTxt(c.claim),B,C.pClaim,C.pClaimBg]],sp);sp=0}
     if(c.cons)line([[c.cons,B,C.pCons]],sp);
     return yy+p-y;
   }
