@@ -552,7 +552,7 @@ body.wide .wrap{max-width:1480px}
         <div class="fr t3">
           <div><label for="c-age">Age</label><input id="c-age" inputmode="numeric" placeholder="52"></div>
           <div><label for="c-sex">Sex</label><select id="c-sex"><option>M</option><option>F</option></select></div>
-          <div><label for="c-bed">Room</label><input id="c-bed" placeholder="411"></div>
+          <div><label for="c-bed">Room/counter</label><input id="c-bed" placeholder="311 or 3rd"></div>
         </div>
         <div class="fld">
           <label for="c-dx">Diagnosis</label><textarea id="c-dx" rows="2" placeholder="Right distal radius fracture"></textarea>
@@ -708,7 +708,9 @@ body.wide .wrap{max-width:1480px}
   function fmtShort(t){if(!t)return '';var p=t.split(':'),h=+p[0],m=+p[1],ap=h>=12?'pm':'am';h=h%12||12;return m?h+'.'+String(m).padStart(2,'0')+ap:h+ap}
   function fmtDate(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}
   function initials(n){return n.replace(/^(mr|mrs|ms|master|baby)\.?\s+/i,'').split(/\s+/).filter(Boolean).map(function(w){return w[0].toUpperCase()}).join('.')+'.'}
-  function patient(c,hide){return (hide?initials(c.name):c.name)+(c.age?' '+c.age+'/'+c.sex:'')+(c.bed?' ('+c.bed+')':'')}
+  /* where the patient is: '311' is a room, '3rd' is a counter, anything else is shown as typed */
+  function roomTxt(v){v=String(v||'').trim();return /^([a-z]?\d+|\d+[a-z])$/i.test(v)?'Room '+v:/^\d+(st|nd|rd|th)$/i.test(v)?v+' counter':v}
+  function patient(c,hide){return (hide?initials(c.name):c.name)+(c.age?' '+c.age+'/'+c.sex:'')+(c.bed?' ('+roomTxt(c.bed).replace(/^Room /,'')+')':'')}
   function claimTxt(c){return c==='claim'?'CLAIM':c==='non'?'NO CLAIM':c==='echs'?'ECHS':c==='mediclaim'?'MEDICLAIM':'CLAIM NOT SET'}
   function claimCls(c){return c==='non'?'non':c?'claim':'unset'}
   function dayCases(){return S.cases.filter(function(c){return c.date===S.date}).sort(function(a,b){return (otIdx(a.ot)-otIdx(b.ot))||(a.time||'99').localeCompare(b.time||'99')})}
@@ -1199,7 +1201,7 @@ body.wide .wrap{max-width:1480px}
   }
   var GRIP='<svg viewBox="0 0 16 20" aria-hidden="true"><circle cx="5" cy="4" r="1.7"/><circle cx="11" cy="4" r="1.7"/><circle cx="5" cy="10" r="1.7"/><circle cx="11" cy="10" r="1.7"/><circle cx="5" cy="16" r="1.7"/><circle cx="11" cy="16" r="1.7"/></svg>';
   function cardHtml(c,info){
-    var ims=impls(c),cl=info.clash[c.id],end=info.ends[c.id],who=[c.age?c.age+' years/'+(c.sex==='F'?'Female':'Male'):'',c.bed?'Room '+c.bed:''].filter(Boolean).join(' · ');
+    var ims=impls(c),cl=info.clash[c.id],end=info.ends[c.id],who=[c.age?c.age+' years/'+(c.sex==='F'?'Female':'Male'):'',roomTxt(c.bed)].filter(Boolean).join(' · ');
     var chips=ims.map(function(i){return '<span class="chip '+(i.backup?'bk':'co')+'">'+esc(i.company||i.set)+(i.backup?' · backup':'')+'</span>'}).join('')+(ims.length||c.claim?'<span class="chip '+claimCls(c.claim)+'">'+claimTxt(c.claim)+'</span>':'');
     var fit=[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(' · '),nm=c.name||(c.slot?'':'this case');
     return '<li class="bcard'+(c.slot?' slot':'')+(cl?' clash':'')+'" data-id="'+c.id+'"><div class="ctop">'+
@@ -1397,11 +1399,14 @@ body.wide .wrap{max-width:1480px}
   function drawCard(ctx,draw,c,x,y,w){
     var p=12,iw=w-p*2,lh=22,gap=12,yy=y+p,R=f(400,16),B=f(700,16),I='italic '+R;
     function line(parts,space){yy+=(space||0)+runs(ctx,draw,parts.filter(function(r){return r[0]}),x+p,yy+(space||0),iw,lh)}
-    ctx.font=R;var pac=c.pac?'PAC: '+c.pac:c.slot?'':'PAC: —',tm=fmtTime(c.time)||'Time not set';
-    ctx.font=B;var tw=ctx.measureText(tm).width;ctx.font=R;var pw=ctx.measureText(pac).width,fits=tw+16+pw<=iw;
+    /* top line: time, room or counter, PAC. Whatever does not fit beside the others moves to its own line */
+    var pac=c.pac?'PAC: '+c.pac:c.slot?'':'PAC: —',tm=fmtTime(c.time)||'Time not set',rm=roomTxt(c.bed);
+    ctx.font=B;var tw=ctx.measureText(tm).width,rw=rm?ctx.measureText(rm).width:0;ctx.font=R;var pw=ctx.measureText(pac).width;
+    var rFits=rw>0&&tw+rw+14<=iw,fits=tw+pw+(rFits?rw+28:16)<=iw;
     if(draw){ctx.textBaseline='alphabetic';ctx.font=B;ctx.fillStyle=c.time?C.ink:C.red;ctx.fillText(tm,x+p,yy+lh*0.76);
+      if(rFits){ctx.fillStyle=C.pHeadFg;ctx.textAlign=fits?'center':'right';ctx.fillText(rm,fits?x+p+(tw+iw-pw)/2:x+w-p,yy+lh*0.76);ctx.textAlign='left'}
       if(fits){ctx.font=R;ctx.fillStyle=C.ink;ctx.textAlign='right';ctx.fillText(pac,x+w-p,yy+lh*0.76);ctx.textAlign='left'}}
-    yy+=lh;if(!fits)line([[pac,R,C.ink]]);
+    yy+=lh;if(rw&&!rFits)line([[rm,B,C.pHeadFg]]);if(!fits)line([[pac,R,C.ink]]);
     if(c.slot){
       line([['Slot kept free'+(c.name?' · '+c.name:''),B,C.mute]],gap);
       var note=[c.dx,c.plan,c.blood].filter(Boolean).join(' · ');if(note)line([[note,R,C.mute]]);
@@ -1409,7 +1414,6 @@ body.wide .wrap{max-width:1480px}
     }
     var as=ageSex(c);
     line([[c.name+(as?';':''),B,C.ink],[as,R,C.ink]],gap);
-    if(c.bed)line([['Room no. '+c.bed,R,C.ink]]);
     if(c.dx)line([['Diagnosis:',I,C.ink],[c.dx,R,C.ink]],gap);
     var ims=impls(c).map(function(i){return '('+(i.company||i.set).toUpperCase()+(i.backup?' – BACKUP':'')+')'}).join(' ');
     if(c.plan||ims)line([['Plan:',I,C.ink],[c.plan,R,C.ink],[ims,B,C.pImplant]],gap);
@@ -1759,6 +1763,7 @@ body.wide .wrap{max-width:1480px}
   }
   /* time, OT, room and PAC can stand in any order, on lines of their own or beside each other */
   var RE_ROOM=/\b(?:room|rm|bed|ward)\s*(?:no|number|#)?\s*[.:\-–]*\s*([a-z]?\d{1,4}[a-z]?)\b/i,
+      RE_CTR=/\b(\d{1,2}(?:st|nd|rd|th))\s*counter\b|\bcounter\s*(?:no|number|#)?\s*[.:\-–]*\s*(\d{1,2}(?:st|nd|rd|th)?)\b/i,
       RE_OT=/\bot\s*(?:no\.?)?\s*[:\-–]?\s*([1-4])\b(?!\s*[:.]\d|\s*[ap]\.?m)|\b(big|small)\s*ot\b/i,
       RE_AP=/\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap])\.?\s?m\b\.?/i,RE_24=/\b(\d{1,2}):(\d{2})\b/,
       RE_PAC=/\bpac\s*(?:by\s*)?(?:[:\-–]\s*(?:dr\.?\s*)?|dr\.?\s*)(?!(?:done|fit|clear\w*|pending|ok|awaited|not|to|for|review)\b)([a-z][a-z .]*?)\s*(?=$|[,;|\d]|\bot\b)/i,
@@ -1776,6 +1781,7 @@ body.wide .wrap{max-width:1480px}
     var t=l.replace(/\s+/g,' ').replace(/^[*_\s]+|[*_\s]+$/g,''),hit=false;
     t=t.replace(RE_PAC,function(m,n){hit=true;if(!r.pac)r.pac='Dr. '+cap(n.trim());return ' '});
     t=t.replace(RE_ROOM,function(m,n){hit=true;if(!r.room)r.room=n.toUpperCase();return ' '});
+    t=t.replace(RE_CTR,function(m,a,b){hit=true;if(!r.room)r.room=a?a.toLowerCase()+' counter':/\d$/.test(b)?'Counter '+b:b.toLowerCase()+' counter';return ' '});
     if(/^\s*\d{3}\s*$/.test(t)&&!r.room){r.room=t.trim();return null}
     var o=RE_OT.exec(t),tm=clock(t),u=t.replace(RE_OT,' ').replace(new RegExp(RE_AP.source,'ig'),' ').replace(new RegExp(RE_24.source,'g'),' ');
     if((o||tm)&&(!u.replace(LOGI_WORDS,'').replace(/[^a-z0-9]/ig,'')||(o&&tm&&/^\W*(?:(?:at|in|on)\W+)*(?:plan|for)\b/i.test(u)))){
@@ -1858,7 +1864,7 @@ body.wide .wrap{max-width:1480px}
     var out=$('fitOut'),to=addOt||'';
     if(!fitRes.length){out.innerHTML='<p class="warn">I could not find a name, age and diagnosis in that text. Check that the whole message is pasted.</p>';return}
     if(fitRes.length===1){
-      var r=fitRes[0],miss=[];if(!r.name)miss.push('name');if(!r.age)miss.push('age');if(!r.room)miss.push('room');if(!r.dxs.length)miss.push('diagnosis');if(!r.plans.length)miss.push('plan');if(!r.pac)miss.push('PAC');
+      var r=fitRes[0],miss=[];if(!r.name)miss.push('name');if(!r.age)miss.push('age');if(!r.room)miss.push('room or counter');if(!r.dxs.length)miss.push('diagnosis');if(!r.plans.length)miss.push('plan');if(!r.pac)miss.push('PAC');
       out.innerHTML='<p><b>Filled from the message.</b> '+(miss.length?'It did not give: '+miss.join(', ')+'.':'Check it, then press Add case.')+'</p>'+
         (to&&r.ot&&r.ot!==to?'<p class="warn">The message says '+esc(otLabel(r.ot))+', but you are adding to '+esc(otLabel(to))+'. '+btn('data-useot="'+esc(r.ot)+'"','Use '+otLabel(r.ot))+'</p>':'');
       return;
