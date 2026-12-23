@@ -107,19 +107,9 @@ fieldset{border:0;padding:0;margin:0}
   .btn-row .btn{flex:1 1 100%}
   .mark{white-space:nowrap}.mark span{display:none}
   .nav button{white-space:nowrap;padding:0 8px;font-size:0.9375rem}.nav button::after{left:8px;right:8px}
-  .case{grid-template-columns:auto minmax(0,1fr)}
-  .case>span:nth-child(3){grid-column:1/3;grid-row:3}
-  .case .meta{grid-column:1/3}
 }
 
-/* case list */
-.cases{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.case{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--g-main);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;cursor:pointer;min-height:44px;transition:transform .15s ease,border-color .15s ease}
-.case:hover{transform:translateY(-2px);border-color:var(--ink)}
-.case[aria-current="true"]{border-color:var(--action);background:var(--action-soft)}
-.case .ot{font:500 0.8125rem var(--f-mono);border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--panel)}
-.case .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.case .meta{grid-column:2/4;color:var(--muted);font-size:0.875rem;overflow-wrap:anywhere}
+/* chips */
 .chip{font:500 0.8125rem var(--f-mono);border-radius:6px;padding:2px 8px;white-space:nowrap}
 .chip.claim{background:var(--ok-bg);color:var(--ok)}
 .chip.non{background:var(--warn-bg);color:var(--warn)}
@@ -143,7 +133,7 @@ textarea.msg{font-family:var(--f-body);min-height:210px;line-height:1.5}
 .thumb{display:block;max-width:100%;max-height:240px;border-radius:var(--r-sm);border:1px solid var(--line);margin-top:12px}
 .empty{color:var(--muted);padding:6px 0}
 
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--g-main);padding:12px 18px;border-radius:var(--r-sm);font-size:0.9375rem;z-index:40;max-width:calc(100vw - 40px)}
+.toast{position:fixed;left:0;right:0;margin-inline:auto;width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--g-main);padding:12px 18px;border-radius:var(--r-sm);font-size:0.9375rem;z-index:40;max-width:calc(100vw - 40px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (prefers-reduced-motion:no-preference){
   .enter{animation:enter .5s cubic-bezier(.2,.7,.2,1) both}
@@ -195,26 +185,6 @@ select:disabled{opacity:.5}
 .tsel select{padding-left:6px;padding-right:2px;font-size:0.9375rem}
 .fr.ottime{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 
-/* board */
-.board{display:flex;flex-direction:column;gap:12px}
-.lane{border:1px solid var(--line);border-radius:var(--r-md);padding:10px;background:var(--panel)}
-.lane.empty{padding:6px 10px}
-.lane.over{border-color:var(--action);background:var(--action-soft)}
-.lane-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.9375rem}
-.lane-h span{color:var(--muted);font-size:0.875rem}
-.lane-h .link{margin-left:auto;font-size:0.875rem}
-.lane .cases{margin-top:8px}
-.board .case .nm{white-space:normal}
-@media (max-width:600px){.mark{display:none}.nav button{padding:0 8px;font-size:0.9375rem}.nav button::after{left:8px;right:8px}}
-.bcard{display:flex;align-items:stretch;gap:0;border-radius:var(--r-sm)}
-.bcard .case{flex:1;min-width:0;border-top-left-radius:0;border-bottom-left-radius:0}
-.bcard .case:hover{transform:none}
-.grip{display:flex;align-items:center;justify-content:center;width:36px;min-height:44px;flex:none;border:1px solid var(--line);border-right:0;border-radius:var(--r-sm) 0 0 var(--r-sm);background:var(--g-alt);color:var(--muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:0.9375rem;letter-spacing:-2px}
-.bcard.slot .case{border-style:dashed;background:transparent}
-.bcard.slot .nm{color:var(--muted)}
-.bcard.dragging{opacity:.35}
-.bcard.over .case{border-color:var(--action);background:var(--action-soft)}
-.bcard.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.18);background:var(--panel);opacity:.95}
 .slotchk{display:flex;align-items:center;gap:8px;font-weight:400;margin:-4px 0 14px}
 .slotchk input{width:20px;height:20px;min-height:20px;accent-color:var(--action)}
 .toast{display:flex;align-items:center;gap:14px}
@@ -261,7 +231,7 @@ select:disabled{opacity:.5}
 .seg button{min-height:44px}
 .pastex{width:44px;height:44px;top:4px;right:4px}
 .chips li button{width:44px;height:44px}
-.toast-undo{min-height:44px;padding:0 8px}
+.toast-undo{min-height:44px;padding:0 8px;white-space:nowrap}
 .grip{width:44px}
 /* press feedback on touch-down; hover lift only where there is a pointer that hovers */
 .btn:active,.pick:active{transform:scale(.97);transition-duration:.1s}
@@ -302,18 +272,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
 @media (prefers-contrast:more){:root{--line:rgba(31,48,56,.45)}.nav{border-top-color:var(--ink)}}
 .bld{grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr))}
 
-/* ---------- shorter page: toolbar, sheet, collapsible picture ---------- */
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:-8px 0 20px}
-@media (max-width:600px){.toolbar .btn{flex:1 1 0}}
-.listcard{margin-top:20px}
-.out{margin-bottom:0}
-.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
-.fold>summary::-webkit-details-marker{display:none}
-.fold>summary h2{margin:0}
-.fold>summary small{display:block;color:var(--muted);font-size:.875rem;margin-top:2px}
-.fold>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s cubic-bezier(.22,1,.36,1);flex:none;margin-right:6px}
-.fold[open]>summary::after{transform:rotate(-135deg)}
-.fold[open]>summary{margin-bottom:16px}
+/* ---------- sheets ---------- */
 .sheetwrap{position:fixed;inset:0;z-index:50}
 .scrim{position:absolute;inset:0;background:rgba(10,16,18,.42)}
 .sheetpanel{position:absolute;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--panel);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
@@ -331,23 +290,126 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   .grabber{display:block;position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}
 }
 .toast{z-index:70}
-/* clashes and likely end times */
-.case .ot small{font-size:.75rem;color:var(--muted);font-family:var(--f-body);font-weight:400}
-.case .clashmsg{grid-column:1/-1;color:var(--bad);font-size:.875rem;font-weight:600}
-.case .clashmsg::before{content:"⚠ "}
-.bcard.clash .case{border-color:var(--bad);box-shadow:inset 3px 0 0 var(--bad)}
-.lane.haserr{border-color:var(--bad)}
-.lane-err{color:var(--bad);font-weight:600;font-size:.875rem}
 
-.board .case{grid-template-columns:minmax(0,1fr);gap:4px}
-.board .case>*{grid-column:1!important;grid-row:auto!important}
-.board .case .ot{justify-self:start}
-.board .case .nm{font-size:1.0625rem}
-.lane-h .link+.link{margin-left:0}
+/* ---------- the OT list is the screen ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.wide .wrap{max-width:1480px}
+.wide main{padding-block:20px 48px}
+.dayhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:12px}
+.daynav{display:flex;align-items:center;gap:4px}
+.daynav>button{appearance:none;border:0;background:none;color:var(--action);width:44px;height:48px;border-radius:var(--r-sm);cursor:pointer;flex:none;display:grid;place-items:center}
+.daynav>button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.daynav>button:active{background:var(--action-soft)}
+.daypick{position:relative;margin:0;padding:2px 10px;min-width:176px;text-align:center;border-radius:var(--r-sm);cursor:pointer}
+.daypick b{display:block;font-size:1.375rem;font-weight:600;letter-spacing:-.025em;line-height:1.25}
+.daypick small{display:block;font-size:.875rem;font-weight:400;color:var(--muted)}
+.daypick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.daypick:focus-within{outline:2px solid var(--action);outline-offset:2px}
+.acts{display:flex;gap:10px}
+.acts[hidden]+*{margin-top:0}
+.alerts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 12px;font-size:.9375rem;color:var(--bad);font-weight:500}
+.alerts:empty{display:none}
+.alerts button{appearance:none;border:0;background:none;padding:0;min-height:44px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+.otchips{display:none}
+.board{position:relative;display:flex;align-items:stretch;gap:12px;overflow-x:auto;padding-bottom:4px}
+.lane{flex:1 1 250px;min-width:250px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--g-alt);padding:0 8px 8px;display:flex;flex-direction:column}
+.lane.empty{flex:0 1 170px;min-width:150px}
+.lane-h{padding:10px 6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.lane-h h2{font-size:1.0625rem}
+.lane-h span{color:var(--muted);font-size:.875rem}
+.lane.unset .lane-h h2{color:var(--bad)}
+.lane.over{border-color:var(--action);background:var(--action-soft)}
+.cases{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cases:not(:empty){margin-bottom:8px}
+.bcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-sm);min-width:0}
+.ctop{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.ctop button{appearance:none;border:0;background:none;color:var(--ink);font:500 .9375rem var(--f-body);min-height:44px;padding:6px 0 6px 12px;cursor:pointer;text-align:left}
+.ctime{font-weight:600!important;flex:none;white-space:nowrap;line-height:1.25}
+.ctime small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+.cpac{flex:1;min-width:0;text-align:right!important;color:var(--muted)!important;overflow-wrap:anywhere;line-height:1.25}
+.ctop button.need{color:var(--action)!important}
+.ctop button:active{color:var(--action)}
+.grip{display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;flex:none;color:var(--muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.grip svg{width:16px;height:20px;fill:currentColor}
+.case{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;font:inherit;font-size:.9375rem;line-height:1.4;color:inherit;background:none;border:0;border-radius:0 0 var(--r-sm) var(--r-sm);padding:10px 12px 12px;cursor:pointer;min-height:44px;overflow-wrap:anywhere}
+.case .nm{font-weight:600;font-size:1.0625rem;line-height:1.3}
+.case .nm small{display:block;font-weight:400;font-size:.9375rem;color:var(--muted)}
+.case i{color:var(--muted)}
+.case .meta{color:var(--muted);font-size:.875rem}
+.case .cons{font-weight:600}
+.case .clashmsg,.case .blood{color:var(--bad);font-size:.875rem;font-weight:500}
+@media (hover:hover){.bcard:hover{border-color:var(--ink)}}
+.bcard.slot{border-style:dashed;background:transparent}
+.bcard.slot .nm{color:var(--muted)}
+.bcard.clash{border-color:var(--bad)}
+.bcard.clash .ctime{color:var(--bad)}
+.bcard.dragging{opacity:.35}
+.bcard.over{border-color:var(--action);background:var(--action-soft)}
+.bcard.ghost{position:fixed;z-index:50;pointer-events:none;list-style:none;background:var(--panel);opacity:.95;transform:scale(1.03);box-shadow:0 14px 36px rgba(0,0,0,.22)}
+.addtile{appearance:none;width:100%;border:1.5px dashed var(--action);border-radius:var(--r-sm);background:transparent;color:var(--action);font:600 1rem var(--f-body);min-height:64px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.addtile small{font-weight:400;font-size:.875rem;color:var(--muted)}
+.addtile:active{background:var(--action-soft)}
+@media (hover:hover){.addtile:hover{background:var(--action-soft)}}
+.lane-f{display:flex;flex-wrap:wrap;gap:0 14px;padding:4px 4px 0}
+.lane-f .link{font-size:.9375rem}
+
+@media (max-width:900px){
+  .otchips{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--g-main);padding:6px 0;margin-bottom:6px}
+  .otchip{appearance:none;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel);color:var(--ink);font:500 .875rem/1.2 var(--f-body);min-height:48px;padding:4px 1px;cursor:pointer;white-space:nowrap;overflow:hidden}
+  .otchip small{display:block;font-size:.8125rem;font-weight:400;color:var(--muted)}
+  .otchip[aria-current="true"]{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+  .otchip[aria-current="true"] small{color:inherit}
+  .otchip.bad:not([aria-current="true"]),.otchip.bad:not([aria-current="true"]) small{color:var(--bad)}
+  .otchip.over{outline:3px solid var(--action);outline-offset:-1px;background:var(--action-soft);color:var(--ink)}
+  .board{scroll-snap-type:x mandatory;scrollbar-width:none;margin-right:calc(-1*var(--gutter-r));padding-right:var(--gutter-r)}
+  .board::-webkit-scrollbar{display:none}
+  .lane,.lane.empty{flex:0 0 min(360px,calc(100% - 6px));min-width:0;scroll-snap-align:start}
+}
+@media (max-width:600px){
+  .bar{border:0}.bar .wrap{min-height:0}.bar .mark{display:none}
+  .wide main{padding-block:8px calc(150px + env(safe-area-inset-bottom,0px))}
+  .dayhead{margin-bottom:4px}
+  .daynav{width:100%;justify-content:space-between}
+  .acts{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:9;padding:10px var(--gutter-r) 10px var(--gutter);background:var(--g-main);border-top:1px solid var(--line);gap:8px}
+  .acts .btn{padding:0 14px;white-space:nowrap}
+  .acts .btn--primary{flex:1}
+  .toast.up{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
+}
+
+/* the short form */
+.sub2{font-size:.875rem;color:var(--muted)}
+.fld{margin-bottom:14px}
+.fld textarea{min-height:68px;field-sizing:content}
+.fld .hintrow{margin:8px 0 0}
+.pickfold>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--action);font-weight:500;font-size:.9375rem}
+.pickfold>summary::-webkit-details-marker{display:none}
+.pickfold[open]{border:1px solid var(--line);border-radius:var(--r-md);padding:0 12px 12px;margin-top:8px;background:var(--g-main)}
+.pickfold .bld select{background:var(--panel)}
+.morefold{border:1px solid var(--line);border-radius:var(--r-md);padding:0 14px;margin:4px 0 8px}
+.morefold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0}
+.morefold>summary::-webkit-details-marker{display:none}
+.morefold>summary span{flex:1;min-width:0;font-weight:600}
+.morefold>summary small{display:block;font-weight:400;font-size:.875rem;color:var(--muted);overflow-wrap:anywhere}
+.morefold>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);flex:none;margin:-4px 4px 0 0}
+.morefold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.morefold[open]{padding-bottom:10px}
+.morefold .slotchk{margin:4px 0 6px}
+#formSheet .sheetbody{padding-bottom:0}
+.savebar{position:sticky;bottom:0;border-top:1px solid var(--line);background:var(--panel);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));margin:0;z-index:2}
+.savebar .btn{width:100%}
+.editrow{display:flex;justify-content:space-between;gap:12px}
+.fitout{margin:0 0 16px;padding:12px 14px;border-radius:var(--r-md);background:var(--g-alt)}
+.fitout p:last-child{margin-bottom:0}
+.picklist{display:grid;gap:8px;margin-bottom:18px}
+.picklist .btn{justify-content:flex-start;padding:8px 14px;text-align:left}
+.picklist .btn[aria-pressed="true"]{border-color:var(--action);background:var(--action-soft)}
+@media (max-width:600px){.sheetpanel.short{height:auto;max-height:calc(100% - 40px)}}
+#sendSheet .sheetpanel{width:min(720px,100%)}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the form</a>
+<a class="skip" href="#main">Skip to the list</a>
 <header class="bar">
   <div class="wrap">
     <div class="mark">OT Desk <span>posting</span></div>
@@ -363,121 +425,30 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
 
 <!-- ======== NEXT-DAY LIST ======== -->
 <section id="view-list" role="tabpanel" aria-labelledby="tab-list">
-  <div class="head enter" data-enter>
-    <div>
-      <h1>Tomorrow's OT list</h1>
-      <p>Add the cases, arrange them by OT, then send the list and the implant sheets on WhatsApp.</p>
+  <h1 class="vh">OT list</h1>
+  <div class="dayhead">
+    <div class="daynav">
+      <button type="button" id="dayPrev" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <label class="daypick"><b id="dayName"></b><small id="boardSum"></small><input type="date" id="f-date" aria-label="OT date"></label>
+      <button type="button" id="dayNext" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="datebox">
-      <label for="f-date">OT date</label>
-      <input type="date" id="f-date">
+    <div class="acts" id="acts" hidden>
+      <button class="btn btn--secondary" type="button" id="openWhole">Whole list</button>
+      <button class="btn btn--primary" type="button" id="shareMain">Share list</button>
+      <button class="btn btn--secondary" type="button" id="openSend">More</button>
     </div>
   </div>
-  <div class="toolbar">
-    <button class="btn btn--primary" type="button" id="openAdd">Add case</button>
-    <button class="btn btn--secondary" type="button" id="openPaste">Paste fit case</button>
-  </div>
-  <div class="card out" id="picCard">
-    <h2>Picture for WhatsApp</h2>
-    <div class="opts">
-      <div class="seg" role="group" aria-label="Sheet to make">
-        <button type="button" id="v-full" aria-pressed="true">Full OT list</button>
-        <button type="button" id="v-imp" aria-pressed="false">Implant companies</button>
-      </div>
-      <div id="coPickWrap" class="opt" hidden>
-        <label for="coPick" style="margin:0">Company</label>
-        <select id="coPick"></select>
-      </div>
-      <label id="hideWrap" class="opt" hidden><input type="checkbox" class="sw" id="hideNames"> Initials only for patients</label>
-      <div id="hlWrap" class="opt"><label for="hlPick" style="margin:0">Highlight anaesthetist</label><select id="hlPick"></select></div>
-    </div>
-    <div class="stage"><canvas id="sheet" width="10" height="10" role="button" tabindex="0" aria-label="OT sheet. Open full screen to zoom"></canvas></div>
-    <p class="hint">Tap the picture to open it full screen. Pinch, or use + and −, to zoom in and show it.</p>
-    <div id="sendRow" class="sendrow"></div>
-    <div class="btn-row">
-      <button class="btn btn--primary" type="button" id="shareImg">Share picture</button>
-      <button class="btn btn--secondary" type="button" id="dlImg">Download picture</button>
-      <button class="link" type="button" id="copyImg">Copy picture</button>
-      <button class="link" type="button" id="copyTxt">Copy as text</button>
-    </div>
-    <div id="imgOut"></div>
-    <p class="hint">Share picture opens your phone's share sheet, so you can pick the WhatsApp group. On a computer it downloads the picture.</p>
-  </div>
-  <details class="card listcard fold" id="boardCard">
-    <summary><span><h2>Arrange and edit cases</h2><small id="boardSum"></small></span></summary>
-    <p class="hint" style="margin:0 0 14px">Cases on <b id="listDate"></b>. Tap a case to edit it. Drag the ⋮⋮ handle onto another case to swap their slots, or onto another OT to move it. End times and overlap warnings show only here, never in the picture.</p>
-    <div id="caseList" class="board"></div>
-    <p class="hint" id="listNote"></p>
-  </details>
+  <div class="otchips" id="otChips" role="group" aria-label="Go to an OT"></div>
+  <div class="alerts" id="alerts"></div>
+  <div id="caseList" class="board"></div>
 </section>
-
-<div class="sheetwrap" id="formSheet" hidden>
-  <div class="scrim" id="sheetScrim"></div>
-  <div class="sheetpanel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="formTitle">
-    <div class="sheethead" id="sheetHead"><span class="grabber" aria-hidden="true"></span><h2 id="formTitle">Add a case</h2><button type="button" class="link" id="sheetClose">Close</button></div>
-    <div class="sheetbody" id="sheetBody">
-      <details class="fitcard" id="fitCard">
-        <summary>Paste a fit-case message</summary>
-        <p class="sub">Copy a message from the FIT CASES group and paste it here. The form below fills in by itself.</p>
-        <label for="fitPaste">Message</label>
-        <div class="pastebox"><textarea id="fitPaste" rows="4" placeholder="Mr Reji Chacko&#10;52/M&#10;Right proximal humerus fracture&#10;Hb 12.2&#10;DM, HbA1c 7.7&#10;Claim"></textarea><button type="button" class="pastex" id="fitX" aria-label="Clear the pasted message" hidden>×</button></div>
-        <div class="btn-row"><button type="button" class="btn btn--secondary" id="fitRead">Fill the form</button></div>
-        <div id="fitOut" class="fitout" aria-live="polite"></div>
-      </details>
-      <form class="formbody" id="caseForm" autocomplete="off">
-        <div class="fr ottime">
-          <div><label for="c-ot">OT</label><select id="c-ot"></select></div>
-          <div><label for="c-time">Time</label><div class="tsel"><input type="hidden" id="c-time"></div></div>
-        </div>
-        <label class="slotchk" for="c-slot"><input type="checkbox" class="sw" id="c-slot"> Keep this as an empty slot, to fill later</label>
-        <div class="hintrow" id="h-ot"></div>
-        <div class="hintrow" id="h-slot"></div>
-        <div class="fr t1"><div><label for="c-name">Patient name</label><input id="c-name" required placeholder="Mr Suresh Nair"></div></div>
-        <div class="fr t3">
-          <div><label for="c-age">Age</label><input id="c-age" inputmode="numeric" placeholder="52"></div>
-          <div><label for="c-sex">Sex</label><select id="c-sex"><option>M</option><option>F</option></select></div>
-          <div><label for="c-bed">Bed</label><input id="c-bed" placeholder="411"></div>
-        </div>
-
-        <div class="fr t3">
-          <div><label for="c-hb">Hb</label><input id="c-hb" inputmode="decimal" placeholder="12.2"></div>
-          <div class="span2"><label for="c-comorb">Comorbidities</label><input id="c-comorb" placeholder="DM (HbA1c 7.7), HTN"></div>
-        </div>
-        <div class="grp dx"><h3><span class="step">1</span>Diagnosis <small>What is wrong</small></h3><div id="c-dx-mount"></div></div>
-        <div class="grp plan"><h3><span class="step">2</span>Plan <small>What will be done</small></h3><div id="c-plan-mount"></div><div class="hintrow" id="h-plan"></div></div>
-
-        <div class="fr">
-          <div><label for="c-pac">PAC (anaesthetist)</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist></div>
-          <div><label for="c-cons">Outside consultant</label><input id="c-cons" list="cons" placeholder="If any"><datalist id="cons"></datalist></div>
-        </div>
-        <div class="fr t1">
-          <div><label for="c-claim">Claim type</label>
-            <select id="c-claim"><option value="">Not set</option><option value="claim">Claim</option><option value="non">No claim</option><option value="echs">ECHS</option><option value="mediclaim">Mediclaim</option></select></div>
-        </div>
-        <div class="grp imp"><h3>Implants <small>Every set to order, from any company</small></h3>
-          <div id="impRows" class="improws"></div>
-          <div class="hintrow" id="h-brand"></div>
-          <button type="button" class="link" id="impAdd">+ Add another implant</button>
-          <datalist id="cos"></datalist><datalist id="sets"></datalist>
-        </div>
-        <div class="fr t1"><div><label for="c-blood">Blood or special note</label><input id="c-blood" placeholder="1 PRBC arranged"><div class="hintrow" id="h-blood"></div></div></div>
-        <div class="btn-row">
-          <button class="btn btn--primary" type="submit" id="saveBtn">Add case</button>
-          <button class="btn btn--secondary" type="button" id="cancelBtn" hidden>Cancel edit</button>
-          <button class="link" type="button" id="dupBtn" hidden>Copy as a new case</button>
-          <button class="link link--danger" type="button" id="delBtn" hidden>Delete case</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
 
 <!-- ======== CONTACTS ======== -->
 <section id="view-contacts" role="tabpanel" aria-labelledby="tab-contacts" hidden>
   <div class="head enter">
     <div>
       <h1>WhatsApp numbers</h1>
-      <p>Save the numbers of the implant company staff and the anaesthetists. The WhatsApp buttons under the picture then open a chat with the message already written.</p>
+      <p>Save the numbers of the implant company staff and the anaesthetists. The WhatsApp buttons under More on the list then open a chat with the message already written.</p>
     </div>
   </div>
   <div class="layout">
@@ -548,8 +519,125 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
 </section>
 
 </main>
+
+<!-- ======== CASE FORM ======== -->
+<div class="sheetwrap" id="formSheet" hidden>
+  <div class="scrim"></div>
+  <div class="sheetpanel" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="sheethead"><span class="grabber" aria-hidden="true"></span><h2 id="formTitle">Add a case</h2><button type="button" class="link sheetclose">Close</button></div>
+    <div class="sheetbody" id="sheetBody">
+      <details class="fitcard" id="fitCard">
+        <summary>Paste a WhatsApp message</summary>
+        <div class="pastebox"><textarea id="fitPaste" rows="5" aria-label="WhatsApp message" placeholder="Mr Reji Chacko&#10;52/M, Room 411&#10;Right proximal humerus fracture&#10;Plan: PHILOS plating&#10;Hb 12.2, DM"></textarea><button type="button" class="pastex" id="fitX" aria-label="Clear the pasted message" hidden>×</button></div>
+        <div class="btn-row" style="margin-top:10px"><button type="button" class="btn btn--secondary" id="fitRead">Fill the form</button></div>
+      </details>
+      <div id="fitOut" class="fitout" aria-live="polite"></div>
+      <form class="formbody" id="caseForm" autocomplete="off">
+        <div class="fr ottime">
+          <div><label for="c-ot">OT</label><select id="c-ot"></select></div>
+          <div><label for="c-time">Time</label><div class="tsel"><input type="hidden" id="c-time"></div></div>
+        </div>
+        <div class="hintrow" id="h-ot"></div>
+        <div class="hintrow" id="h-slot"></div>
+        <div class="fr t1"><div><label for="c-name">Patient name</label><input id="c-name" required placeholder="Mr Suresh Nair" autocapitalize="words"></div></div>
+        <div class="fr t3">
+          <div><label for="c-age">Age</label><input id="c-age" inputmode="numeric" placeholder="52"></div>
+          <div><label for="c-sex">Sex</label><select id="c-sex"><option>M</option><option>F</option></select></div>
+          <div><label for="c-bed">Room</label><input id="c-bed" placeholder="411"></div>
+        </div>
+        <div class="fld">
+          <label for="c-dx">Diagnosis</label><textarea id="c-dx" rows="2" placeholder="Right distal radius fracture"></textarea>
+          <details class="pickfold" id="dxFold"><summary>Pick from a list</summary><div id="c-dx-mount"></div></details>
+        </div>
+        <div class="fld">
+          <label for="c-plan">Plan</label><textarea id="c-plan" rows="2" placeholder="ORIF with volar plate"></textarea>
+          <div class="hintrow" id="h-plan"></div>
+          <details class="pickfold" id="planFold"><summary>Pick from a list</summary><div id="c-plan-mount"></div></details>
+        </div>
+        <div class="fld">
+          <label for="c-pac">PAC (anaesthetist)</label><input id="c-pac" list="docs" placeholder="Dr. Prajwal"><datalist id="docs"></datalist>
+          <div class="hintrow" id="h-pac"></div>
+        </div>
+        <details class="morefold" id="moreFold">
+          <summary><span>More<small id="moreSum"></small></span></summary>
+          <div class="fr t3">
+            <div><label for="c-hb">Hb</label><input id="c-hb" inputmode="decimal" placeholder="12.2"></div>
+            <div class="span2"><label for="c-comorb">Comorbidities</label><input id="c-comorb" placeholder="DM (HbA1c 7.7), HTN"></div>
+          </div>
+          <div class="grp imp"><h3>Implants <small>Every set to order, from any company</small></h3>
+            <div id="impRows" class="improws"></div>
+            <div class="hintrow" id="h-brand"></div>
+            <button type="button" class="link" id="impAdd">+ Add another implant</button>
+            <datalist id="cos"></datalist><datalist id="sets"></datalist>
+          </div>
+          <div class="fr">
+            <div><label for="c-claim">Claim type</label>
+              <select id="c-claim"><option value="">Not set</option><option value="claim">Claim</option><option value="non">No claim</option><option value="echs">ECHS</option><option value="mediclaim">Mediclaim</option></select></div>
+            <div><label for="c-cons">Outside consultant</label><input id="c-cons" list="cons" placeholder="If any"><datalist id="cons"></datalist></div>
+          </div>
+          <div class="fr t1"><div><label for="c-blood">Blood or special note</label><input id="c-blood" placeholder="1 PRBC arranged"></div></div>
+          <div class="hintrow" id="h-blood"></div>
+          <label class="slotchk" for="c-slot"><input type="checkbox" class="sw" id="c-slot"> Keep this as an empty slot, to fill later</label>
+        </details>
+        <div class="editrow">
+          <button class="link" type="button" id="dupBtn" hidden>Copy as a new case</button>
+          <button class="link link--danger" type="button" id="delBtn" hidden>Delete case</button>
+        </div>
+        <div class="savebar"><button class="btn btn--primary" type="submit" id="saveBtn">Add case</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ======== CHANGE ONLY THE TIME, OR ONLY THE PAC ======== -->
+<div class="sheetwrap" id="quickSheet" hidden>
+  <div class="scrim"></div>
+  <div class="sheetpanel short" role="dialog" aria-modal="true" aria-labelledby="quickTitle">
+    <div class="sheethead"><span class="grabber" aria-hidden="true"></span><h2 id="quickTitle">Time</h2><button type="button" class="link sheetclose">Close</button></div>
+    <div class="sheetbody">
+      <form id="qTimeBox"><p class="sub2 qwho" style="margin-bottom:12px"></p>
+        <label for="q-time">Start time</label><div class="tsel"><input type="hidden" id="q-time"></div>
+        <div class="hintrow" id="q-hint" style="margin:12px 0 0"></div>
+        <div class="btn-row"><button class="btn btn--primary" type="submit">Save time</button></div></form>
+      <form id="qPacBox"><p class="sub2 qwho" style="margin-bottom:12px"></p>
+        <div class="picklist" id="qPacList"></div>
+        <label for="q-pac">Someone else</label><input id="q-pac" placeholder="Dr. Prajwal" autocapitalize="words">
+        <div class="btn-row"><button class="btn btn--secondary" type="submit">Use this name</button></div></form>
+    </div>
+  </div>
+</div>
+
+<!-- ======== IMPLANT SHEETS, HIGHLIGHTS, OTHER WAYS TO SEND ======== -->
+<div class="sheetwrap" id="sendSheet" hidden>
+  <div class="scrim"></div>
+  <div class="sheetpanel" role="dialog" aria-modal="true" aria-labelledby="sendTitle">
+    <div class="sheethead"><span class="grabber" aria-hidden="true"></span><h2 id="sendTitle">Implant sheets and more</h2><button type="button" class="link sheetclose">Close</button></div>
+    <div class="sheetbody">
+      <div class="opts">
+        <div class="seg" role="group" aria-label="Sheet to make">
+          <button type="button" id="v-full" aria-pressed="true">Full OT list</button>
+          <button type="button" id="v-imp" aria-pressed="false">Implant companies</button>
+        </div>
+        <div id="coPickWrap" class="opt" hidden>
+          <label for="coPick" style="margin:0">Company</label>
+          <select id="coPick"></select>
+        </div>
+        <label id="hideWrap" class="opt" hidden><input type="checkbox" class="sw" id="hideNames"> Initials only for patients</label>
+        <div id="hlWrap" class="opt"><label for="hlPick" style="margin:0">Highlight anaesthetist</label><select id="hlPick"></select></div>
+      </div>
+      <div class="stage"><canvas id="sheet" width="10" height="10" role="button" tabindex="0" aria-label="OT sheet. Open full screen to zoom"></canvas></div>
+      <div id="sendRow" class="sendrow"></div>
+      <div class="btn-row">
+        <button class="btn btn--primary" type="button" id="shareImg">Share picture</button>
+        <button class="btn btn--secondary" type="button" id="dlImg">Download picture</button>
+        <button class="link" type="button" id="copyImg">Copy picture</button>
+        <button class="link" type="button" id="copyTxt">Copy as text</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="OT list picture, full screen">
-  <div class="vbar"><button type="button" id="vOut" aria-label="Zoom out">−</button><button type="button" id="vFit">Fit</button><button type="button" id="vIn" aria-label="Zoom in">+</button><button type="button" id="vClose" class="vclose">Close</button></div>
+  <div class="vbar"><button type="button" id="vOut" aria-label="Zoom out">−</button><button type="button" id="vFit">Fit</button><button type="button" id="vIn" aria-label="Zoom in">+</button><button type="button" id="vShare" class="vclose">Share</button><button type="button" id="vClose">Close</button></div>
   <div id="vScroll" class="vscroll"><img id="vImg" alt="OT list picture" draggable="false"></div>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -559,7 +647,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   var KEY='otdesk.v2';
   var $=function(id){return document.getElementById(id)};
   var OTS=['1','2','3','4','Big OT','Small OT'];
-  function otLabel(v){return !v?'Not allotted':/^\d+$/.test(v)?'OT '+v:v}
+  function otLabel(v){return !v?'OT not set':/^\d+$/.test(v)?'OT '+v:v}
   function otIdx(v){var i=OTS.indexOf(v);return i<0?99:i}
   document.querySelectorAll('#c-ot,#a-ot').forEach(function(s){s.innerHTML=OTS.map(function(o){return '<option value="'+o+'">'+otLabel(o)+'</option>'}).join('')});
   $('a-ot').value='4';$('c-ot').insertAdjacentHTML('afterbegin','<option value="">Not set</option>');$('c-ot').value='';
@@ -580,14 +668,14 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   function uniq(a){return a.filter(function(v,i){return v&&a.indexOf(v)===i})}
   function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
   function lc1(s){return /^[A-Z][a-z]/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s}
-  function toast(t,undo){
-    var el=$('toast');el.innerHTML='';el.appendChild(document.createTextNode(t));
-    if(undo){var b=document.createElement('button');b.type='button';b.className='toast-undo';b.textContent='Undo';b.onclick=function(){undo();el.hidden=true};el.appendChild(b)}
+  function toast(t,undo,label){
+    var el=$('toast');el.innerHTML='';el.classList.toggle('up',!$('acts').hidden&&!$('view-list').hidden);el.appendChild(document.createTextNode(t));
+    if(undo){var b=document.createElement('button');b.type='button';b.className='toast-undo';b.textContent=label||'Undo';b.onclick=function(){undo();el.hidden=true};el.appendChild(b)}
     var was=!el.hidden;el.hidden=false;clearTimeout(toast.t);
-    if(!was&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{opacity:0,transform:'translate(-50%,16px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
+    if(!was&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
     toast.t=setTimeout(function(){
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.hidden=true;return}
-      el.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,16px)'}],{duration:200,easing:'ease-in'}).onfinish=function(){el.hidden=true};
+      el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(16px)'}],{duration:200,easing:'ease-in'}).onfinish=function(){el.hidden=true};
     },undo?6000:2600);
   }
   function fmtTime(t){if(!t)return '';var p=t.split(':'),h=+p[0],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+p[1]+' '+ap}
@@ -597,7 +685,9 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   function patient(c,hide){return (hide?initials(c.name):c.name)+(c.age?' '+c.age+'/'+c.sex:'')+(c.bed?' ('+c.bed+')':'')}
   function claimTxt(c){return c==='claim'?'CLAIM':c==='non'?'NO CLAIM':c==='echs'?'ECHS':c==='mediclaim'?'MEDICLAIM':'CLAIM NOT SET'}
   function claimCls(c){return c==='non'?'non':c?'claim':'unset'}
-  function dayCases(){return S.cases.filter(function(c){return c.date===S.date}).sort(function(a,b){return (otIdx(a.ot)-otIdx(b.ot))||a.time.localeCompare(b.time)})}
+  function dayCases(){return S.cases.filter(function(c){return c.date===S.date}).sort(function(a,b){return (otIdx(a.ot)-otIdx(b.ot))||(a.time||'99').localeCompare(b.time||'99')})}
+  /* every OT that has a case, with 'OT not set' last: a case must never drop out of what is sent */
+  function usedOts(cs){return cs.map(function(c){return c.ot||''}).filter(function(o,i,a){return a.indexOf(o)===i}).sort(function(a,b){return otIdx(a)-otIdx(b)})}
   function fill(id,arr){$(id).innerHTML=arr.map(function(d){return '<option value="'+esc(d)+'">'}).join('')}
   function remember(){
     S.docs=uniq(S.docs.concat(S.cases.map(function(c){return c.pac})));
@@ -696,7 +786,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
 
   /* ---------- the pickers: each choice sets the options of the next ---------- */
   function opts(arr,ph){return '<option value="">'+ph+'</option>'+arr.map(function(o){return '<option value="'+esc(o.v)+'">'+esc(o.t)+'</option>'}).join('')}
-  function Picker(host,mode,onChange,onAdd){
+  function Picker(host,mode,onChange,onAdd,sink){
     var me=this;me.items=[];me.mode=mode;
     var dx=mode==='dx';
     host.innerHTML='<div class="bld">'+
@@ -705,8 +795,8 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
       '<label>'+(dx?'Part':'Procedure')+'<select class="b-2" disabled></select></label>'+
       '<label>'+(dx?'Condition':'With')+'<select class="b-3" disabled></select></label></div>'+
       '<div class="btn-row" style="margin-top:12px"><button type="button" class="btn btn--secondary b-add" disabled>'+(dx?'Add diagnosis':'Add procedure')+'</button></div>'+
-      '<ul class="chips"></ul>'+
-      '<div class="own"><input class="b-own" placeholder="Or type your own, then press Add" aria-label="Type your own '+(dx?'diagnosis':'procedure')+'"><button type="button" class="link b-ownadd">Add</button></div>';
+      (sink?'':'<ul class="chips"></ul>'+
+      '<div class="own"><input class="b-own" placeholder="Or type your own, then press Add" aria-label="Type your own '+(dx?'diagnosis':'procedure')+'"><button type="button" class="link b-ownadd">Add</button></div>');
     var q=function(s){return host.querySelector(s)};
     var sSide=q('.b-side'),s1=q('.b-1'),s2=q('.b-2'),s3=q('.b-3'),add=q('.b-add'),chips=q('.chips'),own=q('.b-own');
     function groupsHtml(items,valFn,labFn,ph){
@@ -748,7 +838,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
       onChange&&onChange();
     }
     function reset(){sSide.value='';s1.value='';s2.dataset.b='';s3.dataset.b='';refresh()}
-    function push(text,meta){me.items.push({t:text,m:meta||null});render()}
+    function push(text,meta){if(sink){sink(text,meta);return}me.items.push({t:text,m:meta||null});render()}
     add.addEventListener('click',function(){
       var x=cur(),t,meta;
       if(dx){var p=x.parts&&x.parts.filter(function(y){return y.l===s2.value})[0]||null;t=dxText(sSide.value,x,p,s3.value);meta={side:sSide.value,key:x.n+'|'+(p?p.l:'')};}
@@ -757,9 +847,10 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
       if(dx&&onAdd)onAdd(meta);
     });
     function ownAdd(){var v=own.value.trim();if(!v)return;push(cap(v));own.value=''}
-    q('.b-ownadd').addEventListener('click',ownAdd);
+    me.clear=reset;
+    if(!sink){q('.b-ownadd').addEventListener('click',ownAdd);
     own.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();ownAdd()}});
-    chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;me.items.splice(+b.dataset.i,1);render()});
+    chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;me.items.splice(+b.dataset.i,1);render()});}
     me.get=function(){return me.items.map(function(x){return x.t})};
     me.set=function(arr,metas){me.items=(arr||[]).map(function(t,i){return {t:t,m:(metas&&metas[i])||null}});reset();render()};
     me.preload=function(meta){   // the plan picker follows the last diagnosis added
@@ -793,7 +884,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     });
     show('');
   }
-  TimeSel('c-time');TimeSel('a-time');
+  TimeSel('c-time');TimeSel('a-time');TimeSel('q-time');
 
 
   /* ---------- implants: any number per case, each main or backup ---------- */
@@ -819,56 +910,68 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   }
 
 
-  /* ---------- the case form lives in a sheet: up from the bottom on a phone, in from the right on a computer ---------- */
-  var phoneQ=window.matchMedia('(max-width: 600px)');
+  /* ---------- sheets: up from the bottom on a phone, in from the right on a computer ---------- */
+  var phoneQ=window.matchMedia('(max-width: 600px)'),openSheets=[];
+  function lockPage(){   /* what is behind an open sheet neither scrolls nor takes focus */
+    var on=!!openSheets.length||!$('viewer').hidden;document.body.style.overflow=on?'hidden':'';
+    document.querySelectorAll('main,.bar').forEach(function(el){el.inert=on});
+  }
   function sheetFrom(){return phoneQ.matches?'translateY(100%)':'translateX(100%)'}
-  function openSheet(mode){
-    if(mode==='add'||mode==='paste')resetForm();
-    var w=$('formSheet');var wasOpen=!w.hidden;w.hidden=false;document.body.style.overflow='hidden';
-    $('fitCard').open=(mode==='paste');
-    if(!wasOpen){$('sheetBody').scrollTop=0;
-      if(!RM.matches){$('sheetPanel').animate([{transform:sheetFrom()},{transform:'none'}],{duration:420,easing:SETTLE});$('sheetScrim').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'})}}
-    setTimeout(function(){(mode==='paste'?$('fitPaste'):mode==='edit'?$('sheetClose'):$('c-name')).focus({preventScroll:true})},RM.matches?0:120);
-  }
-  function closeSheet(fromY){
-    var w=$('formSheet');if(w.hidden)return;
-    function done(){w.hidden=true;document.body.style.overflow='';$('sheetPanel').style.transform='';if(editing){resetForm();renderList()}}
-    if(RM.matches){done();return}
-    var start=fromY!=null?'translateY('+fromY+'px)':'none';
-    $('sheetPanel').animate([{transform:start},{transform:sheetFrom()}],{duration:300,easing:'cubic-bezier(.4,0,1,1)'}).onfinish=done;
-    $('sheetScrim').animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-in'});
-  }
-  $('openAdd').onclick=function(){openSheet('add')};
-  $('openPaste').onclick=function(){openSheet('paste')};
-  $('sheetClose').onclick=function(){closeSheet()};
-  $('sheetScrim').onclick=function(){closeSheet()};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('formSheet').hidden&&$('viewer').hidden)closeSheet()});
-  /* drag the sheet's top bar down to close it: follows the finger, then uses the release speed to decide */
-  (function(){
-    var h=$('sheetHead'),p=$('sheetPanel'),d=null;
+  function Sheet(id,onDismiss){
+    var me=this,w=$(id),p=w.querySelector('.sheetpanel'),h=w.querySelector('.sheethead'),scrim=w.querySelector('.scrim'),d=null,back=null,closing=false;
+    me.open=function(focusEl){
+      if(closing||!w.hidden)return;
+      back=document.activeElement;w.hidden=false;$('toast').hidden=true;openSheets.push(me);lockPage();w.querySelector('.sheetbody').scrollTop=0;
+      if(!RM.matches){p.animate([{transform:sheetFrom()},{transform:'none'}],{duration:380,easing:SETTLE});scrim.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}
+      (focusEl||w.querySelector('.sheetclose')).focus({preventScroll:true});
+    };
+    me.close=function(fromY){
+      if(w.hidden||closing)return;closing=true;
+      function done(){closing=false;w.hidden=true;p.style.transform='';openSheets=openSheets.filter(function(x){return x!==me});lockPage();if(back&&back.isConnected)back.focus({preventScroll:true})}
+      if(RM.matches){done();return}
+      p.animate([{transform:fromY!=null?'translateY('+fromY+'px)':'none'},{transform:sheetFrom()}],{duration:240,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=function(){done();this.cancel()};
+      scrim.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-in'});
+    };
+    me.dismiss=function(fromY){me.close(fromY);if(onDismiss)onDismiss()};   /* closed by the person, not by saving */
+    w.querySelector('.sheetclose').onclick=function(){me.dismiss()};
+    scrim.onclick=function(){me.dismiss()};
+    /* drag the top bar down to close: follows the finger, then uses the release speed to decide */
     h.addEventListener('pointerdown',function(e){if(!phoneQ.matches||e.target.closest('button'))return;try{h.setPointerCapture(e.pointerId)}catch(x){}d={y:e.clientY,hist:[{y:e.clientY,t:performance.now()}],dy:0}});
     h.addEventListener('pointermove',function(e){if(!d)return;var dy=e.clientY-d.y;d.dy=dy<0?-Math.pow(-dy,0.7):dy;p.style.transform='translateY('+d.dy+'px)';var n=performance.now();d.hist.push({y:e.clientY,t:n});while(d.hist.length>2&&n-d.hist[0].t>90)d.hist.shift()});
     function up(){
       if(!d)return;var a=d.hist[0],b=d.hist[d.hist.length-1],v=(b.t>a.t)?(b.y-a.y)/(b.t-a.t)*1000:0,dy=d.dy;d=null;
-      var projected=dy+(v/1000)*0.998/(1-0.998);
-      if(projected>p.offsetHeight*0.35){closeSheet(dy);return}
+      if(dy+(v/1000)*0.998/(1-0.998)>p.offsetHeight*0.35){me.dismiss(dy);return}
       p.style.transform='';if(!RM.matches)p.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:380,easing:SETTLE});
     }
     h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
-  })();
+  }
+  var formS=new Sheet('formSheet',function(){if(formState()!==formWas)toast(editing?'Changes not saved':'Case not added',function(){formS.open()},'Open again')});
+  var quickS=new Sheet('quickSheet');
+  var sendS=new Sheet('sendSheet',function(){hlName='';$('hlPick').value='';setView('full')});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('viewer').hidden&&openSheets.length)openSheets[openSheets.length-1].dismiss()});
 
   /* ---------- tabs ---------- */
   function showTab(w){
-    ['list','add','contacts'].forEach(function(n){$('view-'+n).hidden=n!==w;$('tab-'+n).setAttribute('aria-selected',n===w)});
+    ['list','add','contacts'].forEach(function(n){$('view-'+n).hidden=n!==w;$('tab-'+n).setAttribute('aria-selected',n===w)});document.body.classList.toggle('wide',w==='list');
     try{sessionStorage.setItem('otdesk.tab',w)}catch(e){}
   }
-  $('tab-list').onclick=function(){showTab('list')};
+  $('tab-list').onclick=function(){showTab('list');goLane(curOt)};
   $('tab-add').onclick=function(){showTab('add')};
   $('tab-contacts').onclick=function(){showTab('contacts')};
 
   /* ---------- case form and list ---------- */
-  var dxP=new Picker($('c-dx-mount'),'dx',function(){renderHints()},function(m){planP.preload(m)});
-  var planP=new Picker($('c-plan-mount'),'plan',function(){renderHints()},null);
+  /* diagnosis and plan are plain text. The pickers only write into them. */
+  var picked=[],formWas='',addOt=null,sexSet=false,slotFill=false;
+  function addText(id,t){var el=$(id),v=el.value.trim().replace(/\s*\+$/,'');el.value=v?v+' + '+t:t}
+  function oneLine(id){return $(id).value.split('\n').map(function(x){return x.trim().replace(/^\+\s*|\s*\+$/g,'')}).filter(Boolean).join(' + ')}
+  var planP=new Picker($('c-plan-mount'),'plan',null,null,function(t){addText('c-plan',t);renderHints()});
+  var dxP=new Picker($('c-dx-mount'),'dx',null,function(m){planP.preload(m)},function(t,m){picked.push({t:t,m:m});addText('c-dx',t);renderHints()});
+  function dxSites(){   /* bones named in the diagnosis: from the picker when it was used, otherwise read from the words */
+    var txt=oneLine('c-dx'),out=picked.filter(function(x){return txt.indexOf(x.t)>-1}).map(function(x){return x.m});
+    txt.split(' + ').forEach(function(seg){if(/\bs\/p\b/i.test(seg))return;var g=guess(seg);if(g.key&&!out.some(function(m){return m.key===g.key}))out.push(g)});
+    return out;
+  }
+  $('planFold').addEventListener('toggle',function(){if(this.open){var m=dxSites()[0];if(m)planP.preload(m)}});
 
   /* ---------- usual patterns from OT_list_patterns.xlsx: suggestions only, always editable ---------- */
   var PAT=[
@@ -888,9 +991,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   ];
   function val(v,a){return typeof v==='function'?v(a):v}
   function hintInfo(){
-    var keys=[],txt=dxP.get().concat(planP.get()).join(' ');
-    dxP.items.concat(planP.items).forEach(function(i){if(i.m&&i.m.key)keys.push(i.m.key)});
-    return {keys:keys,txt:txt,age:parseInt($('c-age').value,10)||0};
+    return {keys:dxSites().map(function(m){return m.key}),txt:(oneLine('c-dx')+' '+oneLine('c-plan')).trim(),age:parseInt($('c-age').value,10)||0};
   }
   function hasKey(info,re){return info.keys.some(function(k){return re.test(k)})}
   function bloodRule(i){
@@ -930,102 +1031,148 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   var INFECTED=/debridement|wound wash|\bWW\b|\bWD\b|osteomyelitis|infected|sequestrectomy|saucerisation|bed sore|abscess/i;
   function gapFor(t){for(var i=0;i<GAPS.length;i++){if(GAPS[i][0].test(t))return {min:GAPS[i][1],max:GAPS[i][2],label:GAPS[i][3]}}return null}
   function caseText(c){return (c.plan||'')+' '+(c.dx||'')}
+  function gapOf(plan,dx){   /* 'S/P ...' is an old operation: it must not set the length of today's */
+    var old=/\bs\/p\b/i.test(dx||'');return (old?gapFor(plan||''):null)||gapFor((plan||'')+' '+(dx||''));
+  }
   function tmin(t){var p=t.split(':');return (+p[0])*60+(+p[1])}
   function hhmm(m){m=Math.round(m/5)*5;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
   function dur(m){return m<60?m+' min':(Math.round(m/6)/10)+' h'}
   function gapTxt(g){if(g.min===g.max)return dur(g.min);if(g.min>=60)return (Math.round(g.min/6)/10)+'–'+dur(g.max);return dur(g.min)+'–'+dur(g.max)}
+  /* redraw a row of suggestions only when it differs, so a button never vanishes under the finger that is pressing it */
+  function put(id,h){var el=$(id);if(el.put!==h){el.put=h;el.innerHTML=h}}
   function renderSlot(){
-    var el=$('h-slot'),ot=$('c-ot').value,t=$('c-time').value,out=[];
-    if(!ot){el.innerHTML='';return}
+    var ot=$('c-ot').value,t=$('c-time').value,out=[];
+    if(!ot){put('h-slot','');return}
     var others=dayCases().filter(function(c){return c.ot===ot&&c.id!==editing&&c.time}).sort(function(a,b){return a.time.localeCompare(b.time)});
-    var mine=hintInfo().txt,myGap=gapFor(mine),lbl=otLabel(ot);
+    var mine=hintInfo().txt,myGap=gapOf(oneLine('c-plan'),oneLine('c-dx')),lbl=otLabel(ot);
     if(!t){
-      var last=others[others.length-1],g=last&&gapFor(caseText(last));
+      var last=others[others.length-1],g=last&&gapOf(last.plan,last.dx);
       if(last&&g)out.push('<span class="hl">Next slot in '+esc(lbl)+'</span>'+btn('data-settime="'+hhmm(tmin(last.time)+g.min)+'"','Use '+fmtTime(hhmm(tmin(last.time)+g.min)))+'<span class="hn">after '+esc(g.label)+' at '+esc(fmtTime(last.time))+', usually '+gapTxt(g)+'</span>');
     }else{
       var prev=others.filter(function(c){return c.time<=t}).pop(),nxt=others.filter(function(c){return c.time>t})[0];
-      var pg=prev&&gapFor(caseText(prev));
+      var pg=prev&&gapOf(prev.plan,prev.dx);
       if(pg&&tmin(t)<tmin(prev.time)+pg.min){var at=hhmm(tmin(prev.time)+pg.min);out.push('<span class="warn">'+esc(lbl)+': '+esc(pg.label)+' at '+esc(fmtTime(prev.time))+' usually takes '+gapTxt(pg)+', so the next case starts about '+esc(fmtTime(at))+'.</span>'+btn('data-settime="'+at+'"','Move to '+fmtTime(at)));}
       if(myGap&&nxt&&tmin(t)+myGap.min>tmin(nxt.time))out.push('<span class="warn">This case usually takes '+gapTxt(myGap)+', but the next case in '+esc(lbl)+' starts at '+esc(fmtTime(nxt.time))+'.</span>');
       var inf=INFECTED.test(mine);
       if(inf&&others.some(function(c){return c.time>t&&!INFECTED.test(caseText(c))}))out.push('<span class="warn">Infected cases go last. A clean case is listed after this time in '+esc(lbl)+'.</span>');
       if(!inf&&others.some(function(c){return c.time<t&&INFECTED.test(caseText(c))}))out.push('<span class="warn">A clean case should come before the infected case already in '+esc(lbl)+'.</span>');
     }
-    el.innerHTML=out.join('');
+    put('h-slot',out.join(''));
   }
   function btn(attrs,txt){return '<button type="button" class="pick" '+attrs+'>'+esc(txt)+'</button>'}
   function renderHints(){
     var i=hintInfo(),pat=null,site=null,meta=null;
-    dxP.items.forEach(function(it){if(!pat&&it.m&&it.m.key){var p=PAT.filter(function(x){return x.m.test(it.m.key)})[0];if(p){pat=p;meta=it.m;site=SITES.filter(function(s){return s.key===it.m.key})[0]}}});
-    var hp=$('h-plan'),hb=$('h-brand'),ho=$('h-ot'),hd=$('h-blood');
-    var plans=pat?val(pat.plans,i.age):[];
-    var have=planP.get();
-    if(!have.length)i.txt+=' '+plans.join(' ');
-    var offered=plans.map(function(ph){return cap([meta.side,site.k==='spine'?site.text:site.text,ph].filter(Boolean).join(' '))}).filter(function(t){return have.indexOf(t)<0});
-    hp.innerHTML=offered.length?'<span class="hl">Usual plan</span>'+offered.map(function(t){return btn('data-plan="'+esc(t)+'"',t)}).join(''):'';
+    dxSites().forEach(function(m){if(!pat){var p=PAT.filter(function(x){return x.m.test(m.key)})[0];if(p){pat=p;meta=m;site=SITES.filter(function(s){return s.key===m.key})[0]}}});
+    var plans=pat?val(pat.plans,i.age):[],none=!oneLine('c-plan');
+    if(none)i.txt+=' '+plans.join(' ');
+    var offered=none?plans.map(function(ph){return cap([meta.side,site.text,ph].filter(Boolean).join(' '))}):[];
+    put('h-plan',offered.length?'<span class="hl">Usual plan</span>'+offered.map(function(t){return btn('data-plan="'+esc(t)+'"',t)}).join(''):'');
     var brands=pat?val(pat.brands,i.age):[];
-    hb.innerHTML=brands.length&&!impGet().some(function(i){return i.company})?'<span class="hl">Usual brand</span>'+brands.map(function(b){return btn('data-brand="'+esc(b)+'"',b)}).join('')+(pat.note?'<span class="hn">'+esc(pat.note)+'</span>':''):'';
+    put('h-brand',brands.length&&!impGet().some(function(i){return i.company})?'<span class="hl">Usual brand</span>'+brands.map(function(b){return btn('data-brand="'+esc(b)+'"',b)}).join('')+(pat.note?'<span class="hn">'+esc(pat.note)+'</span>':''):'');
     var bl=bloodRule(i);
-    hd.innerHTML=bl&&$('c-blood').value.trim()===''?'<span class="hl">Usual</span>'+btn('data-blood="'+esc(bl)+'"',bl):'';
-    var ot=otRule(i);
-    renderSlot();
-    ho.innerHTML=ot?'<span class="hl">Usual</span>'+btn('data-ot="'+ot.ot+'" data-time="'+ot.time+'"',ot.label):'';
+    put('h-blood',bl&&$('c-blood').value.trim()===''?'<span class="hl">Usual</span>'+btn('data-blood="'+esc(bl)+'"',bl):'');
+    var ot=$('c-ot').value?null:otRule(i);   /* a case added from a column already has its OT */
+    renderSlot();renderPac();renderMore();
+    put('h-ot',ot?'<span class="hl">Usual</span>'+btn('data-ot="'+ot.ot+'" data-time="'+ot.time+'"',ot.label):'');
+  }
+  function renderPac(){
+    var cur=normName($('c-pac').value);
+    put('h-pac',S.docs.filter(function(d){return normName(d)!==cur}).slice(0,6).map(function(d){return btn('data-pac="'+esc(d)+'"',d)}).join(''));
+  }
+  function renderMore(){   /* what is already filled in stays readable while More is closed */
+    var im=impGet(),g=function(k){return $('c-'+k).value.trim()};
+    var t=[$('c-slot').checked?'Empty slot':'',g('hb')?'Hb '+g('hb'):'',g('comorb'),im.map(function(i){return (i.company||i.set)+(i.backup?' (backup)':'')}).join(', '),g('claim')?cap(claimTxt(g('claim')).toLowerCase()).replace(/^Echs$/,'ECHS'):'',g('cons'),g('blood')].filter(Boolean).join(' · ');
+    $('moreSum').textContent=t||'Hb, implants, claim, consultant, blood';
   }
   $('caseForm').addEventListener('click',function(e){
     var b=e.target.closest('.pick');if(!b)return;
-    if(b.dataset.plan){planP.items.push({t:b.dataset.plan,m:null});planP.set(planP.get());}
+    if(b.dataset.plan){addText('c-plan',b.dataset.plan);}
+    else if(b.dataset.pac){$('c-pac').value=b.dataset.pac;}
     else if(b.dataset.brand){var first=$('impRows').querySelector('.i-co');if(!first||first.value.trim()){$('impRows').insertAdjacentHTML('beforeend',impRowHtml({}));first=$('impRows').lastElementChild.querySelector('.i-co')}first.value=b.dataset.brand;}
     else if(b.dataset.blood){$('c-blood').value=b.dataset.blood;}
     else if(b.dataset.settime){$('c-time').value=b.dataset.settime;}
     else if(b.dataset.ot){$('c-ot').value=b.dataset.ot;if(b.dataset.time)$('c-time').value=b.dataset.time;}
     renderHints();
   });
-  ['c-age','c-sex','c-blood'].forEach(function(id){$(id).addEventListener('input',renderHints)});
-  ['c-ot','c-time'].forEach(function(id){$(id).addEventListener('change',renderSlot)});
-  var editing=null,view='full',F=['ot','time','name','age','sex','bed','hb','comorb','pac','cons','claim','blood'];
-  function resetForm(){
-    editing=null;F.forEach(function(k){var el=$('c-'+k);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
-    $('c-slot').checked=false;$('c-name').required=true;impSet([]);
-    dxP.set([]);planP.set([]);renderHints();
-    $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=true;
-  }
-  $('caseForm').addEventListener('submit',function(e){
-    e.preventDefault();var v={};F.forEach(function(k){v[k]=$('c-'+k).value.trim()});
-    var dxs=dxP.get(),pls=planP.get();
-    var rec={ot:v.ot,time:v.time,name:v.name,age:v.age,sex:v.sex,bed:v.bed,hb:v.hb,comorb:v.comorb,dxs:dxs,plans:pls,dx:dxs.join(' + '),plan:pls.join(' + '),pac:v.pac,cons:v.cons,implants:impGet(),claim:v.claim,blood:v.blood,slot:$('c-slot').checked,date:S.date};
-    var mainImp=rec.implants.filter(function(i){return !i.backup})[0]||rec.implants[0]||{};rec.company=mainImp.company||'';rec.set=mainImp.set||'';
-    if(editing){var i=S.cases.findIndex(function(c){return c.id===editing});if(i>-1){rec.id=editing;S.cases[i]=rec}}
-    else{rec.id='c'+Date.now().toString(36);S.cases.push(rec)}
-    var was=editing;save();resetForm();remember();renderAll();closeSheet();
-    var cl=laneInfo(rec.ot).clash[rec.id];
-    toast((was?'Case saved':'Case added')+(cl?'. It overlaps '+cl[0]+' in '+otLabel(rec.ot)+'. Check the time.':''));
+  $('caseForm').addEventListener('input',function(e){
+    var id=e.target.id;
+    if(id==='c-name'){
+      var tt=/^(mr|master|mrs|ms|miss)\b/i.exec(e.target.value);if(tt&&!sexSet)$('c-sex').value=/^(mr|master)$/i.test(tt[1])?'M':'F';   /* Mr and Mrs already say the sex */
+      if(slotFill&&e.target.value.trim()){slotFill=false;$('c-slot').checked=false;$('c-name').required=true}   /* naming a patient fills the slot */
+    }
+    renderHints();
   });
-  $('c-slot').onchange=function(){$('c-name').required=!this.checked};
-  $('cancelBtn').onclick=function(){closeSheet()};
-  $('delBtn').onclick=function(){if(!editing)return;var before=snapshot();S.cases=S.cases.filter(function(c){return c.id!==editing});save();closeSheet();renderAll();toast('Case deleted',function(){restore(before)})};
+  $('caseForm').addEventListener('change',function(e){if(e.target.id==='c-sex')sexSet=true;if(e.target.id==='c-slot')$('c-name').required=!e.target.checked;renderHints()});
+  var editing=null,view='full',F=['ot','time','name','age','sex','bed','dx','plan','hb','comorb','pac','cons','claim','blood'];
+  function formState(){return JSON.stringify([F.map(function(k){return $('c-'+k).value}),impGet(),$('c-slot').checked])}
+  function formMode(){
+    var ot=$('c-ot').value;
+    $('formTitle').textContent=!editing?(ot?'Add case to '+otLabel(ot):'Add a case'):slotFill?'Fill the empty slot':'Edit case';
+    $('saveBtn').textContent=editing&&!slotFill?'Save changes':'Add case';
+    $('dupBtn').hidden=!editing||slotFill;$('delBtn').hidden=!editing;$('delBtn').textContent=slotFill?'Remove this slot':'Delete case';
+    $('fitCard').hidden=!!editing&&!slotFill;
+  }
+  function resetForm(){
+    editing=null;sexSet=false;slotFill=false;picked=[];
+    F.forEach(function(k){var el=$('c-'+k);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''});
+    $('c-slot').checked=false;$('c-name').required=true;impSet([]);dxP.clear();planP.clear();
+    ['dxFold','planFold','moreFold','fitCard'].forEach(function(id){$(id).open=false});
+    renderHints();formMode();
+  }
+  function clearPaste(){$('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[];fitXShow()}
+  function openAdd(ot){
+    resetForm();clearPaste();addOt=ot;$('c-ot').value=ot;$('c-time').value=nextFree(ot,null);
+    renderHints();formMode();formWas=formState();formS.open($('c-name'));
+  }
+  function openPaste(ot){
+    /* ask for the clipboard first, while the tap still counts; if that is refused the box is there to paste into */
+    var clip=null;try{clip=navigator.clipboard&&navigator.clipboard.readText&&navigator.clipboard.readText()}catch(x){}
+    resetForm();clearPaste();addOt=ot;$('c-ot').value=ot;$('c-time').value=nextFree(ot,null);
+    renderHints();formMode();formWas=formState();$('fitCard').open=true;formS.open(clip?null:$('fitPaste'));
+    function byHand(){if(!$('formSheet').hidden&&!$('fitPaste').value)$('fitPaste').focus({preventScroll:true})}
+    if(clip)clip.then(function(t){
+      if($('formSheet').hidden||editing||$('fitPaste').value||$('c-name').value)return;
+      if(!t||!parseFit(t).length){byHand();return}
+      $('fitPaste').value=t;fitXShow();readFit();
+    },byHand);
+  }
+  function openCase(id){
+    var c=S.cases.find(function(x){return x.id===id});if(!c)return;
+    resetForm();clearPaste();editing=c.id;addOt=c.ot;slotFill=!!c.slot;sexSet=!c.slot;
+    F.forEach(function(k){$('c-'+k).value=c[k]||''});if(!c.sex)$('c-sex').value='M';
+    impSet(impls(c));$('c-slot').checked=!!c.slot;$('c-name').required=!c.slot;
+    renderHints();formMode();formWas=formState();formS.open(c.slot?$('c-name'):null);
+  }
+  function clashNote(c){var cl=laneInfo(c.ot).clash[c.id];return cl?'. It overlaps '+cl[0]+' in '+otLabel(c.ot)+'. Check the time.':''}
+  $('caseForm').addEventListener('submit',function(e){
+    e.preventDefault();var v={},before=snapshot();F.forEach(function(k){v[k]=$('c-'+k).value.trim()});
+    v.dx=oneLine('c-dx');v.plan=oneLine('c-plan');
+    var rec=Object.assign({date:S.date,dxs:v.dx?[v.dx]:[],plans:v.plan?[v.plan]:[],implants:impGet(),slot:$('c-slot').checked},v);
+    var mainImp=rec.implants.filter(function(i){return !i.backup})[0]||rec.implants[0]||{};rec.company=mainImp.company||'';rec.set=mainImp.set||'';
+    var i=editing?S.cases.findIndex(function(c){return c.id===editing}):-1,was=i>-1&&!slotFill&&!S.cases[i].slot;
+    if(i>-1){rec.id=editing;S.cases[i]=rec}else{rec.id='c'+Date.now().toString(36);S.cases.push(rec)}
+    save();remember();formS.close();renderAll();goLane(rec.ot,true);
+    toast((was?'Case saved':rec.slot?'Slot kept in '+otLabel(rec.ot):rec.ot?'Added to '+otLabel(rec.ot):'Case added, OT not set')+clashNote(rec),was?null:function(){restore(before)});
+  });
+  $('delBtn').onclick=function(){if(!editing)return;var before=snapshot(),sl=slotFill,id=editing;S.cases=S.cases.filter(function(c){return c.id!==id});save();formS.close();renderAll();toast(sl?'Slot removed':'Case deleted',function(){restore(before)})};
   $('dupBtn').onclick=function(){
-    editing=null;$('c-name').value='';$('c-age').value='';$('c-bed').value='';$('c-time').value='';
-    $('formTitle').textContent='Add a case';$('saveBtn').textContent='Add case';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=true;
-    renderList();$('c-name').focus();toast('Copied. Enter the new patient\'s details.');
+    editing=null;sexSet=false;['name','age','bed'].forEach(function(k){$('c-'+k).value=''});$('c-time').value=nextFree($('c-ot').value,null);
+    formMode();renderHints();$('sheetBody').scrollTop=0;$('c-name').focus();toast('Copied. Enter the new patient\'s details.');
   };
-  $('f-date').onchange=function(){if(!$('f-date').value)return;S.date=$('f-date').value;save();resetForm();renderAll()};
-  $('caseList').onclick=function(e){
-    var b=e.target.closest('.case');if(!b||drag)return;
-    var c=S.cases.find(function(x){return x.id===b.dataset.id});if(!c)return;
-    editing=c.id;
-    $('c-ot').value=c.ot;$('c-time').value=c.time;$('c-name').value=c.name;$('c-age').value=c.age;$('c-sex').value=c.sex;$('c-bed').value=c.bed;$('c-hb').value=c.hb||'';$('c-comorb').value=c.comorb||'';
-    $('c-pac').value=c.pac||'';$('c-cons').value=c.cons||'';impSet(impls(c));$('c-claim').value=c.claim||'';$('c-blood').value=c.blood||'';$('c-slot').checked=!!c.slot;$('c-name').required=!c.slot;
-    dxP.set(c.dxs||(c.dx?[c.dx]:[]));planP.set(c.plans||(c.plan?[c.plan]:[]));renderHints();
-    $('formTitle').textContent='Edit case';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=$('dupBtn').hidden=$('delBtn').hidden=false;
-    renderList();openSheet('edit');
-  };
+  $('c-ot').addEventListener('change',formMode);
+  function setDate(d){S.date=d;curOt=null;save();renderAll();$('caseList').scrollLeft=0}
+  function shiftDay(n){var p=S.date.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n);setDate(iso(d))}
+  $('f-date').onchange=function(){if($('f-date').value)setDate($('f-date').value);else $('f-date').value=S.date};
+  $('f-date').onclick=function(){try{this.showPicker()}catch(x){}};
+  $('dayPrev').onclick=function(){shiftDay(-1)};$('dayNext').onclick=function(){shiftDay(1)};
+
   var START={'1':'06:30','2':'09:00','3':'09:15','4':'14:00','Big OT':'09:00','Small OT':'09:00'};
   function nextFree(ot,except){
     var cs=dayCases().filter(function(c){return c.ot===ot&&c.id!==except&&c.time}).sort(function(a,b){return a.time.localeCompare(b.time)});
     var last=cs[cs.length-1];if(!last)return START[ot]||'';
-    var g=gapFor(caseText(last));return hhmm(tmin(last.time)+(g?g.min:60));
+    var g=gapOf(last.plan,last.dx);return hhmm(tmin(last.time)+(g?g.min:60));
   }
-  function durOf(c){var g=gapFor(caseText(c));return g?g.min:60}
+  function durOf(c){var g=gapOf(c.plan,c.dx);return g?g.min:60}
   function whoOf(c){return c.slot?'the empty slot':(c.name||'a case')}
   function laneInfo(ot){   /* start and likely end of every timed case in one OT, and which ones overlap */
     var items=dayCases().filter(function(c){return c.ot===ot&&c.time}).map(function(c){var st=tmin(c.time);return {c:c,s:st,e:st+durOf(c)}}).sort(function(a,b){return a.s-b.s});
@@ -1034,36 +1181,85 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     var ends={};items.forEach(function(x){ends[x.c.id]=x.e});
     return {items:items,clash:clash,end:items.length?end:null,ends:ends};
   }
+  var GRIP='<svg viewBox="0 0 16 20" aria-hidden="true"><circle cx="5" cy="4" r="1.7"/><circle cx="11" cy="4" r="1.7"/><circle cx="5" cy="10" r="1.7"/><circle cx="11" cy="10" r="1.7"/><circle cx="5" cy="16" r="1.7"/><circle cx="11" cy="16" r="1.7"/></svg>';
   function cardHtml(c,info){
-    var ims=impls(c),chip=ims.length?'<span class="chiprow">'+ims.map(function(i){return '<span class="chip '+(i.backup?'bk':'co')+'">'+esc(i.company||i.set)+(i.backup?' · backup':'')+'</span>'}).join('')+'<span class="chip '+claimCls(c.claim)+'">'+claimTxt(c.claim)+'</span></span>':'';
-    var nm=c.slot?'Empty slot'+(c.name?' · '+c.name:''):patient(c),cl=info.clash[c.id],end=info.ends[c.id];
-    var tm=c.time?fmtTime(c.time).replace(' ',' ')+(end!=null?'<small> to ~'+esc(fmtTime(hhmm(end)))+'</small>':''):'No time';
-    return '<li class="bcard'+(c.slot?' slot':'')+(cl?' clash':'')+'" data-id="'+c.id+'"><span class="grip" aria-hidden="true" title="Drag to move">⋮⋮</span>'+
-      '<button type="button" class="case" data-id="'+c.id+'"'+(c.id===editing?' aria-current="true"':'')+'><span class="ot">'+tm+'</span>'+
-      '<span class="nm">'+esc(nm)+'</span><span>'+chip+'</span><span class="meta">'+esc([c.plan||c.dx,c.pac?'PAC '+c.pac:''].filter(Boolean).join(' · ')||(c.slot?'Tap to fill this slot':''))+'</span>'+
+    var ims=impls(c),cl=info.clash[c.id],end=info.ends[c.id],who=[c.age?c.age+' years/'+(c.sex==='F'?'Female':'Male'):'',c.bed?'Room '+c.bed:''].filter(Boolean).join(' · ');
+    var chips=ims.map(function(i){return '<span class="chip '+(i.backup?'bk':'co')+'">'+esc(i.company||i.set)+(i.backup?' · backup':'')+'</span>'}).join('')+(ims.length||c.claim?'<span class="chip '+claimCls(c.claim)+'">'+claimTxt(c.claim)+'</span>':'');
+    var fit=[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(' · '),nm=c.name||(c.slot?'':'this case');
+    return '<li class="bcard'+(c.slot?' slot':'')+(cl?' clash':'')+'" data-id="'+c.id+'"><div class="ctop">'+
+      '<button type="button" class="ctime'+(c.time?'':' need')+'" data-qtime="'+c.id+'" aria-label="Change time'+(c.time?', now '+fmtTime(c.time):'')+'">'+(c.time?fmtTime(c.time):'Set time')+(end!=null?'<small>to ~'+esc(fmtTime(hhmm(end)))+'</small>':'')+'</button>'+
+      '<button type="button" class="cpac'+(c.pac||c.slot?'':' need')+'" data-qpac="'+c.id+'" aria-label="Change PAC'+(c.pac?', now '+esc(c.pac):'')+'">'+(c.pac?'PAC: '+esc(c.pac):c.slot?'':'Set PAC')+'</button>'+
+      '<span class="grip" aria-hidden="true" title="Drag to move">'+GRIP+'</span></div>'+
+      '<button type="button" class="case" data-id="'+c.id+'"><span class="nm">'+esc(c.slot?'Empty slot'+(c.name?' · '+c.name:''):nm)+(who&&!c.slot?'<small>'+esc(who)+'</small>':'')+'</span>'+
+      (c.dx?'<span><i>Diagnosis:</i> '+esc(c.dx)+'</span>':'')+(c.plan?'<span><i>Plan:</i> '+esc(c.plan)+'</span>':'')+
+      (c.slot&&!c.dx&&!c.plan?'<span class="meta">Tap to fill this slot</span>':'')+
+      (chips?'<span class="chiprow">'+chips+'</span>':'')+(c.cons?'<span class="cons">'+esc(c.cons)+'</span>':'')+(fit?'<span class="meta">'+esc(fit)+'</span>':'')+(c.blood?'<span class="blood">'+esc(c.blood)+'</span>':'')+
       (cl?'<span class="clashmsg">Overlaps '+esc(cl.join(', '))+'</span>':'')+'</button></li>';
   }
+  var curOt=null;
   function renderList(){
-    var cs=dayCases(),nclash=0;
-    $('listDate').textContent=fmtDate(S.date);
-    $('caseList').innerHTML=OTS.concat(['']).map(function(o){
-      var lane=cs.filter(function(c){return c.ot===o});
-      if(o===''&&!lane.length)return '';
-      var info=laneInfo(o),n=lane.filter(function(c){return !c.slot}).length,nc=Object.keys(info.clash).length;nclash+=nc;
-      var sub=lane.length?n+(n===1?' case':' cases')+(info.end!=null?' · done about '+fmtTime(hhmm(info.end)):''):'Drop a case here';
-      return '<div class="lane'+(lane.length?'':' empty')+(nc?' haserr':'')+'" data-ot="'+esc(o)+'"><div class="lane-h"><b>'+esc(otLabel(o))+'</b><span>'+esc(sub)+'</span>'+
-        (nc?'<span class="lane-err">'+nc+' overlapping</span>':'')+
-        (o&&lane.length>1?'<button type="button" class="link" data-ordertimes="'+esc(o)+'">Set times in order</button>':'')+
-        (o?'<button type="button" class="link" data-keepslot="'+esc(o)+'">Keep a slot</button>':'')+'</div>'+
-        (lane.length?'<ul class="cases">'+lane.map(function(c){return cardHtml(c,info)}).join('')+'</ul>':'')+'</div>';
+    var cs=dayCases(),nclash=0,chips='',board=$('caseList'),left=board.scrollLeft;
+    var lanes=OTS.concat(cs.some(function(c){return !c.ot})?['']:[]);
+    if(lanes.indexOf(curOt)<0)curOt=lanes[0];
+    board.innerHTML=lanes.map(function(o){
+      var lane=cs.filter(function(c){return (c.ot||'')===o}),info=laneInfo(o),n=lane.filter(function(c){return !c.slot}).length,nc=Object.keys(info.clash).length,nx=o?nextFree(o,null):'';
+      nclash+=nc;
+      chips+='<button type="button" class="otchip'+(nc||!o?' bad':'')+'" data-ot="'+esc(o)+'" aria-label="'+esc(otLabel(o))+', '+n+(n===1?' case':' cases')+(nc?', '+nc+' overlapping':'')+'">'+esc(o?otLabel(o).replace(/ OT$/,''):'No OT')+'<small>'+(lane.length?n+(nc?' !':''):'–')+'</small></button>';
+      var sub=!lane.length?'':n+(n===1?' case':' cases')+(info.end!=null&&o?' · done ~'+fmtTime(hhmm(info.end)):'');
+      return '<div class="lane'+(lane.length?'':' empty')+(o?'':' unset')+'" data-ot="'+esc(o)+'"><div class="lane-h"><h2>'+esc(otLabel(o))+'</h2><span>'+esc(sub)+'</span></div>'+
+        '<ul class="cases">'+lane.map(function(c){return cardHtml(c,info)}).join('')+'</ul>'+
+        (o?'<button type="button" class="addtile" data-add="'+esc(o)+'"><span>+ Add case</span><small>'+(nx?(lane.length?'next, ~':'from ')+fmtTime(nx):'')+'</small></button>'+
+          '<div class="lane-f"><button type="button" class="link" data-paste="'+esc(o)+'">Paste message</button><button type="button" class="link" data-keepslot="'+esc(o)+'">Keep a slot</button>'+
+          (lane.length>1?'<button type="button" class="link" data-ordertimes="'+esc(o)+'">Set times in order</button>':'')+'</div>'
+          :'<p class="hint" style="margin:0 6px">Tap a case to choose its OT, or drag it by the dots onto an OT.</p>')+'</div>';
     }).join('');
-    var real=cs.filter(function(c){return !c.slot}),miss=real.filter(function(c){return impls(c).length&&!c.claim}).length,slots=cs.length-real.length;
-    var nreal=cs.filter(function(c){return !c.slot}).length;
-    $('boardSum').innerHTML=!cs.length?'No cases yet':esc(nreal+(nreal===1?' case':' cases'))+(nclash?' · <span class="lane-err">'+nclash+' overlapping</span>':'')+' · open to drag, reorder or fix times';
-    $('listNote').textContent=!cs.length?'No cases on this date. Press Add case, or paste a fit-case message.':
-      real.length+(real.length===1?' case':' cases')+(slots?', '+slots+(slots===1?' empty slot':' empty slots'):'')+'. '+
-      (nclash?nclash+' cases overlap. Press Set times in order in that OT, or change a time. ':'')+(miss?miss+' with an implant still need a claim type.':'');
+    $('otChips').innerHTML=chips;board.scrollLeft=left;markLane();
+    var real=cs.filter(function(c){return !c.slot}),miss=real.filter(function(c){return impls(c).length&&!c.claim}).length,noOt=cs.filter(function(c){return !c.ot}).length;
+    var p=S.date.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),rel=S.date===dayOffset(1)?'Tomorrow':S.date===dayOffset(0)?'Today':String(p[0]);
+    $('dayName').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    $('boardSum').textContent=rel+' · '+(real.length?real.length+(real.length===1?' case':' cases'):'no cases yet');
+    $('alerts').innerHTML=(noOt?'<button type="button" data-golane="">'+noOt+(noOt===1?' case has':' cases have')+' no OT yet</button>':'')+(nclash?'<span>'+nclash+' cases overlap</span>':'')+(miss?'<span>'+miss+(miss===1?' implant case needs':' implant cases need')+' a claim type</span>':'');
+    $('acts').hidden=!cs.length;
   }
+  function markLane(){$('otChips').querySelectorAll('.otchip').forEach(function(b){if(b.dataset.ot===curOt)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
+  function laneX(l){var b=$('caseList');return Math.min(l.offsetLeft,b.scrollWidth-b.clientWidth)}
+  var going=0;
+  function goLane(ot,smooth){
+    var b=$('caseList'),l=[].filter.call(b.children,function(x){return x.dataset.ot===(ot||'')})[0];if(!l)return;
+    curOt=ot||'';markLane();going=Date.now()+600;b.scrollTo({left:laneX(l),behavior:smooth&&!RM.matches?'smooth':'auto'});
+  }
+  $('caseList').addEventListener('scroll',function(){
+    if(Date.now()<going||drag)return;
+    var b=this,best=null,bd=1e9;[].forEach.call(b.children,function(l){var d=Math.abs(laneX(l)-b.scrollLeft);if(d<bd){bd=d;best=l}});
+    if(best&&best.dataset.ot!==curOt){curOt=best.dataset.ot;markLane()}
+  },{passive:true});
+  $('otChips').onclick=function(e){var b=e.target.closest('.otchip');if(b)goLane(b.dataset.ot,true)};
+  $('alerts').onclick=function(e){if(e.target.closest('[data-golane]'))goLane('',true)};
+
+  /* change only the time, or only the PAC, straight from the card */
+  var quickId=null;
+  function openQuick(id,what){
+    var c=S.cases.find(function(x){return x.id===id});if(!c)return;quickId=id;
+    $('qTimeBox').hidden=what!=='time';$('qPacBox').hidden=what!=='pac';$('quickTitle').textContent=what==='time'?'Time':'PAC (anaesthetist)';
+    document.querySelectorAll('.qwho').forEach(function(el){el.textContent=(c.slot?'Empty slot':patient(c))+', '+otLabel(c.ot)});
+    if(what==='time'){
+      $('q-time').value=c.time||'';var nx=c.ot?nextFree(c.ot,id):'';
+      $('q-hint').innerHTML=nx&&nx!==c.time?btn('data-t="'+nx+'"',(dayCases().some(function(x){return x.ot===c.ot&&x.id!==id&&x.time})?'After the other cases, ':'Usual start, ')+fmtTime(nx)):'';
+    }else{
+      $('q-pac').value='';$('qPacList').innerHTML=S.docs.map(function(d){return '<button type="button" class="btn btn--secondary" data-doc="'+esc(d)+'" aria-pressed="'+(normName(d)===normName(c.pac))+'">'+esc(d)+'</button>'}).join('');
+    }
+    quickS.open();
+  }
+  function saveQuick(k,v){
+    var c=S.cases.find(function(x){return x.id===quickId});if(!c)return;
+    var before=snapshot();c[k]=v;save();remember();quickS.close();renderAll();
+    toast(k==='time'?(c.name||'Slot')+(v?' at '+fmtTime(v):', no time')+clashNote(c):(c.name||'Slot')+': PAC '+v,function(){restore(before)});
+  }
+  $('q-hint').onclick=function(e){var b=e.target.closest('[data-t]');if(b)$('q-time').value=b.dataset.t};
+  $('qTimeBox').onsubmit=function(e){e.preventDefault();saveQuick('time',$('q-time').value)};
+  $('qPacList').onclick=function(e){var b=e.target.closest('[data-doc]');if(b)saveQuick('pac',b.dataset.doc)};
+  $('qPacBox').onsubmit=function(e){e.preventDefault();var v=$('q-pac').value.trim();if(!v){$('q-pac').focus();return}saveQuick('pac',/^dr\b/i.test(v)?v:'Dr. '+cap(v))};
+
   /* drag and drop: pointer events, so it works with a finger as well as a mouse */
   var drag=null,RM=window.matchMedia('(prefers-reduced-motion: reduce)');
   var SETTLE='cubic-bezier(.22,1,.36,1)';   // close to a critically damped spring, about 0.4 s response
@@ -1080,14 +1276,14 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   function dropCase(id,el,rects){
     var a=S.cases.find(function(c){return c.id===id});if(!a||!el)return false;
     var before=snapshot(),msg='';
-    var card=el.closest('.bcard'),lane=el.closest('.lane');
+    var card=el.closest('.bcard'),lane=el.closest('.lane,.otchip');
     if(card&&card.dataset.id!==id){
       var b=S.cases.find(function(c){return c.id===card.dataset.id});if(!b)return false;
       var o=a.ot,t=a.time;a.ot=b.ot;a.time=b.time;b.ot=o;b.time=t;
       msg=(a.slot?'Empty slot':a.name)+' and '+(b.slot?'the empty slot':b.name)+' swapped';
-    }else if(lane&&lane.dataset.ot!==a.ot){
+    }else if(lane&&lane.dataset.ot!==(a.ot||'')){
       a.ot=lane.dataset.ot;a.time=a.ot?nextFree(a.ot,a.id):a.time;
-      msg=(a.slot?'Empty slot':a.name)+' moved to '+otLabel(a.ot)+(a.time?', '+fmtTime(a.time):'');
+      msg=(a.slot?'Empty slot':a.name)+(a.ot?' moved to '+otLabel(a.ot)+(a.time?', '+fmtTime(a.time):''):' has no OT now');
     }else return false;
     save();renderAll();if(rects)flip(rects);toast(msg,function(){restore(before)});
     return true;
@@ -1098,14 +1294,15 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     var li=g.closest('.bcard'),r=li.getBoundingClientRect(),ghost=li.cloneNode(true);
     ghost.className+=' ghost';ghost.style.width=r.width+'px';ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';document.body.appendChild(ghost);
     li.classList.add('dragging');
-    drag={id:li.dataset.id,li:li,ghost:ghost,dx:e.clientX-r.left,dy:e.clientY-r.top,y:e.clientY,over:null};
+    drag={onChip:false,id:li.dataset.id,li:li,ghost:ghost,dx:e.clientX-r.left,dy:e.clientY-r.top,y:e.clientY,over:null};
     try{g.setPointerCapture(e.pointerId)}catch(x){}
-    drag.timer=setInterval(function(){if(!drag)return;if(drag.y<70)window.scrollBy(0,-14);else if(drag.y>window.innerHeight-70)window.scrollBy(0,14)},30);
+    drag.timer=setInterval(function(){if(!drag)return;if(drag.y<70&&!drag.onChip)window.scrollBy(0,-14);else if(drag.y>window.innerHeight-(phoneQ.matches?160:70))window.scrollBy(0,14)},30);
   });
   document.addEventListener('pointermove',function(e){
     if(!drag)return;e.preventDefault();
     drag.y=e.clientY;drag.ghost.style.left=(e.clientX-drag.dx)+'px';drag.ghost.style.top=(e.clientY-drag.dy)+'px';
-    var el=document.elementFromPoint(e.clientX,e.clientY),t=el&&(el.closest('.bcard:not(.dragging)')||el.closest('.lane'));
+    var el=document.elementFromPoint(e.clientX,e.clientY),t=el&&(el.closest('.otchip')||el.closest('.bcard:not(.dragging)')||el.closest('.lane'));
+    drag.onChip=!!(el&&el.closest('.otchips'));drag.ghost.style.opacity=drag.onChip?'.3':'';   /* see the OT under the card */
     if(drag.over&&drag.over!==t)drag.over.classList.remove('over');
     if(t){t.classList.add('over');drag.over=t}else drag.over=null;
   },{passive:false});
@@ -1121,6 +1318,10 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   }
   document.addEventListener('pointerup',function(e){endDrag(e,false)});
   document.addEventListener('pointercancel',function(e){endDrag(e,true)});
+  $('caseList').addEventListener('click',function(e){
+    if(drag)return;var a=e.target.closest('button');if(!a)return;var ds=a.dataset;
+    if(ds.add!==undefined)openAdd(ds.add);else if(ds.paste!==undefined)openPaste(ds.paste);else if(ds.qtime)openQuick(ds.qtime,'time');else if(ds.qpac)openQuick(ds.qpac,'pac');else if(a.classList.contains('case'))openCase(ds.id);
+  });
   $('caseList').addEventListener('click',function(e){
     var o=e.target.closest('[data-ordertimes]');
     if(o){e.stopPropagation();var ot=o.dataset.ordertimes,before=snapshot(),rects={};
@@ -1202,18 +1403,18 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   }
 
   function layoutFull(ctx,draw,cs,dt){
-    var pad=28,ots=uniq(cs.map(function(c){return c.ot})).sort(function(a,b){return otIdx(a)-otIdx(b)}),n=Math.max(ots.length,1),colW=330;
+    var pad=28,ots=usedOts(cs),n=Math.max(ots.length,1),colW=330;
     var W=Math.max(640,pad*2+n*colW),cw=(W-pad*2)/n,top=pad;
     if(draw){ctx.fillStyle=C.ink;ctx.font=f(600,26);ctx.textBaseline='alphabetic';ctx.fillText('OT list: '+dt,pad,top+26);
       ctx.fillStyle=C.mute;ctx.font=f(400,14);var nreal=cs.filter(function(c){return !c.slot}).length;ctx.fillText('Elective cases · '+nreal+(nreal===1?' case':' cases')+(hlName?' · highlighted: '+hlName+'\'s cases':''),pad,top+50)}
     var ty=top+70,hh=36;
     if(!cs.length){if(draw){ctx.fillStyle=C.mute;ctx.font=f(400,16);ctx.fillText('No cases for this date.',pad,ty+40)}return {w:W,h:ty+90+pad}}
-    var heights=ots.map(function(o,ci){var y=ty+hh,x=pad+ci*cw,k=0;cs.filter(function(c){return c.ot===o}).forEach(function(c){y+=drawCard(ctx,false,c,x,y,cw,k++%2===1)});return y-(ty+hh)});
+    var heights=ots.map(function(o,ci){var y=ty+hh,x=pad+ci*cw,k=0;cs.filter(function(c){return (c.ot||'')===o}).forEach(function(c){y+=drawCard(ctx,false,c,x,y,cw,k++%2===1)});return y-(ty+hh)});
     var maxH=Math.max.apply(null,heights);
     ots.forEach(function(o,ci){
       var x=pad+ci*cw,y=ty;
-      if(draw){ctx.fillStyle=C.head;ctx.fillRect(x,y,cw,hh);ctx.fillStyle=C.headFg;ctx.font=f(600,16);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(otLabel(o),x+cw/2,y+hh/2+1);ctx.textAlign='left'}
-      y+=hh;var k=0;cs.filter(function(c){return c.ot===o}).forEach(function(c){y+=drawCard(ctx,draw,c,x,y,cw,k++%2===1)});
+      if(draw){ctx.fillStyle=o?C.head:C.red;ctx.fillRect(x,y,cw,hh);ctx.fillStyle=C.headFg;ctx.font=f(600,16);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(otLabel(o),x+cw/2,y+hh/2+1);ctx.textAlign='left'}
+      y+=hh;var k=0;cs.filter(function(c){return (c.ot||'')===o}).forEach(function(c){y+=drawCard(ctx,draw,c,x,y,cw,k++%2===1)});
       if(draw&&ci>0){ctx.fillStyle=C.line;ctx.fillRect(x,ty+hh,1,maxH)}
     });
     if(draw){ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.strokeRect(pad+.5,ty+.5,W-pad*2-1,hh+maxH-1)}
@@ -1285,7 +1486,10 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     view=v;$('v-full').setAttribute('aria-pressed',v==='full');$('v-imp').setAttribute('aria-pressed',v==='imp');
     $('coPickWrap').hidden=$('hideWrap').hidden=(v!=='imp');$('hlWrap').hidden=(v==='imp');renderSheet();
   }
-  $('boardCard').open=!!S.boardOpen;$('boardCard').addEventListener('toggle',function(){S.boardOpen=$('boardCard').open;save()});
+  $('openSend').onclick=function(){sendS.open()};
+  $('openWhole').onclick=function(){openViewer()};
+  $('shareMain').onclick=function(){sharePic()};
+  $('vShare').onclick=function(){sharePic()};
   $('v-full').onclick=function(){setView('full')};
   $('v-imp').onclick=function(){setView('imp')};
   $('coPick').onchange=renderSheet;$('hideNames').onchange=renderSheet;
@@ -1333,7 +1537,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
 
 
   /* ---------- full-screen picture with pinch and button zoom ---------- */
-  var vz=1,vUrl=null,pts={},pinch=null,pan=null,lastTap=0,vsc=$('vScroll'),vimg=$('vImg');
+  var vz=1,vBack=null,vUrl=null,pts={},pinch=null,pan=null,lastTap=0,vsc=$('vScroll'),vimg=$('vImg');
   function vApply(cx,cy){
     var ow=vimg.offsetWidth||1,oh=vimg.offsetHeight||1;
     if(cx==null){cx=vsc.clientWidth/2;cy=vsc.clientHeight/2}
@@ -1366,19 +1570,19 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
       if(vUrl)URL.revokeObjectURL(vUrl);vUrl=URL.createObjectURL(b);
       vimg.onload=function(){
         vz=1;vimg.style.width=vsc.clientWidth+'px';vsc.scrollTop=0;vsc.scrollLeft=0;
-        if(RM.matches)return;
+        if(RM.matches||!sheet.offsetWidth)return;
         var sr=sheet.getBoundingClientRect(),ir=vimg.getBoundingClientRect(),k=sr.width/ir.width;
         vimg.style.transformOrigin='0 0';
         vimg.animate([{transform:'translate('+(sr.left-ir.left)+'px,'+(sr.top-ir.top)+'px) scale('+k+')'},{transform:'none'}],{duration:380,easing:SETTLE});
         $('viewer').animate([{backgroundColor:'rgba(14,21,20,0)'},{backgroundColor:'rgba(14,21,20,1)'}],{duration:260,easing:'ease-out'});
       };
-      vimg.src=vUrl;$('viewer').hidden=false;document.body.style.overflow='hidden';$('vClose').focus();
+      vimg.src=vUrl;vBack=document.activeElement;$('viewer').hidden=false;lockPage();$('vClose').focus();
     },'image/png');
   }
   function closeViewer(){
     stopGlide();pts={};pinch=pan=null;
-    function done(){$('viewer').hidden=true;document.body.style.overflow='';sheet.focus()}
-    if(RM.matches||vz>1.02){done();return}
+    function done(){$('viewer').hidden=true;lockPage();if(vBack&&vBack.isConnected)vBack.focus({preventScroll:true})}
+    if(RM.matches||vz>1.02||!sheet.offsetWidth){done();return}
     vsc.scrollTop=0;
     var sr=sheet.getBoundingClientRect(),ir=vimg.getBoundingClientRect(),k=sr.width/ir.width;
     vimg.style.transformOrigin='0 0';
@@ -1414,20 +1618,17 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   vsc.addEventListener('pointerup',vUp);vsc.addEventListener('pointercancel',vUp);
   vsc.addEventListener('wheel',function(e){if(!e.ctrlKey)return;e.preventDefault();var r=vsc.getBoundingClientRect();vZoom(vz*Math.exp(-e.deltaY/200),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 
-  function showPic(b){
-    var u=URL.createObjectURL(b);
-    $('imgOut').innerHTML='<p class="hint">Press and hold the picture, then choose Save to Photos or Share.</p><img class="outimg" alt="OT sheet picture" src="'+u+'">';
-  }
   function fileName(){return (view==='full'?'ot-list-':'implants-')+S.date+'.png'}
   function sheetBlob(cb){sheet.toBlob(cb,'image/png')}
-  $('shareImg').onclick=function(){
+  $('shareImg').onclick=function(){sharePic()};
+  function sharePic(){
     sheetBlob(function(b){
       var file=new File([b],fileName(),{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){
         navigator.share({files:[file],title:'OT list '+fmtDate(S.date)}).catch(function(e){if(e&&e.name!=='AbortError')saveBlob(b,fileName())});
       }else{saveBlob(b,fileName());toast('Picture downloaded. Attach it in WhatsApp.')}
     });
-  };
+  }
   $('dlImg').onclick=function(){sheetBlob(function(b){saveBlob(b,fileName());toast('Picture downloaded')})};
   $('copyImg').onclick=function(){
     sheetBlob(function(b){
@@ -1439,9 +1640,9 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     var cs=dayCases(),t='';
     if(view==='full'){
       t='*OT LIST – '+fmtDate(S.date)+'*\n';
-      uniq(cs.map(function(c){return c.ot})).forEach(function(o){
+      usedOts(cs).forEach(function(o){
         t+='\n*'+otLabel(o)+'*\n';
-        cs.filter(function(c){return c.ot===o}).forEach(function(c){
+        cs.filter(function(c){return (c.ot||'')===o}).forEach(function(c){
           if(c.slot){t+=(fmtTime(c.time)||'')+' – Slot kept free'+(c.plan||c.dx?' ('+(c.plan||c.dx)+')':'')+'\n\n';return}
           t+=fmtTime(c.time)+' – '+patient(c)+'\n'+(c.dx?'Dx: '+c.dx+'\n':'')+(c.plan?'Plan: '+c.plan+'\n':'')+(c.hb||c.comorb?'Fit: '+[c.hb?'Hb '+c.hb:'',c.comorb].filter(Boolean).join(', ')+'\n':'')+(c.cons?'Consultant: '+c.cons+'\n':'')+
             (impls(c).length?'Implants: '+impls(c).map(function(i){return i.company+(i.set?' ('+i.set+')':'')+(i.backup?' backup':'')}).join(', ')+'; '+claimTxt(c.claim).toLowerCase()+'\n':'')+(c.blood?c.blood+'\n':'')+'PAC: '+(c.pac||'—')+'\n\n';
@@ -1466,7 +1667,7 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   /* ---------- paste a fit-case message: read name, age, diagnosis, Hb, comorbidities, claim ---------- */
   var ABBR=/\b(der|nof|tkr|thr|hra|orif|crif|pfna\d?|acl|pcl|bbfa|ssg|vac|sad|ivdp|ihd|htn|dm|echs|it|oa)\b/gi;
   function tidy(t){
-    t=t.replace(/\s*#\s*/g,' fracture ').replace(/\bb\/l\b/ig,'Bilateral').replace(/^[+\-•*\s]+/,'').replace(/[\s.,;:]+$/,'').replace(/\s+/g,' ').trim();
+    t=t.replace(/\s*#\s*/g,' fracture ').replace(/\bb\/l\b/ig,'Bilateral').replace(/^[+\-•*\s]+/,'').replace(/[\s.,;:+]+$/,'').replace(/\s+/g,' ').trim();
     t=t.replace(ABBR,function(m){return m.toUpperCase()});
     return cap(t);
   }
@@ -1516,11 +1717,43 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     var ok=SITES.some(function(x){return x.key===key});
     return {side:side,key:ok?key:''};
   }
+  /* time, OT, room and PAC can stand in any order, on lines of their own or beside each other */
+  var RE_ROOM=/\b(?:room|rm|bed|ward)\s*(?:no|number|#)?\s*[.:\-–]*\s*([a-z]?\d{1,4}[a-z]?)\b/i,
+      RE_OT=/\bot\s*(?:no\.?)?\s*[:\-–]?\s*([1-4])\b(?!\s*[:.]\d|\s*[ap]\.?m)|\b(big|small)\s*ot\b/i,
+      RE_AP=/\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap])\.?\s?m\b\.?/i,RE_24=/\b(\d{1,2}):(\d{2})\b/,
+      RE_PAC=/\bpac\s*(?:by\s*)?(?:[:\-–]\s*(?:dr\.?\s*)?|dr\.?\s*)(?!(?:done|fit|clear\w*|pending|ok|awaited|not|to|for|review)\b)([a-z][a-z .]*?)\s*(?=$|[,;|\d]|\bot\b)/i,
+      LOGI_WORDS=/\b(time|at|in|on|from|to|slot|posted|posting|tomorrow|for|and|hrs?|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/ig,
+      RE_CONS=/^(?:(?:outside\s+)?consultant\s*[:\-–]?\s*)?dr\b\.?\s*((?:[a-z][a-z.]*\s*){1,4})$/i,NOT_CONS=/\b(for|to|will|sir|asked|has|is|said|told|and|please|case|patient|review|seen|informed)\b/i;
+  function clock(t){
+    var m=RE_AP.exec(t),h,mm;
+    if(m){h=+m[1];if(h<1||h>12)return '';h=h%12+(/p/i.test(m[3])?12:0);mm=m[2]||'00'}
+    else if((m=RE_24.exec(t))){h=+m[1];if(h>0&&h<6)h+=12;mm=m[2]}   /* 4:00 on a list means the afternoon */
+    else return '';
+    return h>23||+mm>59?'':String(h).padStart(2,'0')+':'+mm;
+  }
+  function takeLogistics(l,r){   /* reads those four into r and returns what is left of the line; null when nothing is */
+    if(!l)return l;
+    var t=l.replace(/\s+/g,' ').replace(/^[*_\s]+|[*_\s]+$/g,''),hit=false;
+    t=t.replace(RE_PAC,function(m,n){hit=true;if(!r.pac)r.pac='Dr. '+cap(n.trim());return ' '});
+    t=t.replace(RE_ROOM,function(m,n){hit=true;if(!r.room)r.room=n.toUpperCase();return ' '});
+    if(/^\s*\d{3}\s*$/.test(t)&&!r.room){r.room=t.trim();return null}
+    var o=RE_OT.exec(t),tm=clock(t),u=t.replace(RE_OT,' ').replace(new RegExp(RE_AP.source,'ig'),' ').replace(new RegExp(RE_24.source,'g'),' ');
+    if((o||tm)&&(!u.replace(LOGI_WORDS,'').replace(/[^a-z0-9]/ig,'')||(o&&tm&&/^\W*(?:(?:at|in|on)\W+)*(?:plan|for)\b/i.test(u)))){
+      hit=true;t=u.replace(/^\W*(?:(?:at|in|on)\W+)*/i,'');if(o&&!r.ot)r.ot=o[1]||cap(o[2].toLowerCase())+' OT';if(tm&&!r.time)r.time=tm;
+      if(!u.replace(LOGI_WORDS,'').replace(/[^a-z0-9]/ig,''))return null;
+    }
+    if(!hit)return l;
+    return /[a-z0-9]/i.test(t)?t.replace(/\s+/g,' ').replace(/^[\s,;|\-–]+|[\s,;|\-–]+$/g,''):null;
+  }
   function parseOne(msg){
-    var raw=msg.split('\n').map(function(l){return l.trim()});
+    var pre={},imps=[];
+    var raw=msg.split('\n').map(function(l){return takeLogistics(l.trim(),pre)}).filter(function(l){return l!==null}).map(function(l){
+      S.cos.forEach(function(co){var e=co.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');l=l.replace(new RegExp('\\(\\s*'+e+'\\s*\\)|^\\W*(?:implants?\\s*[:\\-–]\\s*)?'+e+'\\W*$','i'),function(){imps.push(co);return ' '})});
+      return l.trim();
+    });
     while(raw.length&&!raw[0])raw.shift();
     if(!raw.length)return null;
-    var all=raw.join('\n'),r={dxs:[],plans:[],notes:[]},head=raw[0],used=1,room=null;
+    var all=raw.join('\n'),r=Object.assign({dxs:[],plans:[],notes:[],implants:imps.map(function(c){return {company:c,set:'',backup:false}})},pre),head=raw[0],used=1,room=null;
     var mr=/^(\d{3})\s+(?=(?:mr|mrs|ms|miss|master|baby)\b)/i.exec(head);
     if(mr){r.room=mr[1];head=head.slice(mr[0].length)}
     var next=raw[1]||'';
@@ -1541,6 +1774,8 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
     lines.forEach(function(l0){
       if(!l0){inPlan=false;return}
       var l=l0.replace(/hb\s*[:\-–=]*\s*\d+(?:\.\d+)?/ig,' ').replace(/\*?\s*\b(mediclaim|no\s*claim|non[\s-]*claim|echs(?: approved)?|claim)\b\s*\*?/ig,' ').replace(/^[*_\s]+|[*_\s]+$/g,'').trim();
+      var cn=RE_CONS.exec(l);if(cn&&!NOT_CONS.test(cn[1])){r.cons='Dr. '+cn[1].trim();return}
+      var dm=/^(?:diagnosis|dx)\s*(?:[:\-–]\s*|$)/i.exec(l);if(dm){inPlan=false;l=l.slice(dm[0].length)}
       if(!l)return;
       if(forNext){r.plans.push(tidy(l));forNext=false;inPlan=true;return}
       if(/^for$/i.test(l)){forNext=true;return}
@@ -1571,43 +1806,50 @@ input.sw.sw[type="checkbox"]:checked::before{transform:translateX(20px)}
   function fitLine(r){return [fullName(r)+(r.age?' '+r.age+'/'+(r.sex||'?'):''),r.dxs.join(' + '),r.hb?'Hb '+r.hb:'',r.comorb].filter(Boolean).join(' · ')}
   var fitRes=[];
   function fillFrom(r){
-    resetForm();
-    $('c-name').value=fullName(r);$('c-age').value=r.age||'';$('c-sex').value=r.sex||'M';$('c-bed').value=r.room||'';
-    $('c-hb').value=r.hb||'';$('c-comorb').value=r.comorb||'';$('c-claim').value=r.claim||'';$('c-pac').value=r.pac||'';
-    if(r.ot&&OTS.indexOf(r.ot)>-1)$('c-ot').value=r.ot;if(r.time)$('c-time').value=r.time;
-    dxP.set(r.dxs,r.metas);planP.set(r.plans);
-    var first=r.metas.filter(function(m){return m.key})[0];if(first)planP.preload(first);
-    renderHints();
+    var keep=editing,wasSlot=slotFill,t=$('c-time').value,ot=addOt||r.ot||'';
+    resetForm();editing=keep;
+    $('c-name').value=fullName(r);$('c-age').value=r.age||'';$('c-sex').value=r.sex||'M';sexSet=!!r.sex;$('c-bed').value=r.room||'';
+    $('c-hb').value=r.hb||'';$('c-comorb').value=r.comorb||'';$('c-claim').value=r.claim||'';$('c-pac').value=r.pac||'';$('c-cons').value=r.cons||'';impSet(r.implants);
+    $('c-ot').value=ot;$('c-time').value=wasSlot?t:r.time||(ot?nextFree(ot,keep):'');
+    $('c-dx').value=r.dxs.join(' + ');$('c-plan').value=r.plans.join(' + ');
+    renderHints();formMode();
   }
   function showFit(){
-    var out=$('fitOut');
+    var out=$('fitOut'),to=addOt||'';
     if(!fitRes.length){out.innerHTML='<p class="warn">I could not find a name, age and diagnosis in that text. Check that the whole message is pasted.</p>';return}
     if(fitRes.length===1){
-      var r=fitRes[0],miss=[];if(!r.age)miss.push('age');if(!r.dxs.length)miss.push('diagnosis');if(!r.hb)miss.push('Hb');if(!r.comorb)miss.push('comorbidities');if(!r.claim)miss.push('claim type');
-      out.innerHTML='<p><b>Filled the form.</b> '+esc(fitLine(r))+'</p>'+(miss.length?'<p class="warn">Not in the message: '+miss.join(', ')+'.</p>':'')+'<p class="hint">Check it, then add the plan, OT and time and press Add case.</p>';
+      var r=fitRes[0],miss=[];if(!r.name)miss.push('name');if(!r.age)miss.push('age');if(!r.room)miss.push('room');if(!r.dxs.length)miss.push('diagnosis');if(!r.plans.length)miss.push('plan');if(!r.pac)miss.push('PAC');
+      out.innerHTML='<p><b>Filled from the message.</b> '+(miss.length?'It did not give: '+miss.join(', ')+'.':'Check it, then press Add case.')+'</p>'+
+        (to&&r.ot&&r.ot!==to?'<p class="warn">The message says '+esc(otLabel(r.ot))+', but you are adding to '+esc(otLabel(to))+'. '+btn('data-useot="'+esc(r.ot)+'"','Use '+otLabel(r.ot))+'</p>':'');
       return;
     }
-    out.innerHTML='<p><b>'+fitRes.length+' cases found.</b></p><ul class="fitlist">'+fitRes.map(function(r,i){return '<li>'+esc(fitLine(r))+' <button type="button" class="link" data-fit="'+i+'">Fill the form</button></li>'}).join('')+'</ul>'+
-      '<div class="btn-row"><button type="button" class="btn btn--secondary" id="fitAll">Add all '+fitRes.length+' to '+esc(fmtDate(S.date))+'</button></div>';
+    out.innerHTML='<p><b>'+fitRes.length+' cases found.</b></p><div class="btn-row" style="margin:0">'+(to&&!editing?'<button type="button" class="btn btn--secondary" data-all="'+esc(to)+'">Add all '+fitRes.length+' to '+esc(otLabel(to))+'</button>':'')+
+      (editing?'':'<button type="button" class="btn btn--secondary" data-all="">Add all, choose each OT later</button>')+'</div>'+
+      '<ul class="fitlist">'+fitRes.map(function(r,i){return '<li>'+esc(fitLine(r))+' <button type="button" class="link" data-fit="'+i+'">Use only this one</button></li>'}).join('')+'</ul>';
   }
   function readFit(){
     fitRes=parseFit($('fitPaste').value);
     if(fitRes.length===1)fillFrom(fitRes[0]);
-    showFit();
+    showFit();if(fitRes.length)$('fitCard').open=false;$('sheetBody').scrollTop=0;
   }
   $('fitPaste').addEventListener('paste',function(){setTimeout(readFit,50)});
   $('fitRead').onclick=readFit;
   function fitXShow(){$('fitX').hidden=!$('fitPaste').value}
   $('fitPaste').addEventListener('input',fitXShow);$('fitPaste').addEventListener('paste',function(){setTimeout(fitXShow,0)});
-  $('fitX').onclick=function(){$('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[];fitXShow();$('fitPaste').focus()};
+  $('fitX').onclick=function(){clearPaste();$('fitPaste').focus()};
   $('fitOut').addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
-    if(b.dataset.fit!==undefined){fillFrom(fitRes[+b.dataset.fit]);$('caseForm').scrollIntoView({behavior:'smooth',block:'start'})}
-    else if(b.id==='fitAll'){
-      fitRes.forEach(function(r,i){S.cases.push({id:'c'+Date.now().toString(36)+i,date:S.date,ot:r.ot||'',time:r.time||'',name:fullName(r),age:r.age||'',sex:r.sex||'M',bed:r.room||'',hb:r.hb||'',comorb:r.comorb||'',
-        dxs:r.dxs,plans:r.plans,dx:r.dxs.join(' + '),plan:r.plans.join(' + '),pac:r.pac||'',cons:'',implants:[],company:'',claim:r.claim||'',blood:''})});
-      save();remember();renderAll();closeSheet();toast(fitRes.length+' cases added. Tap each to add the plan, OT and time.');
-      $('fitPaste').value='';$('fitOut').innerHTML='';fitRes=[];fitXShow();
+    if(b.dataset.fit!==undefined){fitRes=[fitRes[+b.dataset.fit]];fillFrom(fitRes[0]);showFit();$('sheetBody').scrollTop=0}
+    else if(b.dataset.useot){addOt=b.dataset.useot;fillFrom(fitRes[0]);showFit()}
+    else if(b.dataset.all!==undefined){
+      var to=b.dataset.all,before=snapshot(),n=fitRes.length;
+      fitRes.forEach(function(r,i){
+        var ot=to||r.ot||'',co=(r.implants[0]||{}).company||'';
+        S.cases.push({id:'c'+Date.now().toString(36)+i,date:S.date,slot:false,ot:ot,time:r.time||(ot?nextFree(ot,null):''),name:fullName(r),age:r.age||'',sex:r.sex||'M',bed:r.room||'',hb:r.hb||'',comorb:r.comorb||'',
+          dxs:r.dxs,plans:r.plans,dx:r.dxs.join(' + '),plan:r.plans.join(' + '),pac:r.pac||'',cons:r.cons||'',implants:r.implants,company:co,set:'',claim:r.claim||'',blood:''});
+      });
+      save();remember();formS.close();renderAll();goLane(to,true);clearPaste();
+      toast(n+' cases added'+(to?' to '+otLabel(to):''),function(){restore(before)});
     }
   });
 
