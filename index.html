@@ -1358,7 +1358,7 @@ body.wide .wrap{max-width:1480px}
   var FONT='"Host Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   var C={bg:'#ffffff',ink:'#1f3038',mute:'#5d6b72',line:'#d3dbde',head:'#0d7480',headFg:'#ffffff',card:'#f4f7f8',
     ok:'#17703a',okBg:'#dff3e5',warn:'#8a5200',warnBg:'#fbecd0',red:'#b3261e',redBg:'#fbe4e1',dark:'#1f3038',
-    pHead:'#1f3f73',pHeadFg:'#ffffff',pAlt:'#f4f7fc',pLine:'#c2cde0',pImplant:'#8a3b00',pImplantBg:'#ffd6ad',pClaim:'#14602c',pClaimBg:'#c6ecce',pWard:'#123a7a',pWardBg:'#cadeff',pCons:'#7a2a8f'};   /* p...: the OT list picture */
+    pHead:'#1f3f73',pHeadFg:'#ffffff',pLine:'#c2cde0',pImplant:'#8a3b00',pImplantBg:'#ffd6ad',pClaim:'#14602c',pClaimBg:'#c6ecce',pWard:'#123a7a',pWardBg:'#cadeff',pCons:'#7a2a8f'};   /* p...: the OT list picture */
   var f=function(w,s){return w+' '+s+'px '+FONT};
   var mctx=document.createElement('canvas').getContext('2d');
   function wrapLines(ctx,text,maxW){
@@ -1427,17 +1427,6 @@ body.wide .wrap{max-width:1480px}
     if(c.cons)line([[c.cons,B,C.pCons]],sp);
     return yy+p-y;
   }
-  /* rows across the OTs: cases starting within an hour of each other stand side by side, one per OT */
-  function timeRows(cs,ots){
-    var q=ots.map(function(o){return cs.filter(function(c){return (c.ot||'')===o})}),rows=[];
-    function at(l){return l.length?(l[0].time?tmin(l[0].time):9998):1e9}
-    while(q.some(function(l){return l.length})){
-      var t0=Math.min.apply(null,q.map(at));
-      rows.push(q.map(function(l){return l.length&&at(l)<=t0+60?l.shift():null}));
-    }
-    return rows;
-  }
-
   function layoutFull(ctx,draw,cs,dt){
     var pad=24,ots=usedOts(cs),n=Math.max(ots.length,1),W=Math.max(640,pad*2+n*350),cw=(W-pad*2)/n,ty=pad+46,hh=36;
     if(draw){ctx.fillStyle=C.ink;ctx.font=f(600,26);ctx.textBaseline='alphabetic';ctx.fillText('OT list: '+dt,pad,pad+24)}
@@ -1447,21 +1436,22 @@ body.wide .wrap{max-width:1480px}
       ctx.fillStyle=o?C.pHead:C.red;ctx.fillRect(pad+i*cw,ty,cw,hh);
       ctx.fillStyle=o?C.pHeadFg:'#fff';ctx.font=f(700,17);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(otLabel(o),pad+i*cw+cw/2,ty+hh/2+1);ctx.textAlign='left';
     });
-    var y=ty+hh;
-    timeRows(cs,ots).forEach(function(row,ri){
-      var h=Math.max.apply(null,row.map(function(c){return c?drawCard(ctx,false,c,0,0,cw):0}));
-      if(draw){
-        ctx.fillStyle=ri%2?C.bg:C.pAlt;ctx.fillRect(pad,y,W-pad*2,h);
-        row.forEach(function(c,i){
-          if(!c)return;var x=pad+i*cw,mine=hlName&&!c.slot&&normName(c.pac)===normName(hlName);
-          if(mine){ctx.fillStyle='#fff1b8';ctx.fillRect(x,y,cw,h);ctx.fillStyle='#c98a00';ctx.fillRect(x,y,5,h)}
-          if(c.slot){ctx.save();ctx.strokeStyle='#9aa8ad';ctx.setLineDash([6,4]);ctx.strokeRect(x+5.5,y+5.5,cw-11,h-11);ctx.restore()}
-          drawCard(ctx,true,c,x,y,cw);
-          if(hlName&&!mine){ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(x,y,cw,h)}
-        });
-        ctx.fillStyle=C.pLine;ctx.fillRect(pad,y,W-pad*2,1);
-      }
-      y+=h;
+    /* each OT is its own stack: a case starts right where the one above it ends */
+    var top=ty+hh,y=top;
+    ots.forEach(function(o,i){
+      var x=pad+i*cw,cy=top;
+      cs.filter(function(c){return (c.ot||'')===o}).forEach(function(c,k){
+        var h=drawCard(ctx,false,c,0,0,cw),mine=hlName&&!c.slot&&normName(c.pac)===normName(hlName);
+        if(draw){
+          if(mine){ctx.fillStyle='#fff1b8';ctx.fillRect(x,cy,cw,h);ctx.fillStyle='#c98a00';ctx.fillRect(x,cy,5,h)}
+          if(c.slot){ctx.save();ctx.strokeStyle='#9aa8ad';ctx.setLineDash([6,4]);ctx.strokeRect(x+5.5,cy+5.5,cw-11,h-11);ctx.restore()}
+          drawCard(ctx,true,c,x,cy,cw);
+          if(hlName&&!mine){ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fillRect(x,cy,cw,h)}
+          if(k){ctx.fillStyle=C.pLine;ctx.fillRect(x,cy,cw,1)}
+        }
+        cy+=h;
+      });
+      y=Math.max(y,cy);
     });
     if(draw){ctx.fillStyle=C.pLine;for(var i=0;i<=n;i++)ctx.fillRect(Math.round(pad+i*cw)-(i===n?1:0),ty,1,y-ty);ctx.fillRect(pad,y-1,W-pad*2,1)}
     return {w:W,h:y+pad};
